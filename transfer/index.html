@@ -56,7 +56,12 @@ button:disabled{opacity:.45;cursor:not-allowed}
 .rows span:last-child{white-space:nowrap;text-align:right}
 .route{display:block;width:100%;height:54px;margin:4px 0 10px}
 .err{color:var(--bad);font-weight:600;font-size:14px;min-height:22px;margin-top:8px}
-.acct{padding:14px 0;border-bottom:1px solid var(--line)}.acct:last-of-type{border:0}
+.acct{padding:14px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center}.acct:last-of-type{border:0}
+.mini{min-height:36px;padding:4px 12px;font-size:14px}
+.link{border:0;background:none;padding:6px 0;text-decoration:underline;font-size:15px;min-height:44px}
+.note{font-size:14px;color:var(--soft);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin:10px 0 0}
+.person{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}.person small{display:block;color:var(--soft)}
+dialog{max-height:calc(100dvh - 32px);overflow:auto}
 .acct small{color:var(--soft);display:block}
 .acct b{font-family:"Red Hat Display",sans-serif;font-size:28px;white-space:nowrap}
 .tip{background:var(--bg);border-radius:12px;padding:12px 14px;font-size:14px;color:var(--soft);margin-top:12px}
@@ -103,6 +108,7 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
       </div>
       <label for="recip">Who gets the money?</label>
       <select id="recip"></select>
+      <button type="button" class="link" id="newP">+ Add a new person and their bank</button>
       <label for="amt" id="amtL">Amount to send (USD)</label>
       <input id="amt" inputmode="decimal" autocomplete="off" placeholder="0.00" value="100">
       <div class="result" aria-live="polite">
@@ -135,24 +141,49 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 
 <section class="card" style="margin-top:20px">
   <details>
-    <summary>Settings: rate, fee and people</summary>
+    <summary>Settings: rates, fee and people</summary>
     <div class="set">
       <div><label for="rate">1 USD equals how many birr (ETB)?</label><input id="rate" inputmode="decimal"></div>
       <div><label for="rateG">1 USD equals how many cedis (GHS)?</label><input id="rateG" inputmode="decimal"></div>
       <div><label for="fee">Fee (percent of amount, smallest fee is worth $1)</label><input id="fee" inputmode="decimal"></div>
     </div>
     <p style="font-size:13px;color:var(--soft);margin:8px 0 0">Starting rates: 1 USD = 161.40 birr and 11.20 cedis. Cedis to birr is worked out through the dollar. Real rates change every day, so update these.</p>
-    <h3 style="font-size:18px;margin-top:20px">Add a person</h3>
-    <div class="set">
-      <div><label for="nName">Name</label><input id="nName" autocomplete="off"></div>
-      <div><label for="nBank">Bank</label><input id="nBank" autocomplete="off" placeholder="e.g. Blue Nile Demo Bank"></div>
-      <div><label for="nCur">They get paid in</label><select id="nCur"><option value="ETB">Birr (ETB)</option><option value="GHS">Cedis (GHS)</option><option value="USD">Dollars (USD)</option></select></div>
-    </div>
-    <div class="btnrow" style="max-width:420px"><button type="button" id="addP">Add person</button><button type="button" id="reset">Reset demo</button></div>
-    <div class="err" id="pErr"></div>
+    <h3 style="font-size:18px;margin-top:20px">People you send to</h3>
+    <div id="plist"></div>
+    <div class="btnrow" style="max-width:420px"><button type="button" id="addP">Add a person</button><button type="button" id="reset">Reset demo</button></div>
   </details>
 </section>
 </div></main>
+
+<dialog id="pDlg" aria-labelledby="pH">
+  <h2 id="pH">Add a person</h2>
+  <p class="note">Demo only: type a made-up account number, never a real one.</p>
+  <label for="nName">Full name (as it is on their bank account)</label>
+  <input id="nName" autocomplete="off" maxlength="60">
+  <label for="nCur">They get paid in</label>
+  <select id="nCur"><option value="ETB">Ethiopian birr (ETB)</option><option value="GHS">Ghana cedis (GHS)</option><option value="USD">US dollars (USD)</option></select>
+  <label for="nBank">Their bank</label>
+  <select id="nBank"></select>
+  <label for="nAcct">Their account number</label>
+  <input id="nAcct" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="8 to 16 numbers">
+  <label for="nAcct2">Type the account number again</label>
+  <input id="nAcct2" inputmode="numeric" autocomplete="off" maxlength="16">
+  <div class="err" id="pErr"></div>
+  <div class="btnrow"><button type="button" id="pNo">Cancel</button><button type="button" id="pYes" class="primary" style="margin:0">Save person</button></div>
+</dialog>
+
+<dialog id="aDlg" aria-labelledby="aH">
+  <h2 id="aH">Your account</h2>
+  <p class="note">Demo only: type a made-up account number, never a real one.</p>
+  <label for="aBank">Your bank</label>
+  <select id="aBank"></select>
+  <label for="aType">Account type</label>
+  <select id="aType"><option>Savings</option><option>Current</option><option>Checking</option></select>
+  <label for="aAcct">Your account number</label>
+  <input id="aAcct" inputmode="numeric" autocomplete="off" maxlength="16" placeholder="8 to 16 numbers">
+  <div class="err" id="aErr"></div>
+  <div class="btnrow"><button type="button" id="aNo">Cancel</button><button type="button" id="aYes" class="primary" style="margin:0">Save</button></div>
+</dialog>
 
 <dialog id="dlg" aria-labelledby="dH">
   <h2 id="dH">Check before you send</h2>
@@ -169,17 +200,20 @@ dialog::backdrop{background:rgba(0,0,0,.6)}
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[c]);
 const nf=new Intl.NumberFormat('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
-const SYM={USD:'$',ETB:'Br ',GHS:'GH₵ '},NAME={USD:'US dollars (USD)',ETB:'Ethiopian birr (ETB)',GHS:'Ghana cedis (GHS)'},CUR=['GHS','USD','ETB'];
+const SYM={USD:'$',ETB:'Br ',GHS:'GH₵ '},NAME={USD:'USD (dollars)',ETB:'ETB (birr)',GHS:'GHS (cedis)'},CUR=['GHS','USD','ETB'];
 const money=(v,c)=>SYM[c]+nf.format(v);
-const fresh=()=>({v:2,rates:{USD:1,ETB:161.4,GHS:11.2},feePct:1,from:'GHS',to:'ETB',
-  acc:{GHS:{name:'Accra Demo Bank · Savings ••2604',bal:20000},USD:{name:'Liberty Demo Bank · Checking ••4821',bal:2500},ETB:{name:'Addis Demo Bank · Savings ••7730',bal:150000}},
-  people:[{id:1,name:'Abebe Kebede',bank:'Addis Demo Bank ••1102',cur:'ETB'},{id:2,name:'Hiwot Tesfaye',bank:'Lalibela Demo Bank ••5519',cur:'ETB'},
-          {id:3,name:'Maria Lopez',bank:'Liberty Demo Bank ••3307',cur:'USD'},{id:4,name:'James Carter',bank:'Hudson Demo Credit Union ••9041',cur:'USD'},
-          {id:5,name:'Kofi Mensah',bank:'Kumasi Demo Bank ••6618',cur:'GHS'},{id:6,name:'Ama Owusu',bank:'Accra Demo Bank ••2275',cur:'GHS'}],
+const BANKS={GHS:['Accra Demo Bank','Kumasi Demo Bank','Volta Demo Bank','Cape Coast Demo Bank'],USD:['Liberty Demo Bank','Hudson Demo Credit Union','Prairie Demo Bank'],ETB:['Addis Demo Bank','Lalibela Demo Bank','Blue Nile Demo Bank','Axum Demo Bank']};
+const mask=a=>'••'+String(a).slice(-4);
+const acctLine=a=>`${a.bank} · ${a.type} ${mask(a.acct)}`;
+const fresh=()=>({v:3,rates:{USD:1,ETB:161.4,GHS:11.2},feePct:1,from:'GHS',to:'ETB',
+  acc:{GHS:{bank:'Accra Demo Bank',type:'Savings',acct:'1029382604',bal:20000},USD:{bank:'Liberty Demo Bank',type:'Checking',acct:'55120934821',bal:2500},ETB:{bank:'Addis Demo Bank',type:'Savings',acct:'1000237730',bal:150000}},
+  people:[{id:1,name:'Abebe Kebede',bank:'Addis Demo Bank',acct:'1000451102',cur:'ETB'},{id:2,name:'Hiwot Tesfaye',bank:'Lalibela Demo Bank',acct:'2203915519',cur:'ETB'},
+          {id:3,name:'Maria Lopez',bank:'Liberty Demo Bank',acct:'77410023307',cur:'USD'},{id:4,name:'James Carter',bank:'Hudson Demo Credit Union',acct:'60028819041',cur:'USD'},
+          {id:5,name:'Kofi Mensah',bank:'Kumasi Demo Bank',acct:'3011876618',cur:'GHS'},{id:6,name:'Ama Owusu',bank:'Accra Demo Bank',acct:'1029002275',cur:'GHS'}],
   tx:[]});
 let S;
 try{S=JSON.parse(localStorage.getItem('birrBridge'))}catch(e){}
-if(!S||S.v!==2)S=fresh();
+if(!S||S.v!==3)S=fresh();
 const save=()=>{try{localStorage.setItem('birrBridge',JSON.stringify(S))}catch(e){}};
 
 function quote(){
@@ -193,7 +227,7 @@ function quote(){
 function renderPeople(){
   const list=S.people.filter(p=>p.cur===S.to);
   const keep=$('recip').value;
-  $('recip').innerHTML=list.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.bank)}</option>`).join('');
+  $('recip').innerHTML=list.map(p=>`<option value="${p.id}">${esc(p.name)} · ${esc(p.bank)} ${mask(p.acct)}</option>`).join('');
   if(list.some(p=>String(p.id)===keep))$('recip').value=keep;
 }
 function renderQuote(){
@@ -209,23 +243,26 @@ function renderQuote(){
   let e='';
   if($('amt').value.trim()&&(isNaN(q.a)||q.a<=0))e='Please type a number bigger than 0.';
   else if(q.total>S.acc[q.from].bal)e=`Not enough money. You have ${money(S.acc[q.from].bal,q.from)}.`;
-  else if(!$('recip').value)e='Add a person who gets paid in '+q.to+' in Settings.';
+  else if(!$('recip').value)e='Nobody gets paid in '+q.to+' yet. Tap "Add a new person" above.';
   $('err').textContent=e;
   $('sendBtn').disabled=!!e||!(q.a>0);
 }
 function renderAccts(){
-  $('accts').innerHTML=CUR.map(c=>`<div class="acct"><small>${esc(S.acc[c].name)}</small><b>${money(S.acc[c].bal,c)}</b></div>`).join('');
+  $('accts').innerHTML=CUR.map(c=>`<div class="acct"><div><small>${esc(acctLine(S.acc[c]))}</small><b>${money(S.acc[c].bal,c)}</b></div><button type="button" class="mini" data-edit="${c}">Change bank</button></div>`).join('');
 }
 function renderHist(){
   if(!S.tx.length){$('hist').innerHTML='<div class="empty">No transfers yet. Send one above and it shows up here.</div>';return}
   $('hist').innerHTML=`<table class="stack"><thead><tr><th>When</th><th>To</th><th class="n">Sent</th><th class="n">They get</th><th>Status</th><th>Actions</th></tr></thead><tbody>${
     S.tx.slice().reverse().map(t=>`<tr><td>${new Date(t.time).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</td>
-    <td>${esc(t.name)}</td><td class="n">${money(t.a,t.from)}</td><td class="n">${money(t.get,t.to)}</td>
+    <td>${esc(t.name)}${t.bank?`<div style="font-size:13px;color:var(--soft)">${esc(t.bank)}</div>`:''}</td><td class="n">${money(t.a,t.from)}</td><td class="n">${money(t.get,t.to)}</td>
     <td><span class="pill s-${t.status}">${t.status}</span>${t.why?`<div style="font-size:13px;color:var(--soft)">${esc(t.why)}</div>`:''}</td>
     <td class="acts">${t.status==='Held'?`<button data-act="ok" data-id="${t.id}">Officer: approve</button><button data-act="no" data-id="${t.id}">Reject</button>`:t.status==='Sending'?`<button data-act="cancel" data-id="${t.id}">Cancel</button>`:''}</td></tr>`).join('')
   }</tbody></table>`;
 }
-function all(){renderPeople();renderQuote();renderAccts();renderHist();
+function renderList(){
+  $('plist').innerHTML=S.people.length?S.people.map(p=>`<div class="person"><div>${esc(p.name)}<small>${esc(p.bank)} ${mask(p.acct)} · gets ${p.cur}</small></div><button type="button" class="mini" data-del="${p.id}">Remove</button></div>`).join(''):'<div class="empty">No people yet.</div>';
+}
+function all(){renderPeople();renderQuote();renderAccts();renderHist();renderList();
   $('fromC').innerHTML=CUR.map(c=>`<option value="${c}">${NAME[c]}</option>`).join('');$('fromC').value=S.from;
   $('toC').innerHTML=CUR.filter(c=>c!==S.from).map(c=>`<option value="${c}">${NAME[c]}</option>`).join('');$('toC').value=S.to;
   $('rate').value=S.rates.ETB;$('rateG').value=S.rates.GHS;$('fee').value=S.feePct;save();}
@@ -238,10 +275,10 @@ let pending=null,code='';
 $('sendForm').addEventListener('submit',e=>{
   e.preventDefault();const q=quote();if($('sendBtn').disabled)return;
   const p=S.people.find(x=>String(x.id)===$('recip').value);
-  pending={...q,name:p.name,bank:p.bank};
+  pending={...q,name:p.name,bank:`${p.bank} ${mask(p.acct)}`};
   code=String(Math.floor(100000+Math.random()*900000));
   $('dCode').textContent=code;$('dIn').value='';$('dErr').textContent='';
-  $('dRows').innerHTML=[['To',esc(p.name)],['Bank',esc(p.bank)],['You send',money(q.a,q.from)],['Fee',money(q.fee,q.from)],['They get',money(q.get,q.to)]]
+  $('dRows').innerHTML=[['From',esc(acctLine(S.acc[q.from]))],['To',esc(p.name)],['Their bank',esc(p.bank)],['Their account',mask(p.acct)],['You send',money(q.a,q.from)],['Fee',money(q.fee,q.from)],['They get',money(q.get,q.to)]]
     .map(r=>`<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('');
   $('dlg').showModal();$('dIn').focus();
 });
@@ -254,7 +291,7 @@ $('dYes').addEventListener('click',()=>{
   if(q.usdValue>5000){status='Held';why='Big amount: needs a bank officer to check.'}
   else if(recent>=2){status='Held';why='Many transfers in 10 minutes: could be money sent out in small batches.'}
   S.acc[q.from].bal-=q.total;
-  const t={id:now,time:now,name:q.name,from:q.from,to:q.to,a:q.a,fee:q.fee,total:q.total,get:q.get,status,why};
+  const t={id:now,time:now,name:q.name,bank:q.bank,from:q.from,to:q.to,a:q.a,fee:q.fee,total:q.total,get:q.get,status,why};
   S.tx.push(t);if(status==='Sending')finishLater(t);
   $('dlg').close();$('amt').value='';all();
 });
@@ -274,11 +311,47 @@ $('recip').addEventListener('change',renderQuote);
 $('rate').addEventListener('change',()=>{const v=parseFloat($('rate').value);if(v>0)S.rates.ETB=v;all()});
 $('rateG').addEventListener('change',()=>{const v=parseFloat($('rateG').value);if(v>0)S.rates.GHS=v;all()});
 $('fee').addEventListener('change',()=>{const v=parseFloat($('fee').value);if(v>=0&&v<=20)S.feePct=v;all()});
-$('addP').addEventListener('click',()=>{
-  const n=$('nName').value.trim(),b=$('nBank').value.trim();
-  if(!n||!b){$('pErr').textContent='Please type a name and a bank.';return}
-  S.people.push({id:Date.now(),name:n.slice(0,60),bank:b.slice(0,60),cur:$('nCur').value});
-  $('nName').value='';$('nBank').value='';$('pErr').textContent='Added. Pick them in the "Who gets the money?" list.';all();
+const fillBanks=(sel,c,keep)=>{sel.innerHTML=BANKS[c].map(b=>`<option>${b}</option>`).join('');if(keep&&BANKS[c].includes(keep))sel.value=keep};
+const okAcct=v=>/^\d{8,16}$/.test(v);
+function openPerson(){
+  $('nName').value='';$('nAcct').value='';$('nAcct2').value='';$('pErr').textContent='';
+  $('nCur').value=S.to;fillBanks($('nBank'),S.to);$('pDlg').showModal();$('nName').focus();
+}
+$('newP').addEventListener('click',openPerson);
+$('addP').addEventListener('click',openPerson);
+$('nCur').addEventListener('change',()=>fillBanks($('nBank'),$('nCur').value));
+$('pNo').addEventListener('click',()=>$('pDlg').close());
+$('pYes').addEventListener('click',()=>{
+  const n=$('nName').value.trim(),a=$('nAcct').value.replace(/\s/g,''),a2=$('nAcct2').value.replace(/\s/g,''),c=$('nCur').value,b=$('nBank').value;
+  let e='';
+  if(n.length<2)e='Please type their full name.';
+  else if(!okAcct(a))e='The account number must be 8 to 16 numbers, with no letters.';
+  else if(a!==a2)e='The two account numbers are not the same. Check them again.';
+  else if(S.people.some(p=>p.bank===b&&p.acct===a))e='This account is already saved.';
+  if(e){$('pErr').textContent=e;return}
+  const p={id:Date.now(),name:n.slice(0,60),bank:b,acct:a,cur:c};
+  S.people.push(p);
+  if(c!==S.from){S.to=c}
+  all();$('recip').value=String(p.id);renderQuote();$('pDlg').close();
+});
+let editC=null;
+$('accts').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-edit]');if(!b)return;
+  editC=b.dataset.edit;const A=S.acc[editC];
+  $('aH').textContent=`Your ${NAME[editC]} account`;
+  fillBanks($('aBank'),editC,A.bank);$('aType').value=A.type;$('aAcct').value=A.acct;$('aErr').textContent='';
+  $('aDlg').showModal();
+});
+$('aNo').addEventListener('click',()=>$('aDlg').close());
+$('aYes').addEventListener('click',()=>{
+  const a=$('aAcct').value.replace(/\s/g,'');
+  if(!okAcct(a)){$('aErr').textContent='The account number must be 8 to 16 numbers, with no letters.';return}
+  Object.assign(S.acc[editC],{bank:$('aBank').value,type:$('aType').value,acct:a});
+  $('aDlg').close();all();
+});
+$('plist').addEventListener('click',e=>{
+  const b=e.target.closest('button[data-del]');if(!b)return;
+  S.people=S.people.filter(p=>String(p.id)!==b.dataset.del);all();
 });
 $('reset').addEventListener('click',()=>{Object.values(timers).forEach(clearTimeout);S=fresh();$('amt').value='100';all()});
 S.tx.filter(t=>t.status==='Sending').forEach(finishLater);
