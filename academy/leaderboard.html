@@ -24,7 +24,7 @@ table{width:100%;border-collapse:collapse;margin-top:14px}th,td{text-align:left;
 <h1>🏆 Global Leaderboard</h1>
 <p style="margin-top:8px">Your points come from the games you've played in this browser. Send them to the board and see how you rank against everyone.</p>
 <div class="card"><div class="mono" id="mine">Your points: …</div>
-<div class="row"><input id="nm" placeholder="Your name for the board" maxlength="24"><button class="go" id="send">Send my score</button></div>
+<div class="row"><input id="nm" placeholder="Your name for the board" maxlength="24"><input id="cls" placeholder="Class code (optional)" maxlength="20"><button class="go" id="send">Send my score</button></div>
 <p class="fb" id="fb"></p></div>
 <div class="card"><h3 style="margin:0">Top players</h3><div id="board"><p style="margin-top:10px">Loading…</p></div></div>
 </div>
@@ -37,7 +37,7 @@ const points=(ctf.points||0)+(lv.points||0);
 const flags=Object.keys(ctf.got||{}).length;
 const name0=(ctf.name||lv.name||hb.name||'').trim();
 $('mine').textContent='Your points: '+points+'  ·  flags: '+flags;
-$('nm').value=name0;
+$('nm').value=name0;try{$('cls').value=localStorage.getItem('academy-class')||''}catch(e){}
 let sb=null;try{sb=window.supabase.createClient(URL_,KEY)}catch(e){}
 const board=async()=>{if(!sb){$('board').innerHTML='<p>Leaderboard is offline right now.</p>';return}
  const {data,error}=await sb.from('academy_scores').select('name,points,flags').order('points',{ascending:false}).limit(50);
@@ -47,7 +47,7 @@ const board=async()=>{if(!sb){$('board').innerHTML='<p>Leaderboard is offline ri
  $('board').innerHTML='<table><thead><tr><th>#</th><th>Name</th><th>Flags</th><th>Points</th></tr></thead><tbody>'+data.map((r,i)=>`<tr class="${r.name&&r.name.toLowerCase()===me?'me':''}"><td class="rk">${i+1}</td><td>${esc(r.name||'anon')}</td><td>${r.flags||0}</td><td>${r.points||0}</td></tr>`).join('')+'</tbody></table>';
 };
 $('send').onclick=async()=>{const nm=$('nm').value.trim();if(!nm){$('fb').className='fb n';$('fb').textContent='Type a name first.';return}if(!sb){$('fb').className='fb n';$('fb').textContent='Leaderboard is offline right now.';return}
- $('send').disabled=true;const {error}=await sb.from('academy_scores').insert({name:nm,points,flags});$('send').disabled=false;
+ $('send').disabled=true;const cls=$('cls').value.trim();try{localStorage.setItem('academy-class',cls)}catch(e){}const {error}=await sb.from('academy_scores').insert(cls?{name:nm,points,flags,class_code:cls}:{name:nm,points,flags});$('send').disabled=false;
  if(error){$('fb').className='fb n';$('fb').textContent='Could not send: the table may not be set up yet.';}else{$('fb').className='fb y';$('fb').textContent='Sent! Your score is on the board.';board()}};
 board();
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});

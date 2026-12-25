@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux Terminal · Cyber Academy</title>
+<meta name="description" content="Learn real Linux commands by hunting a hidden flag in a practice filesystem: ls, cd, cat, grep and more.">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#080c16"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b0f17;--panel:#121826;--panel2:#070b12;--line:#26303f;--ink:#dfe7f2;--dim:#8ba0b8;--green:#4be08a;--amber:#ffc24d;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif}
+.wrap{max-width:900px;margin:0 auto;padding:clamp(16px,3vw,28px) max(14px,4vw)}
+h1{font-size:clamp(24px,4vw,34px);font-weight:800;margin:0}p{color:var(--dim);max-width:62ch}a{color:var(--green)}.mono{font-family:var(--mono)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin-top:14px}
+.term{background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin-top:14px}
+#screen{margin:0;padding:16px;font-family:var(--mono);font-size:13px;line-height:1.5;color:var(--ink);height:340px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.in{display:flex;border-top:1px solid var(--line);align-items:center}.in span{padding-left:12px;color:var(--green);font-family:var(--mono)}
+.in input{flex:1;background:transparent;border:0;color:var(--ink);font-family:var(--mono);padding:12px;font-size:14px;min-height:44px;outline:none}
+.cur{display:inline-block;width:8px;height:1em;background:var(--green);vertical-align:-2px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.row input{flex:1;min-width:170px;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:9px 16px}button.go{background:var(--green);color:#06230f;border-color:var(--green)}
+.fb{font-weight:700;margin-top:10px}.fb.y{color:var(--green)}.fb.n{color:var(--amber)}
+.win{background:#0f2a1b;border:2px solid var(--green);border-radius:12px;padding:16px;margin-top:14px;display:none}.win.on{display:block}.win .flag{font-family:var(--mono);color:var(--green);font-weight:700;font-size:18px}
+kbd{font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:4px;padding:1px 6px;font-size:13px;color:var(--amber)}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+</style></head><body>
+<div class="wrap">
+<p><a href="index.html">← Academy home</a></p>
+<h1>🐧 Linux Terminal</h1>
+<p style="margin-top:8px">A real command puzzle. A flag is hidden somewhere in this practice computer. Use real Linux commands to explore the folders and find it. Type <kbd>help</kbd> to begin.</p>
+<div class="card"><b>Mission:</b> find the hidden flag, then type it below. <b>Tip:</b> hidden files start with a dot and only show with <kbd>ls -a</kbd>.</div>
+<div class="term"><pre id="screen">Practice Linux box. You are in /home/user.
+Type  help  and press Enter.
+
+</pre><div class="in"><span id="ps1">user@academy:~$</span><input id="tin" autocomplete="off" spellcheck="false" placeholder="type a command"></div></div>
+<div class="row"><input id="flag" placeholder="found the flag? type it here (FLAG{...})"><button class="go" id="cap">Capture flag</button></div>
+<p class="fb" id="fb"></p>
+<div class="win" id="win"><h3 style="color:var(--green);margin:0">✔ Flag captured! +150 points</h3><p style="margin:6px 0 0">You explored a Linux system by hand, just like a real sysadmin. Your points are saved to your academy dashboard.</p><div class="flag">FLAG{LINUX_NINJA}</div><p style="margin-top:8px"><a href="index.html">Back to the academy →</a> &nbsp; <a href="leaderboard.html">Leaderboard →</a></p></div>
+</div>
+<script>{
+const $=i=>document.getElementById(i);const esc=t=>t.replace(/[&<>]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+const FS={type:'dir',children:{
+ 'readme.txt':{type:'file',content:'Welcome, agent.\nA flag is hidden on this system.\nHandy commands: ls, ls -a, cd, cat, grep, pwd.\nHidden files and folders start with a dot (.) and only show with:  ls -a'},
+ 'documents':{type:'dir',children:{
+   'todo.txt':{type:'file',content:'- finish the report\n- call the supplier\n- change the wifi password'},
+   'budget.txt':{type:'file',content:'rent 1200\nfood 600\ninternet 150'}}},
+ 'pictures':{type:'dir',children:{'holiday.txt':{type:'file',content:'(a photo of the beach)'}}},
+ '.secret':{type:'dir',children:{
+   'flag.txt':{type:'file',content:'Access granted. Your flag is FLAG{LINUX_NINJA}'},
+   'notes.txt':{type:'file',content:'reminder: never write passwords in a file like this.'}}}
+}};
+let path=[];
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let buf=$('screen').textContent,busy=false,tmr;
+const nodeAt=p=>{let n=FS;for(const seg of p){if(n.type!=='dir'||!n.children[seg])return null;n=n.children[seg]}return n};
+const ps=()=>{$('ps1').textContent='user@academy:~'+(path.length?'/'+path.join('/'):'')+'$'};
+const render=()=>{$('screen').innerHTML=esc(buf)+'<span class="cur"></span>';$('screen').scrollTop=$('screen').scrollHeight};
+const out=lines=>{if(!lines.length){render();busy=false;return}if(calm.matches){buf+=lines.join('\n')+'\n';render();busy=false;return}let i=0;clearTimeout(tmr);const st=()=>{if(i<lines.length){buf+=lines[i++]+'\n';render();tmr=setTimeout(st,22)}else{render();busy=false}};st()};
+const run=raw=>{const args=raw.trim().split(/\s+/);const cmd=args[0];const cur=nodeAt(path);
+ if(cmd==='')return[];
+ if(cmd==='help')return['Commands:','  pwd            where am I','  ls [-a]        list files (-a shows hidden)','  cd <folder>    go into a folder (cd .. to go back, cd ~ home)','  cat <file>     read a file','  grep <word> -r search every file for a word','  clear          clean the screen'];
+ if(cmd==='clear'){buf='';return[]}
+ if(cmd==='pwd')return['/home/user'+(path.length?'/'+path.join('/'):'')];
+ if(cmd==='ls'){const all=args.includes('-a');const names=Object.keys(cur.children).filter(n=>all||!n.startsWith('.'));const extra=all?['.','..'].concat(names):names;return [extra.map(n=>{const nd=n==='.'||n==='..'?{type:'dir'}:cur.children[n];return nd&&nd.type==='dir'?n+'/':n}).join('   ')||'(empty)']}
+ if(cmd==='cd'){let t=args[1]||'~';if(t==='~'||t==='/'){path=[];ps();return[]}if(t==='..'){path.pop();ps();return[]}t=t.replace(/\/$/,'');if(cur.children[t]&&cur.children[t].type==='dir'){path.push(t);ps();return[]}return['cd: '+t+': no such folder']}
+ if(cmd==='cat'){const f=args[1];if(!f)return['cat: which file?'];const nd=cur.children[f];if(!nd)return['cat: '+f+': no such file'];if(nd.type==='dir')return['cat: '+f+': is a folder'];return nd.content.split('\n')}
+ if(cmd==='grep'){const word=args[1];if(!word)return['grep: which word?'];const res=[];const walk=(n,pfx)=>{for(const k in n.children){const c=n.children[k];const fp=pfx+'/'+k;if(c.type==='file'){c.content.split('\n').forEach(l=>{if(l.toLowerCase().includes(word.toLowerCase()))res.push(fp+': '+l)})}else walk(c,fp)}};if(args.includes('-r'))walk(FS,'/home/user');else{for(const k in cur.children){const c=cur.children[k];if(c.type==='file')c.content.split('\n').forEach(l=>{if(l.toLowerCase().includes(word.toLowerCase()))res.push(l)})}}return res.length?res:['(no matches)']}
+ return[cmd+': command not found. Type help'];};
+const send=raw=>{buf+=$('ps1').textContent+' '+raw+'\n';render();out(run(raw))};
+$('tin').addEventListener('keydown',e=>{if(e.key==='Enter'&&!busy){const v=e.target.value;e.target.value='';if(v.trim()){busy=true;send(v)}else send('')}});
+const winKey='linuxgame-v1';
+const capture=()=>{const v=$('flag').value.trim().toUpperCase().replace(/\s/g,'');if(v==='FLAG{LINUX_NINJA}'){try{localStorage.setItem(winKey,JSON.stringify({done:true,points:150}))}catch(e){}$('win').classList.add('on');$('fb').textContent='';$('cap').disabled=true;$('flag').disabled=true;$('win').scrollIntoView({behavior:calm.matches?'auto':'smooth'})}else{$('fb').className='fb n';$('fb').textContent='Not the flag yet. Keep exploring: try  ls -a  then open the hidden folder.'}};
+$('cap').onclick=capture;$('flag').addEventListener('keydown',e=>{if(e.key==='Enter')capture()});
+ps();render();
+try{if(JSON.parse(localStorage.getItem(winKey)||'{}').done){$('win').classList.add('on');$('cap').disabled=true;$('flag').disabled=true}}catch(e){}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>

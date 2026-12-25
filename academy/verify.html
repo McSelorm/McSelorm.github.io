@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Verify a certificate · Cyber Academy</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#080c16"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080c16;--panel:#111827;--line:#263148;--ink:#e9eefb;--dim:#93a3c4;--green:#36e06a;--red:#ff6b6b;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,sans-serif}
+.wrap{max-width:620px;margin:0 auto;padding:clamp(18px,4vw,40px) max(16px,4vw)}
+h1{font-size:clamp(26px,5vw,38px);font-weight:800;margin:0}p{color:var(--dim)}a{color:var(--green)}.mono{font-family:var(--mono)}
+button,input{font:inherit;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:11px 14px}button{font-weight:700;cursor:pointer}button.go{background:var(--green);color:#06230f;border-color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}.row input{flex:1;min-width:200px;text-transform:uppercase}
+.result{margin-top:18px;border-radius:14px;padding:18px;border:1.5px solid var(--line);background:var(--panel);display:none}.result.on{display:block}
+.result.ok{border-color:var(--green)}.result.bad{border-color:var(--red)}
+.result h3{margin:0}.ok h3{color:var(--green)}.bad h3{color:var(--red)}
+</style></head><body>
+<div class="wrap">
+<p><a href="index.html">← Academy home</a></p>
+<h1>Verify a certificate</h1>
+<p style="margin-top:8px">Type a certificate code (like SCA-AB12CD) to check it is real and see who earned it.</p>
+<div class="row"><input id="code" placeholder="SCA-XXXXXX"><button class="go" id="go">Check</button></div>
+<div class="result" id="res"></div>
+</div>
+<script>{
+const $=i=>document.getElementById(i);const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const URL_='https://jxwxdibeyrdkkuqikmgj.supabase.co',KEY='sb_publishable_roZXn9Mp076MSzbOwrA9Hg_LNwJvpcR';
+let sb=null;try{sb=window.supabase.createClient(URL_,KEY)}catch(e){}
+const check=async()=>{const code=$('code').value.trim().toUpperCase();const r=$('res');if(!code){r.className='result on bad';r.innerHTML='<h3>Type a code first</h3>';return}
+ if(!sb){r.className='result on bad';r.innerHTML='<h3>Cannot check right now</h3><p>The verify service is offline.</p>';return}
+ r.className='result on';r.innerHTML='<p>Checking…</p>';
+ const{data,error}=await sb.from('academy_certs').select('name,points,created_at').eq('code',code).limit(1);
+ if(error){r.className='result on bad';r.innerHTML='<h3>Could not check</h3><p>The certificate service is not set up yet.</p>';return}
+ if(!data||!data.length){r.className='result on bad';r.innerHTML='<h3>✗ Not found</h3><p>No certificate has that code. It may be fake or mistyped.</p>';return}
+ const c=data[0];const d=new Date(c.created_at);r.className='result on ok';r.innerHTML='<h3>✔ Valid certificate</h3><p style="color:var(--ink);margin-top:6px">Earned by <b>'+esc(c.name)+'</b> with <b>'+c.points+' points</b>, issued '+d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear()+'.</p>';};
+$('go').onclick=check;$('code').addEventListener('keydown',e=>{if(e.key==='Enter')check()});
+const q=new URLSearchParams(location.search).get('code');if(q){$('code').value=q;check()}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>

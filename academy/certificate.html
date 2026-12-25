@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Certificate · Cyber Academy</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#080c16"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080c16;--panel:#111827;--panel2:#0b111f;--line:#263148;--ink:#e9eefb;--dim:#93a3c4;--green:#36e06a;--gold:#e8c86a;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,sans-serif}
+.wrap{max-width:820px;margin:0 auto;padding:clamp(18px,4vw,36px) max(16px,4vw)}
+h1{font-size:clamp(26px,5vw,40px);font-weight:800;margin:0}p{color:var(--dim);max-width:60ch}a{color:var(--green)}.mono{font-family:var(--mono)}
+button,input{font:inherit;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:10px 14px}button{font-weight:700;cursor:pointer}button.go{background:var(--green);color:#06230f;border-color:var(--green)}button:disabled{opacity:.5}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row input{flex:1;min-width:200px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.fb{font-weight:700;margin-top:10px}.fb.n{color:var(--gold)}
+.cert{background:#faf7ef;color:#1a1a22;border:10px solid var(--gold);border-radius:8px;padding:clamp(20px,4vw,38px);text-align:center;margin-top:16px;display:none}
+.cert.on{display:block}.cert .seal{width:80px;height:80px;border-radius:50%;background:var(--green);color:#063d1c;display:flex;align-items:center;justify-content:center;font-weight:800;margin:10px auto;font-size:12px;text-align:center;line-height:1.2}
+.cert h2{font-family:"Inter";color:#1a1a22}.cert .nm{font-size:clamp(24px,6vw,38px);font-weight:800;color:#0b6b32;margin:10px 0;border-bottom:2px solid #d9d2bd;display:inline-block;padding:0 16px 6px}.cert p{color:#4a4a52;max-width:none}
+.cert .code{font-family:var(--mono);font-weight:700;font-size:18px;color:#1a1a22;margin-top:14px}
+</style></head><body>
+<div class="wrap">
+<p><a href="index.html">← Academy home</a></p>
+<h1>Your certificate</h1>
+<p style="margin-top:8px">Earn at least 200 points across the games, then claim a certificate with a code anyone can check on the verify page.</p>
+<div class="card" id="box"></div>
+<div class="cert" id="cert"></div>
+</div>
+<script>{
+const $=i=>document.getElementById(i);const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const URL_='https://jxwxdibeyrdkkuqikmgj.supabase.co',KEY='sb_publishable_roZXn9Mp076MSzbOwrA9Hg_LNwJvpcR';
+const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
+const ctf=read('ctfworld-v2'),lv=read('hackacademy-v4'),lx=read('linuxgame-v1'),hb=read('cyberbook-v1');
+const points=(ctf.points||0)+(lv.points||0)+(lx.points||0);
+const name0=(ctf.name||lv.name||hb.name||'').trim();
+let sb=null;try{sb=window.supabase.createClient(URL_,KEY)}catch(e){}
+const saved=read('academy-cert');
+const showCert=(nm,code,pts,date)=>{$('cert').className='cert on';$('cert').innerHTML=`<p style="letter-spacing:.2em;color:#8a8470;font-weight:700;font-size:13px">SELORM CYBER ACADEMY</p><div class="seal">VERIFIED</div><h2>Certificate of Achievement</h2><p style="margin-top:8px">This certifies that</p><div class="nm">${esc(nm)}</div><p>has completed hands-on cybersecurity training at Selorm Cyber Academy, earning <b>${pts} points</b> across networking, hacking, Linux and defence.</p><div class="code">Certificate code: ${esc(code)}</div><p style="margin-top:6px;font-size:14px">Check it at mcselorm.github.io/academy/verify.html · ${esc(date)}</p>`;};
+if(saved.code){showCert(saved.name,saved.code,saved.points,saved.date);$('box').innerHTML='<p>You already have a certificate. Code: <b class="mono">'+esc(saved.code)+'</b></p><p style="margin-top:6px"><a href="verify.html">Verify it →</a></p>';}
+else if(points<200){$('box').innerHTML='<p>You have <b>'+points+'</b> points so far. Reach <b>200</b> to claim your certificate. Play the games on the home page to earn more.</p>';}
+else{$('box').innerHTML='<p>You qualify with <b>'+points+'</b> points! Enter the name for your certificate.</p><div class="row"><input id="nm" placeholder="Full name" value="'+esc(name0)+'" maxlength="40"><button class="go" id="claim">Claim certificate</button></div><p class="fb" id="fb"></p>';
+ $('claim').onclick=async()=>{const nm=$('nm').value.trim();if(!nm){$('fb').className='fb n';$('fb').textContent='Type your name first.';return}
+  const code='SCA-'+Math.random().toString(36).slice(2,8).toUpperCase();const d=new Date();const date=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+  $('claim').disabled=true;let registered=false;
+  if(sb){try{const{error}=await sb.from('academy_certs').insert({code,name:nm,points});if(!error)registered=true}catch(e){}}
+  try{localStorage.setItem('academy-cert',JSON.stringify({code,name:nm,points,date}))}catch(e){}
+  showCert(nm,code,points,date);$('box').innerHTML='<p>'+(registered?'Your certificate is registered and can be verified by anyone with the code.':'Saved. (It could not be registered online yet, but your code still shows below.)')+'</p>';$('cert').scrollIntoView({behavior:'smooth'})};
+}
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>

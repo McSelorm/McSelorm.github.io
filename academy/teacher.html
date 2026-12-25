@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Teacher area · Cyber Academy</title>
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#080c16"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080c16;--panel:#111827;--panel2:#0b111f;--line:#263148;--ink:#e9eefb;--dim:#93a3c4;--green:#36e06a;--amber:#ffc24d;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,sans-serif}
+.wrap{max-width:860px;margin:0 auto;padding:clamp(18px,4vw,40px) max(16px,4vw)}
+h1{font-size:clamp(26px,5vw,38px);font-weight:800;margin:0}h3{margin:0}p{color:var(--dim);max-width:62ch}a{color:var(--green)}.mono{font-family:var(--mono)}
+button,input{font:inherit;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:11px 14px}button{font-weight:700;cursor:pointer}button.go{background:var(--green);color:#06230f;border-color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row input{flex:1;min-width:200px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+table{width:100%;border-collapse:collapse;margin-top:12px}th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-size:13px}.rk{font-family:var(--mono);color:var(--amber)}
+.fb{font-weight:700;margin-top:10px;color:var(--amber)}
+.steps{background:var(--panel2);border-radius:10px;padding:14px;margin-top:12px;font-size:15px}
+</style></head><body>
+<div class="wrap">
+<p><a href="index.html">← Academy home</a></p>
+<h1>👩🏽‍🏫 Teacher area</h1>
+<p style="margin-top:8px">See how your class is doing. Give your students one class code; when they type it on the leaderboard and send a score, they show up here.</p>
+<div class="card"><h3>How to run a class</h3><div class="steps">Make up a short class code, for example <b class="mono">SELORM-A1</b>, and give it to your students. Tell them: open the leaderboard, type the class code in the "Class code" box, play the games, then press "Send my score". Come back here, type the same code, and press Load.</div></div>
+<div class="card"><h3>See a class</h3><div class="row"><input id="code" placeholder="class code, e.g. SELORM-A1"><button class="go" id="load">Load class</button></div><p class="fb" id="fb"></p><div id="board"></div></div>
+</div>
+<script>{
+const $=i=>document.getElementById(i);const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const URL_='https://jxwxdibeyrdkkuqikmgj.supabase.co',KEY='sb_publishable_roZXn9Mp076MSzbOwrA9Hg_LNwJvpcR';
+let sb=null;try{sb=window.supabase.createClient(URL_,KEY)}catch(e){}
+const load=async()=>{const code=$('code').value.trim();if(!code){$('fb').textContent='Type a class code first.';return}
+ if(!sb){$('fb').textContent='Offline right now.';return}
+ $('fb').textContent='';$('board').innerHTML='<p>Loading…</p>';
+ const{data,error}=await sb.from('academy_scores').select('name,points,flags').eq('class_code',code).order('points',{ascending:false}).limit(100);
+ if(error){$('board').innerHTML='';$('fb').textContent='Could not load. Has the setup SQL been run in Supabase?';return}
+ if(!data||!data.length){$('board').innerHTML='<p>No students have sent a score with that code yet.</p>';return}
+ const total=data.reduce((a,x)=>a+(x.points||0),0);
+ $('board').innerHTML='<p style="color:var(--green);font-weight:700">'+data.length+' students · '+total+' points together</p><table><thead><tr><th>#</th><th>Student</th><th>Flags</th><th>Points</th></tr></thead><tbody>'+data.map((r,i)=>`<tr><td class="rk">${i+1}</td><td>${esc(r.name||'anon')}</td><td>${r.flags||0}</td><td>${r.points||0}</td></tr>`).join('')+'</tbody></table>';
+};
+$('load').onclick=load;$('code').addEventListener('keydown',e=>{if(e.key==='Enter')load()});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
