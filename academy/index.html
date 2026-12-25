@@ -1,100 +1,122 @@
 <!DOCTYPE html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Selorm Cyber Academy</title>
-<meta name="description" content="Learn cybersecurity the hands-on way: a course book, capture-the-flag games, a Linux terminal, a hacking academy with levels, and real incident drills. Free, by Selorm IT Help, Accra.">
-<meta property="og:title" content="Selorm Cyber Academy">
-<meta property="og:description" content="Learn cybersecurity by doing it: book, CTF games, hacking levels and real drills. Free, by Selorm IT Help, Accra.">
+<meta name="description" content="Learn to hack, the right way. A free hands-on cybersecurity school: course book, capture-the-flag games, a Linux terminal, levels, and real incident drills. By Selorm IT Help, Accra.">
+<meta property="og:title" content="Selorm Cyber Academy — Learn to Hack">
+<meta property="og:description" content="Free hands-on cybersecurity: book, CTF games, Linux terminal, levels and real drills. By Selorm IT Help, Accra.">
 <meta property="og:image" content="https://mcselorm.github.io/academy/preview.png">
 <meta property="og:url" content="https://mcselorm.github.io/academy/">
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="manifest" href="manifest.webmanifest">
-<meta name="theme-color" content="#080c16">
+<meta name="theme-color" content="#0a0e16">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800;900&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#080c16;--panel:#111827;--panel2:#0b111f;--line:#263148;--ink:#e9eefb;--dim:#93a3c4;--green:#36e06a;--amber:#ffc24d;--blue:#5aa9ff;--mono:"JetBrains Mono",ui-monospace,monospace}
+:root{color-scheme:dark;--bg:#0a0e16;--panel:#141a28;--panel2:#0d1320;--line:#232d42;--ink:#eef2fb;--dim:#9aa8c2;--green:#36e06a;--pink:#e3176b;--amber:#ffc24d;--blue:#5aa9ff;--mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3,p{margin:0}h1{font-size:clamp(34px,6vw,58px);line-height:1.03;font-weight:800}h2{font-size:clamp(24px,4vw,32px);font-weight:800}h3{font-size:20px;font-weight:700}
-p{color:var(--dim);max-width:64ch}a{color:var(--green)}.mono{font-family:var(--mono)}
-.band{padding:clamp(28px,5vw,60px) max(16px,calc((100vw - 1140px)/2))}
-.hero{background:linear-gradient(160deg,#080c16,#0c1a14);border-bottom:1px solid var(--line)}
-.hero .mono{color:var(--green);font-size:14px}.hero h1{margin-top:12px}.hero p{font-size:19px;margin-top:14px}
-.acts{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
-.btn{display:inline-block;text-decoration:none;font-weight:700;border-radius:10px;padding:13px 22px;border:1.5px solid var(--line);color:var(--ink);background:var(--panel);cursor:pointer;font:inherit;font-weight:700}
-.btn.go{background:var(--green);color:#06230f;border-color:var(--green)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:18px;margin-top:24px}
-.card{display:flex;flex-direction:column;gap:10px;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
-.card:hover{border-color:var(--green);transform:translateY(-2px)}
-.card .tag{font-family:var(--mono);font-size:12px;letter-spacing:.06em;color:var(--blue)}
-.card h3{font-size:21px}.card p{font-size:15px}.card .play{margin-top:auto;color:var(--green);font-weight:700;font-size:15px}
-.icon{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:24px;background:var(--panel2);border:1px solid var(--line)}
-.dash{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-top:22px}
-.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
-.streak{font-family:var(--mono);font-weight:700;color:var(--amber)}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:12px;margin-top:14px}
-.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}
-.tile b{display:block;font-size:28px;font-weight:800;color:var(--green);line-height:1.1}.tile span{font-size:13px;color:var(--dim)}
-.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}
-.bdg{font-size:13px;font-weight:700;padding:6px 12px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}.bdg.on{border-color:var(--green);color:var(--green)}
-.daily{background:var(--panel2);border:1px dashed var(--amber);border-radius:12px;padding:16px;margin-top:16px}
-.daily .lab{font-family:var(--mono);color:var(--amber);font-size:12px;font-weight:700}
-.daily .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.daily input{flex:1;min-width:160px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px}
-.daily button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:0;background:var(--amber);color:#1a1205;min-height:44px;padding:9px 16px}
+h1,h2,h3,p{margin:0}a{color:var(--green);text-decoration:none}.mono{font-family:var(--mono)}
+.band{padding:clamp(26px,5vw,56px) max(18px,calc((100vw - 1160px)/2))}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px max(18px,calc((100vw - 1160px)/2));border-bottom:1px solid var(--line);background:var(--panel2)}
+.brand{font-weight:900;letter-spacing:.02em}.brand span{color:var(--green)}
+.topbar nav{display:flex;gap:18px;flex-wrap:wrap;font-weight:700;font-size:15px}.topbar nav a{color:var(--dim)}.topbar nav a:hover{color:var(--ink)}
+.hero{background:radial-gradient(120% 120% at 80% 0,#10251b 0,#0a0e16 55%);border-bottom:1px solid var(--line)}
+.hero .in{display:grid;grid-template-columns:1.1fr 1fr;gap:clamp(24px,4vw,56px);align-items:center}
+@media(max-width:820px){.hero .in{grid-template-columns:1fr}}
+.kick{font-family:var(--mono);color:var(--green);font-size:14px;letter-spacing:.08em}
+h1{font-size:clamp(42px,8vw,86px);line-height:.95;font-weight:900;letter-spacing:-.01em;margin-top:12px;text-transform:uppercase}
+.lead{font-size:clamp(17px,2.4vw,20px);color:var(--dim);margin-top:18px;max-width:52ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
+.btn{display:inline-block;font:inherit;font-weight:800;cursor:pointer;border-radius:8px;padding:15px 30px;border:1.5px solid var(--line);color:var(--ink);background:var(--panel)}
+.btn.pink{background:var(--pink);border-color:var(--pink);color:#fff;font-size:18px}
+.hero svg{display:block;width:100%;height:auto;border-radius:16px}
+.feat{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,40px)}
+@media(max-width:820px){.feat{grid-template-columns:1fr}}
+.fcol{display:flex;flex-direction:column;gap:12px}
+.fcol .ic{width:54px;height:54px;border-radius:12px;background:var(--panel);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:28px}
+.fcol h3{font-size:clamp(22px,3vw,28px);font-weight:800}.fcol p{color:var(--dim);flex:1}
+.obtn{align-self:flex-start;border:1.5px solid var(--line);border-radius:8px;padding:11px 22px;font-weight:700;color:var(--ink);background:transparent}
+.obtn:hover{border-color:var(--green);color:var(--green)}
+.dash{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px}
+.dhead{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.streak{font-family:var(--mono);font-weight:700;color:var(--amber)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:12px;margin-top:14px}
+.tile{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;text-align:center}.tile b{display:block;font-size:26px;font-weight:800;color:var(--green)}.tile span{font-size:13px;color:var(--dim)}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.bdg{font-size:13px;font-weight:700;padding:6px 12px;border-radius:20px;background:var(--panel2);border:1px solid var(--line);color:var(--dim)}.bdg.on{border-color:var(--green);color:var(--green)}
+.daily{background:var(--panel2);border:1px dashed var(--amber);border-radius:12px;padding:16px;margin-top:16px}.daily .lab{font-family:var(--mono);color:var(--amber);font-size:12px;font-weight:700}.daily .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.daily input{flex:1;min-width:160px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px}.daily button{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:0;background:var(--amber);color:#1a1205;min-height:44px;padding:9px 16px}
 .fb{font-weight:700;margin-top:8px}.fb.y{color:var(--green)}.fb.n{color:var(--amber)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:22px}
+.card{display:flex;flex-direction:column;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:20px;color:inherit;transition:border-color .15s,transform .15s}
+.card:hover{border-color:var(--green);transform:translateY(-2px)}.card .tag{font-family:var(--mono);font-size:12px;color:var(--blue)}.card h3{font-size:19px}.card p{color:var(--dim);font-size:14px}.card .play{margin-top:auto;color:var(--green);font-weight:700;font-size:14px}
 .law{background:#1a1210;border:1.5px solid #ff6b6b;border-radius:14px;padding:18px}.law b{color:#ff6b6b}
-.foot{border-top:1px solid var(--line);color:var(--dim);font-size:14px}.foot a{margin-right:14px}
+.foot{border-top:1px solid var(--line);background:var(--panel2);display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;color:var(--dim);font-size:14px}
+.foot a{margin-right:14px;color:var(--dim)}.foot a:hover{color:var(--green)}
 @media (prefers-reduced-motion:reduce){.card{transition:none}}
 </style></head><body>
-<header class="band hero">
-<div class="mono">root@selorm-academy:~#</div>
-<h1>Selorm Cyber Academy</h1>
-<p>Learn cybersecurity by doing it. Read the book, capture flags, climb the ranks, and fix real incidents, all in your browser, all free. Built in Accra by Selorm IT Help.</p>
-<div class="acts"><a class="btn go" href="handbook.html">Start with the book</a><a class="btn" href="cyber-facility.html">Jump into a drill</a><button class="btn" id="install" hidden>⤓ Install app</button></div>
-<div class="dash" id="dash"></div>
-</header>
+<div class="topbar"><div class="brand">SELORM <span>CYBER</span> ACADEMY</div><nav><a href="#learn">Learn</a><a href="cyber-ctf-world.html">CTF</a><a href="leaderboard.html">Leaderboard</a><a href="certificate.html">Certificate</a><a href="smart-door.html">Security service</a></nav></div>
+
+<header class="band hero"><div class="in">
+<div><div class="kick">root@selorm-academy:~#</div>
+<h1>Learn to<br>Hack</h1>
+<p class="lead">Selorm Cyber Academy is a free, hands-on school for cybersecurity. Whether you're brand new or sharpening real skills, there's something here to teach you, and you learn it by doing it.</p>
+<div class="cta"><a class="btn pink" href="handbook.html">Start hacking!</a><a class="btn" href="cyber-facility.html">Try a live drill</a></div></div>
+<div><svg viewBox="0 0 520 420" role="img" aria-label="A laptop glowing with green code and a capture-the-flag flag">
+ <rect width="520" height="420" rx="16" fill="#0c1320"/>
+ <circle cx="400" cy="90" r="120" fill="#10351f" opacity=".6"/>
+ <path d="M120 300h280l40 70H80z" fill="#1a2336"/><rect x="150" y="150" width="220" height="150" rx="8" fill="#0a0f1a" stroke="#2bd968" stroke-width="2"/>
+ <rect x="162" y="162" width="196" height="126" rx="4" fill="#07120c"/>
+ <g font-family="JetBrains Mono,monospace" font-size="12" fill="#36e06a"><text x="172" y="184">$ nmap 10.0.0.5</text><text x="172" y="204">80/tcp  open  http</text><text x="172" y="224">22/tcp  open  ssh</text><text x="172" y="244" fill="#8be0a6">FLAG{LEARN_BY_DOING}</text><text x="172" y="268" fill="#2bd968">_</text></g>
+ <rect x="150" y="300" width="220" height="10" rx="3" fill="#2bd968" opacity=".4"/>
+ <g><rect x="400" y="120" width="8" height="90" fill="#6b7790"/><path d="M408 122h70l-16 18 16 18h-70z" fill="#e3176b"/></g>
+ <circle cx="95" cy="110" r="30" fill="#141a28" stroke="#2bd968" stroke-width="2"/><path d="M83 112q12-16 24 0" stroke="#2bd968" stroke-width="3" fill="none"/><circle cx="90" cy="105" r="3" fill="#2bd968"/><circle cx="100" cy="105" r="3" fill="#2bd968"/>
+</svg></div>
+</div></header>
+
 <main>
-<section class="band"><h2>Choose how you learn</h2><p style="margin-top:8px">Six ways to learn the same real skills. Pick what suits you, or do them all.</p>
-<div class="grid">
-<a class="card" href="handbook.html"><div class="icon">📖</div><span class="tag">COURSE BOOK</span><h3>The Cyber Handbook</h3><p>Read it chapter by chapter, with a game in every chapter: a terminal, a Caesar cipher and a live base64 decoder. Earn a certificate.</p><span class="play">Open the book →</span></a>
-<a class="card" href="cyber-facility.html"><div class="icon">🏢</div><span class="tag">HANDS-ON DRILL</span><h3>Cyber Facility</h3><p>Alarms across a building. Walk room to room and fix each one yourself: plug the cable, lock the attacker, catch the phishing email, block the live attack.</p><span class="play">Enter the facility →</span></a>
-<a class="card" href="cyber-ctf-world.html"><div class="icon">🗺️</div><span class="tag">CAPTURE THE FLAG</span><h3>Cyber CTF World</h3><p>Travel a map to four places. Capture flags across networking, code, hacking and defence, including hex and phishing-URL challenges.</p><span class="play">Explore the world →</span></a>
-<a class="card" href="linux-terminal.html"><div class="icon">🐧</div><span class="tag">COMMAND PUZZLE</span><h3>Linux Terminal</h3><p>Hunt a hidden flag in a practice computer using real Linux commands: ls, cd, cat and grep. Learn the command line by doing it.</p><span class="play">Open the terminal →</span></a>
-<a class="card" href="hacking-levels.html"><div class="icon">🎯</div><span class="tag">LEVELS</span><h3>Hacking Academy</h3><p>Unlock levels one by one, earn points, climb from Newcomer to Cyber Guardian, and pass the final exam.</p><span class="play">Start level 1 →</span></a>
-<a class="card" href="leaderboard.html"><div class="icon">🏆</div><span class="tag">LEADERBOARD</span><h3>Global Leaderboard</h3><p>Send your score online and see how you rank against everyone else learning here.</p><span class="play">See the ranking →</span></a>
+<section class="band"><div class="dash" id="dash"></div></section>
+
+<section class="band" id="learn" style="padding-top:0"><div class="feat">
+<div class="fcol"><div class="ic">🚩</div><h3>Capture the Flag</h3><p>Put your skills into practice with CTF levels and a map world of challenges inspired by the real world, networking, code, hacking and defence.</p><a class="obtn" href="cyber-ctf-world.html">Check out CTF</a></div>
+<div class="fcol"><div class="ic">📖</div><h3>Course &amp; Lessons</h3><p>Learn to hack with the free course book: real techniques, a live terminal, cipher and decoder, and a certificate at the end.</p><a class="obtn" href="handbook.html">Open the book</a></div>
+<div class="fcol"><div class="ic">🏢</div><h3>Real Drills</h3><p>Walk a building and fix real incidents by hand, plug the cable, lock the attacker, block a live attack. Practicals that test real ability.</p><a class="obtn" href="cyber-facility.html">Enter a drill</a></div>
 </div></section>
 
-<section class="band" style="background:var(--panel2)"><h2>Need security for your home?</h2><p style="margin-top:8px">Selorm IT Help also fits smart door locks and cameras for small homes in Accra, all run from one phone app.</p>
-<div class="grid"><a class="card" href="smart-door.html"><div class="icon">🛡️</div><span class="tag">SERVICE</span><h3>Smart Door &amp; Cameras</h3><p>See the packages, try the test home, and ask for a price.</p><span class="play">See the service →</span></a>
-<a class="card" href="network-room.html"><div class="icon">🔌</div><span class="tag">NETWORKING GAME</span><h3>Network Room</h3><p>Build the office network by hand: plug each PC into the switch, connect the uplink, and secure the open port.</p><span class="play">Build the network →</span></a></div></section>
+<section class="band" style="padding-top:0"><h2 style="font-size:clamp(22px,4vw,30px);font-weight:800">All the ways to learn</h2>
+<div class="grid">
+<a class="card" href="handbook.html"><span class="tag">COURSE BOOK</span><h3>📖 The Cyber Handbook</h3><p>Read it chapter by chapter, a game in every chapter.</p><span class="play">Open →</span></a>
+<a class="card" href="cyber-ctf-world.html"><span class="tag">CAPTURE THE FLAG</span><h3>🗺️ Cyber CTF World</h3><p>A map of four places, flags to capture, hints and ranks.</p><span class="play">Explore →</span></a>
+<a class="card" href="linux-terminal.html"><span class="tag">COMMAND PUZZLE</span><h3>🐧 Linux Terminal</h3><p>Hunt a hidden flag with real Linux commands.</p><span class="play">Open terminal →</span></a>
+<a class="card" href="cyber-facility.html"><span class="tag">HANDS-ON DRILL</span><h3>🏢 Cyber Facility</h3><p>Walk the building and fix each emergency yourself.</p><span class="play">Enter →</span></a>
+<a class="card" href="hacking-levels.html"><span class="tag">LEVELS</span><h3>🎯 Hacking Academy</h3><p>Unlock levels, earn points, pass the exam.</p><span class="play">Start →</span></a>
+<a class="card" href="network-room.html"><span class="tag">NETWORKING</span><h3>🔌 Network Room</h3><p>Plug the cables and secure the ports by hand.</p><span class="play">Build →</span></a>
+<a class="card" href="leaderboard.html"><span class="tag">COMPETE</span><h3>🏆 Leaderboard</h3><p>Send your score and climb the global ranking.</p><span class="play">Rank up →</span></a>
+<a class="card" href="certificate.html"><span class="tag">PROVE IT</span><h3>🎓 Certificate</h3><p>Earn a certificate with a code anyone can verify.</p><span class="play">Claim →</span></a>
+</div></section>
 
-<section class="band"><div class="law"><b>Learn it the right way.</b><p style="color:var(--ink);margin-top:8px">Everything here is practised on safe, made-for-learning targets. Only ever test a real system that is yours, or one whose owner has given you written permission. In Ghana, hacking without permission is a crime under the Cybersecurity Act, 2020. A good hacker is a trusted one.</p></div></section>
+<section class="band" style="background:var(--panel2)"><h2 style="font-size:clamp(22px,4vw,30px);font-weight:800">Need security for your home?</h2><p style="color:var(--dim);margin-top:8px;max-width:60ch">Selorm IT Help fits smart door locks and cameras for small homes in Accra, all run from one phone app.</p><div class="cta"><a class="btn" href="smart-door.html">See the service →</a></div></section>
+
+<section class="band"><div class="law"><b>Learn it the right way.</b><p style="color:var(--ink);margin-top:8px">Everything here is practised on safe, made-for-learning targets. Only ever test a real system that is yours, or one whose owner gave you written permission. In Ghana, hacking without permission is a crime under the Cybersecurity Act, 2020. A good hacker is a trusted one.</p></div></section>
 </main>
-<footer class="band foot">Selorm Cyber Academy · by Selorm IT Help, Accra · learn it, teach it, protect people.<br><br><a href="certificate.html">Get your certificate</a><a href="verify.html">Verify a certificate</a><a href="teacher.html">Teacher area</a></footer>
+<footer class="band foot"><div><b style="color:var(--ink)">Selorm Cyber Academy</b> · by Selorm IT Help, Accra<br><a href="certificate.html">Certificate</a><a href="verify.html">Verify</a><a href="teacher.html">Teacher area</a></div><div><a href="https://github.com/McSelorm">GitHub ↗</a></div></footer>
 <script>{
 const $=i=>document.getElementById(i);const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const read=k=>{try{return JSON.parse(localStorage.getItem(k))||{}}catch(e){return{}}};
 const hb=read('cyberbook-v1'),ctf=read('ctfworld-v2'),lv=read('hackacademy-v4'),fac=read('facility-v2'),lx=read('linuxgame-v1');
 const chapters=Object.keys(hb.done||{}).length, flags=Object.keys(ctf.got||{}).length, levels=Object.keys(lv.done||{}).length, rooms=Object.keys(fac.fixed||{}).length;
 const points=(ctf.points||0)+(lv.points||0)+(lx.points||0);
-const name=(ctf.name||hb.name||lv.name||'').trim();
-const any=chapters||flags||levels||rooms||points;
-// streak
+const name=(ctf.name||hb.name||lv.name||'').trim();const any=chapters||flags||levels||rooms||points;
 const today=new Date();const ds=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-const st=read('academy-streak');let streak=1;const tk=ds(today);
-if(st.last===tk)streak=st.count||1;else{const y=new Date(today);y.setDate(y.getDate()-1);streak=(st.last===ds(y))?(st.count||0)+1:1;try{localStorage.setItem('academy-streak',JSON.stringify({last:tk,count:streak}))}catch(e){}}
-// daily challenge
+const stk=read('academy-streak');let streak=1;const tk=ds(today);
+if(stk.last===tk)streak=stk.count||1;else{const y=new Date(today);y.setDate(y.getDate()-1);streak=(stk.last===ds(y))?(stk.count||0)+1:1;try{localStorage.setItem('academy-streak',JSON.stringify({last:tk,count:streak}))}catch(e){}}
 const POOL=[['What port number is the normal web door?','80'],['A Caesar shift of +1 turns the letter F into which letter?','G'],['Decode the hex 48 49 into letters.','HI'],['One word: a fake email that asks for your password is called ___.','phishing'],['A strong password is long and ___ (one word).','strange,random,strong,complex'],['Which command shows hidden files? (two words)','ls -a'],['Most cameras get hacked because they keep the ___ password.','default']];
-const dayIdx=Math.floor((Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000))%POOL.length;
-const dc=POOL[dayIdx];const daily=read('academy-daily');const dailyDone=daily.date===tk;
+const dayIdx=Math.floor(Date.UTC(today.getFullYear(),today.getMonth(),today.getDate())/86400000)%POOL.length;const dc=POOL[dayIdx];const daily=read('academy-daily');const dailyDone=daily.date===tk;
 const B=[['Reader',chapters>=9],['Flag hunter',flags>=5],['Linux ninja',!!lx.done],['Level climber',levels>=3],['Incident responder',rooms>=5]];
-$('dash').innerHTML=`<div class="dhead"><h3>${name?('Welcome back, '+esc(name.split(' ')[0])):(any?'Your progress':'Your dashboard')}</h3><span class="streak">🔥 ${streak}-day streak</span></div>
+$('dash').innerHTML=`<div class="dhead"><h3 style="font-size:20px;font-weight:800">${name?('Welcome back, '+esc(name.split(' ')[0])):(any?'Your progress':'Your dashboard')}</h3><span class="streak">🔥 ${streak}-day streak</span></div>
  <div class="tiles"><div class="tile"><b>${points}</b><span>points</span></div><div class="tile"><b>${flags}</b><span>flags</span></div><div class="tile"><b>${chapters}/9</b><span>chapters</span></div><div class="tile"><b>${levels}/7</b><span>levels</span></div><div class="tile"><b>${rooms}/5</b><span>rooms</span></div><div class="tile"><b>${lx.done?'✓':'–'}</b><span>linux</span></div></div>
  <div class="badges">${B.map(b=>`<span class="bdg ${b[1]?'on':''}">${b[1]?'🏅 ':''}${b[0]}</span>`).join('')}</div>
  <div class="daily"><span class="lab">DAILY CHALLENGE</span>${dailyDone?`<p style="color:var(--green);font-weight:700;margin-top:8px">✔ Done for today. Come back tomorrow to keep your streak!</p>`:`<p style="color:var(--ink);font-weight:700;margin-top:8px">${esc(dc[0])}</p><div class="row"><input id="dans" placeholder="your answer"><button id="dgo">Answer</button></div><p class="fb" id="dfb"></p>`}</div>
- ${any?`<p style="margin-top:12px"><a href="leaderboard.html">Send your ${points} points to the leaderboard →</a> &nbsp;·&nbsp; <a href="certificate.html">Get your certificate →</a></p>`:'<p style="margin-top:12px">Open any game and your points, flags and badges will appear here.</p>'}`;
+ ${any?`<p style="margin-top:12px"><a href="leaderboard.html">Send your ${points} points to the leaderboard →</a> &nbsp;·&nbsp; <a href="certificate.html">Get your certificate →</a></p>`:'<p style="margin-top:12px;color:var(--dim)">Open any game and your points, flags and badges appear here.</p>'}`;
 if(!dailyDone){const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');const go=()=>{const v=norm($('dans').value);const ok=dc[1].split(',').some(a=>norm(a)===v);const fb=$('dfb');if(ok){try{localStorage.setItem('academy-daily',JSON.stringify({date:tk}))}catch(e){}fb.className='fb y';fb.textContent='✔ Correct! See you tomorrow.';$('dans').disabled=true;$('dgo').disabled=true}else{fb.className='fb n';fb.textContent='Not quite, try again.'}};$('dgo').onclick=go;$('dans').addEventListener('keydown',e=>{if(e.key==='Enter')go()})}
-let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;const b=$('install');b.hidden=false;b.onclick=async()=>{b.hidden=true;dp.prompt();await dp.userChoice;dp=null}});
+let dp=null;addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e});
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 }</script></body></html>
