@@ -46,6 +46,27 @@ ul{margin:10px 0;padding-left:20px;color:var(--dim)}li{margin:6px 0}
 .cert .seal{width:84px;height:84px;border-radius:50%;background:var(--green);color:#063d1c;display:flex;align-items:center;justify-content:center;font-weight:800;margin:12px auto;font-size:12px;text-align:center;line-height:1.2}
 .cert h2{color:#1a1a22}.cert .nm{font-size:clamp(24px,6vw,40px);font-weight:800;color:#0b6b32;margin:10px 0;border-bottom:2px solid #d9d2bd;display:inline-block;padding:0 18px 6px}.cert p{color:#4a4a52;max-width:none}.cert .sig{display:flex;justify-content:space-around;margin-top:22px;gap:18px;flex-wrap:wrap}.cert .sig div{border-top:1.5px solid #bdb79f;padding-top:6px;font-size:14px;min-width:150px}
 @media (prefers-reduced-motion:reduce){.cur{animation:none}.pbar i,#avatar{transition:none}}
+
+.demo{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:16px;margin:14px 0;overflow:hidden}
+.demo .cap{font-family:var(--mono);font-size:12px;color:var(--cyan);margin-bottom:12px}
+.pk{position:relative;height:40px}.pk .ln{position:absolute;top:19px;left:0;right:0;height:2px;background:var(--line)}
+.pk i{position:absolute;top:12px;width:16px;height:16px;border-radius:50%;background:var(--green);animation:pkmove 2.4s linear infinite}
+@keyframes pkmove{from{left:-6%}to{left:106%}}
+.pl{display:flex;gap:8px;flex-wrap:wrap}.pl i{width:30px;height:24px;border-radius:5px;border:1px solid var(--green);background:#06140c;animation:plon 2.6s infinite}
+@keyframes plon{0%,100%{background:#06140c}50%{background:var(--green)}}
+.sc{position:relative;width:120px;height:120px;margin:0 auto;border-radius:50%;border:1px solid var(--line);overflow:hidden}
+.sc::after{content:"";position:absolute;inset:0;border-radius:50%;background:conic-gradient(var(--green),transparent 70deg);animation:spin 2s linear infinite;opacity:.5}
+@keyframes spin{to{transform:rotate(360deg)}}
+.sc b{position:absolute;width:9px;height:9px;border-radius:50%;background:var(--green)}
+.abar{height:16px;border-radius:8px;background:#06140c;border:1px solid var(--line);overflow:hidden}.abar i{display:block;height:100%;width:0;background:var(--green);animation:fillx 3s ease-in-out infinite}
+@keyframes fillx{0%{width:0}75%,100%{width:100%}}
+.lk{width:76px;height:76px;margin:0 auto;position:relative}
+.lk .bd{position:absolute;bottom:0;width:76px;height:46px;border-radius:9px;background:var(--cyan)}
+.lk .kh{position:absolute;left:28px;top:20px;width:20px;height:20px;border-radius:50%;background:#06140c}
+.lk .sh{position:absolute;left:20px;top:-2px;width:36px;height:40px;border:7px solid var(--cyan);border-bottom:0;border-radius:18px 18px 0 0;transform-origin:bottom;animation:shut 2.8s infinite}
+@keyframes shut{0%,35%{transform:translateY(-12px) rotate(-20deg)}55%,100%{transform:none}}
+.scr,.cph{font-family:var(--mono);font-size:20px;letter-spacing:3px}
+@media(prefers-reduced-motion:reduce){.demo *{animation:none!important}.abar i{width:100%}}
 </style></head><body>
 <div class="app">
 <header class="bar"><div class="ttl">Cyber CTF world<span>travel &middot; capture flags &middot; rank up</span></div><div class="chip" id="chip"></div></header>
@@ -164,6 +185,23 @@ const initTerm=()=>{const scr=$('screen'),tin=$('tin');if(!scr)return;buf=scr.te
 };
 // ---------- ROOM ----------
 const hintHTML=r=>{if(!r.hints||!r.hints.length)return'';const shown=S.hints[r.id]||0;const list=r.hints.slice(0,shown).map((h,i)=>`<p>\uD83D\uDCA1 ${esc(h)}</p>`).join('');const more=shown<r.hints.length;return `<div class="hintbox"><div class="h">Hints (each costs 25 points)</div>${list||'<p>No hint shown yet.</p>'}${more?`<button id="hintbtn">Show a hint (-25)</button>`:'<p style="color:var(--amber)">No more hints.</p>'}</div>`};
+const DEMO_FOR={n1:'ports',n2:'packets',n3:'cipher',c1:'scramble',c2:'scramble',c4:'scramble',h1:'scan',h2:'password',h3:'scramble',h4:'packets',d1:'lock',d2:'patch',d3:'scan',l1:'lock',l2:'cipher',l3:'flashing',l4:'wiping'};
+const DEMOS={
+ packets:'<div class="cap">watch: packets travel to the target</div><div class="pk"><div class="ln"></div><i style="animation-delay:0s"></i><i style="animation-delay:.8s"></i><i style="animation-delay:1.6s"></i></div>',
+ ports:'<div class="cap">watch: ports (doors) opening on the switch</div><div class="pl"><i style="animation-delay:0s"></i><i style="animation-delay:.3s"></i><i style="animation-delay:.6s"></i><i style="animation-delay:.9s"></i><i style="animation-delay:1.2s"></i></div>',
+ scan:'<div class="cap">watch: scanning for open ports</div><div class="sc"><b style="top:22px;left:52px"></b><b style="top:80px;left:32px"></b><b style="top:58px;left:86px"></b></div>',
+ lock:'<div class="cap">watch: locking the data with a key</div><div class="lk"><div class="bd"></div><div class="kh"></div><div class="sh"></div></div>',
+ flashing:'<div class="cap">watch: flashing new firmware onto the device</div><div class="abar"><i></i></div>',
+ wiping:'<div class="cap">watch: securely wiping the disk</div><div class="abar"><i style="background:var(--red)"></i></div>',
+ patch:'<div class="cap">watch: patching the holes</div><div class="abar"><i></i></div>',
+ password:'<div class="cap">watch: a weak password being cracked</div><div class="abar"><i style="background:var(--amber)"></i></div>',
+ scramble:'<div class="cap">watch: scrambled text being decoded</div><div class="scr" style="color:var(--green)"></div>',
+ cipher:'<div class="cap">watch: the letters shifting</div><div class="cph" style="color:var(--cyan)"></div>'};
+let demoTimer;
+const initDemo=type=>{const box=$('demo');if(!box)return;box.innerHTML=DEMOS[type]||'';clearInterval(demoTimer);
+ if(type==='scramble'){const el=box.querySelector('.scr');const target='DECODED!';const chars='!<>#@%01abcdef';let t=0;const tick=()=>{t++;el.textContent=target.split('').map((c,i)=>t/4>i?c:chars[Math.floor(Math.random()*chars.length)]).join('');if(t/4>target.length+2)t=0};if(calm.matches){el.textContent=target;return}demoTimer=setInterval(tick,110)}
+ if(type==='cipher'){const el=box.querySelector('.cph');const AZ='ABCDEFGHIJKLMNOPQRSTUVWXYZ';let k=0;const tick=()=>{el.textContent=[0,1,2,3].map(i=>AZ[(k+i*5)%26]).join('  ');k=(k+1)%26};if(calm.matches){el.textContent='A  F  K  P';return}demoTimer=setInterval(tick,180)}
+};
 const room=id=>{const r=ROOMS.find(x=>x.id===id);S.view='room:'+id;save();const g=S.got[id];
  let task;
  if(r.type==='flag'){task=`<div class="task"><span class="lab">CAPTURE THE FLAG \u2014 +${r.pts}</span><div class="row"><input id="ans" placeholder="type the flag, e.g. FLAG{...}" ${g?'disabled':''}><button class="go" id="sub" ${g?'disabled':''}>Capture</button></div><p class="fb ${g?'y':''}" id="fb">${g?'\u2713 Flag captured. +'+r.pts+' points.':''}</p></div>`;}
@@ -174,9 +212,11 @@ const room=id=>{const r=ROOMS.find(x=>x.id===id);S.view='room:'+id;save();const 
  <h1 style="margin-top:6px">${esc(r.t)}</h1>
  <div style="margin-top:12px">${r.body}</div>
  ${r.term?termHTML:''}
+ ${DEMO_FOR[id]?'<div class="demo" id="demo"></div>':''}
  ${g?'':hintHTML(r)}
  ${task}`;
  if(r.term)initTerm();
+ if(DEMO_FOR[id])initDemo(DEMO_FOR[id]);
  const hb=$('hintbtn');if(hb)hb.onclick=()=>{const shown=S.hints[r.id]||0;if(shown>=r.hints.length)return;S.hints[r.id]=shown+1;S.points=Math.max(0,S.points-25);save();chip();room(id)};
  if(!g){
   if(r.type==='flag'){const sub=()=>{const v=$('ans').value;if(!v.trim())return;const ok=flat(v)===flat(r.flag)||flat(v)===flat(r.flag.replace(/^flag\{|\}$/gi,''));const fb=$('fb');if(ok){award(r);chip();fb.className='fb y';fb.innerHTML=`\u2713 Flag captured! +${r.pts} points. ${nextStep(r)}`;$('ans').disabled=true;$('sub').disabled=true;const h=$('hintbtn');if(h)h.disabled=true}else{fb.className='fb n';fb.textContent='Not the right flag. Read the lesson again, or use a hint.'}};$('sub').onclick=sub;$('ans').onkeydown=e=>{if(e.key==='Enter')sub()};}
