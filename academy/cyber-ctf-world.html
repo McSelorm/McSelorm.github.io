@@ -4,7 +4,7 @@
 <meta name="claude:search" content="A capture-the-flag cyber game world for beginners to experts. Enroll, then a little hacker character walks a map to four places: Networking City, Code Cave, Hacker Hideout and Defence Fort. Each has easy, medium and hard rooms with tutorials and flags captured by typing a FLAG or a quiz, including real skills like Caesar cipher, base64 decoding and reading attack logs. Earn points, use hints, climb ranks, top a leaderboard and earn a certificate. Also known as a cyber range or hacking rooms.">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
 <style>
-:root{color-scheme:dark;--bg:#0b1020;--panel:#141b33;--panel2:#0a0f1f;--line:#2a3450;--ink:#eaf0ff;--dim:#9fb0d0;--green:#36e06a;--amber:#ffc24d;--red:#ff6b6b;--blue:#5aa9ff;--purple:#b98cff;--gold:#e8c86a;--mono:"JetBrains Mono",ui-monospace,monospace}
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141b33;--panel2:#0a0f1f;--line:#2a3450;--ink:#eaf0ff;--dim:#9fb0d0;--green:#36e06a;--amber:#ffc24d;--red:#ff6b6b;--blue:#5aa9ff;--purple:#b98cff;--gold:#e8c86a;--cyan:#35d0d6;--mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}html,body{height:100%}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif}
 h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,5vw,40px);line-height:1.08;font-weight:800}h2{font-size:clamp(22px,4vw,30px);font-weight:800}h3{font-size:18px;font-weight:700}
@@ -61,7 +61,8 @@ const ZONES=[
  {id:'net',name:'Networking City',col:'var(--blue)',blurb:'How computers find and talk to each other.'},
  {id:'code',name:'Code Cave',col:'var(--purple)',blurb:'Write and read your first code.'},
  {id:'hack',name:'Hacker Hideout',col:'var(--red)',blurb:'Scan, break in, decode, capture flags.'},
- {id:'def',name:'Defence Fort',col:'var(--gold)',blurb:'Protect systems and read attacks.'}];
+ {id:'def',name:'Defence Fort',col:'var(--gold)',blurb:'Protect systems and read attacks.'},
+ {id:'lab',name:'Device Lab',col:'var(--cyan)',blurb:'Encryption, codes, firmware and safe wiping.'}];
 const cmd=t=>`<div class="cmd"><code>${esc(t)}</code><button data-copy="1">Copy</button></div>`;
 const ROOMS=[
  // NETWORKING
@@ -81,7 +82,12 @@ const ROOMS=[
  // DEFENCE
  {id:'d1',z:'def',t:'Stay Safe',d:'easy',type:'quiz',pts:100,body:`<p>Defence is the other half of the job. Strong passwords plus two-step login protect accounts. An email asking for your password is usually a trick called <b>phishing</b>.</p>`,qs:[{q:'Best way to protect an account?',o:['Strong password + two-step login','Tell a friend the password','Use your birthday','Turn off the internet'],a:0},{q:'An email asking for your password is probably...',o:['Phishing (a trick)','A gift','Normal','A virus scan'],a:0}]},
  {id:'d2',z:'def',t:'Patch the Holes',d:'med',type:'flag',pts:100,body:`<p>Software has bugs. Companies send updates (patches, firmware) that close the holes. The best habit in defence: update everything, always.</p><div class="callout"><b>Flag:</b> <span class="mono">FLAG{PATCH_EVERYTHING}</span></div>`,flag:'FLAG{PATCH_EVERYTHING}',hints:['The flag is shown in the lesson.']},
- {id:'d3',z:'def',t:'Read the Attack',d:'hard',type:'quiz',pts:150,body:`<p>Blue-team work means reading <b>logs</b> \u2014 the diary a computer keeps. Here are login attempts on a server:</p><div class="cmd"><code>09:01 admin  wrong password\n09:01 admin  wrong password\n09:01 admin  wrong password\n09:02 admin  wrong password\n09:02 admin  LOGIN OK</code></div><p>Many fast wrong tries, then a success, is a classic attack pattern.</p>`,qs:[{q:'What does this log show?',o:['A brute-force attack (many guesses) that finally worked','A normal morning login','A software update','Nothing unusual'],a:0},{q:'What should you do first?',o:['Lock the admin account and force a new password','Ignore it','Turn the server off forever','Reply to the attacker'],a:0}]}];
+ {id:'d3',z:'def',t:'Read the Attack',d:'hard',type:'quiz',pts:150,body:`<p>Blue-team work means reading <b>logs</b> \u2014 the diary a computer keeps. Here are login attempts on a server:</p><div class="cmd"><code>09:01 admin  wrong password\n09:01 admin  wrong password\n09:01 admin  wrong password\n09:02 admin  wrong password\n09:02 admin  LOGIN OK</code></div><p>Many fast wrong tries, then a success, is a classic attack pattern.</p>`,qs:[{q:'What does this log show?',o:['A brute-force attack (many guesses) that finally worked','A normal morning login','A software update','Nothing unusual'],a:0},{q:'What should you do first?',o:['Lock the admin account and force a new password','Ignore it','Turn the server off forever','Reply to the attacker'],a:0}]},
+ // DEVICE LAB
+ {id:'l1',z:'lab',t:'Locks vs Labels',d:'med',type:'quiz',pts:100,body:`<p><b>Encryption</b> scrambles data so only someone with the key can read it \u2014 like a locked box. <b>Encoding</b> (base64, hex) only changes the shape of data; anyone can turn it back. The padlock in your browser (HTTPS) means your data is encrypted on the way to the website.</p>`,qs:[{q:'What does the padlock (HTTPS) really mean?',o:['Your data is encrypted on the way to the site','The site is friendly','The page loads faster','The site is free'],a:0},{q:'Is base64 a form of encryption?',o:['No \u2014 it is only encoding, anyone can undo it','Yes, it is unbreakable','Yes, it needs a key','It deletes the data'],a:0}]},
+ {id:'l2',z:'lab',t:'The Decoder Room',d:'hard',type:'flag',pts:150,body:`<p><b>ROT13</b> is a Caesar cipher that shifts every letter 13 places. Shifting 13 again brings it back. Decode this message (shift each letter by 13) and type the real flag:</p><div class="cmd" style="font-family:var(--mono);background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:8px 0;color:var(--cyan)">SYNT{EBG13}</div>`,flag:'FLAG{ROT13}',hints:['A\u2192N, B\u2192O, S\u2192F, Y\u2192L. So SYNT becomes FLAG.','The full flag is FLAG{ROT13}.']},
+ {id:'l3',z:'lab',t:'Flashing Firmware',d:'med',type:'quiz',pts:100,body:`<p><b>Firmware</b> is the built-in software inside a device like a router or camera. <b>Flashing</b> means replacing that firmware, usually to update it and fix security holes. Done wrong, or with fake firmware, it can \u201cbrick\u201d the device (make it dead) or hide malware inside it.</p>`,qs:[{q:'What is \u201cflashing\u201d a device?',o:['Replacing its firmware (its built-in software)','Taking a photo of it','Charging it quickly','Deleting its files'],a:0},{q:'Where should new firmware come from?',o:['Only the maker\u2019s official website','Any link in an email','A random forum','A stranger\u2019s USB stick'],a:0}]},
+ {id:'l4',z:'lab',t:'Wiping it Clean',d:'hard',type:'quiz',pts:150,body:`<p>Before you sell or give away a phone, laptop or hard drive, you must <b>wipe</b> it. Just deleting files is not enough \u2014 deleted files can often be recovered. A full <b>factory reset</b> or a secure wipe (which overwrites the data) really clears it.</p>`,qs:[{q:'Before selling your phone, is deleting your files enough?',o:['No \u2014 do a full factory reset or secure wipe','Yes, deleting is enough','Just remove the SIM','Just turn it off'],a:0},{q:'Why is a secure wipe needed?',o:['Deleted files can often be recovered','It makes the phone faster','It saves battery','It is the law to delete apps'],a:0}]}];
 const KEY='ctfworld-v2';
 let S={name:'',points:0,got:{},quiz:{},hints:{},notes:'',view:'map',avz:''};
 const rankOf=p=>{let r=RANKS[0][1];for(const[t,n]of RANKS)if(p>=t)r=n;return r};
@@ -98,7 +104,7 @@ const saveLB=a=>{try{localStorage.setItem(LBK,JSON.stringify(a))}catch(e){}};
 const addLB=()=>{const nm=(S.name||'').trim();if(!nm)return;let a=getLB();const i=a.findIndex(x=>x.name.toLowerCase()===nm.toLowerCase());const row={name:nm,points:S.points,rank:rankOf(S.points),flags:ROOMS.filter(r=>S.got[r.id]).length};if(i>=0){if(S.points>=a[i].points)a[i]=row}else a.push(row);a.sort((x,y)=>y.points-x.points);saveLB(a)};
 // ---------- MAP + AVATAR ----------
 const SPRITE='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="%2336e06a"/><rect x="11" y="9" width="18" height="12" rx="4" fill="%230b1020"/><circle cx="16" cy="15" r="2.2" fill="%2336e06a"/><circle cx="24" cy="15" r="2.2" fill="%2336e06a"/><rect x="13" y="23" width="14" height="9" rx="3" fill="%230b1020"/></svg>');
-const ZPOS={net:[26.3,31.4],code:[73.7,31.4],hack:[26.3,75.6],def:[73.7,75.6],home:[50,52]};
+const ZPOS={net:[25.3,23.4],code:[74.7,23.4],lab:[50,51],hack:[25.3,83],def:[74.7,83],home:[50,96]};
 const building=(z,x,y)=>{const Z=ZONES.find(Z=>Z.id===z),col=Z.col,done=zoneDone(z),n=ROOMS.filter(r=>r.z===z),gn=n.filter(r=>S.got[r.id]).length;
  return `<g class="zone" data-zone="${z}" tabindex="0" role="button" aria-label="${esc(Z.name)}">
  <rect x="${x}" y="${y}" width="360" height="150" rx="16" fill="#0e1630" stroke="${col}" stroke-width="2.5"/>
@@ -109,12 +115,12 @@ const building=(z,x,y)=>{const Z=ZONES.find(Z=>Z.id===z),col=Z.col,done=zoneDone
  <text x="${x+22}" y="${y+118}" fill="${col}" font-size="14" font-weight="700">${gn}/${n.length} flags &middot; Enter \u2192</text></g>`};
 const map=()=>{S.view='map';save();chip();const nr=nextRank(S.points);const pct=nr?Math.min(100,S.points/nr[0]*100):100;
  $('view').innerHTML=`<p class="kick">THE WORLD</p><h1 style="margin-top:8px">${S.name?('Welcome, '+esc(S.name.split(' ')[0])):'Cyber CTF world'}</h1>
- <p style="margin-top:10px">Your hacker walks the map. Visit the four places; each has easy, medium and hard rooms. Capture flags by typing a FLAG or answering a quiz. Stuck? Use a hint (it costs points).</p>
+ <p style="margin-top:10px">Your hacker walks the map. Visit the five places; each has easy, medium and hard rooms. Capture flags by typing a FLAG or answering a quiz. Stuck? Use a hint (it costs points).</p>
  ${S.name?'':`<div style="max-width:420px;margin-top:14px"><label style="font-weight:700;display:block;margin-bottom:6px">Type your name to start</label><input id="nm" placeholder="e.g. Selorm Ahiabor"></div>`}
- <div class="mapwrap"><svg class="map" viewBox="0 0 950 430" role="img" aria-label="A world map of four cyber zones">
-  <rect width="950" height="430" fill="#0a1226"/>
-  <path d="M250 135H700M250 325H700M250 210V325M700 210V325" stroke="#223" stroke-width="10" fill="none" stroke-dasharray="2 18" stroke-linecap="round"/>
-  ${building('net',70,60)}${building('code',520,60)}${building('hack',70,250)}${building('def',520,250)}
+ <div class="mapwrap"><svg class="map" viewBox="0 0 950 490" role="img" aria-label="A world map of five cyber zones">
+  <rect width="950" height="490" fill="#0a1226"/>
+  <path d="M250 105H700M250 405H700M475 180V300M250 180V300M700 180V300" stroke="#223" stroke-width="10" fill="none" stroke-dasharray="2 18" stroke-linecap="round"/>
+  ${building('net',70,30)}${building('code',520,30)}${building('lab',295,185)}${building('hack',70,330)}${building('def',520,330)}
  </svg><img id="avatar" alt="" src="${SPRITE}"></div>
  <div style="margin-top:16px"><div class="pbar"><i style="width:${pct}%"></i></div><p style="margin-top:6px;font-size:14px">${nr?S.points+'/'+nr[0]+' points to '+nr[1]:'Top rank \u2014 Cyber Guardian!'}</p></div>
  <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button data-lb="1">\uD83C\uDFC6 Leaderboard</button><button data-notes="1">\uD83D\uDCDD Notes</button>${S.name?'<button data-savelb="1">Save my score</button>':''}${allGot()?'<button class="go" data-cert="1">Certificate \u2192</button>':''}</div>`;
