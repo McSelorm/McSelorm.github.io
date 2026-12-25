@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Ethical hacking academy</title>
+<meta name="claude:search" content="A level-based ethical hacking school, like TryHackMe. You enroll with your name, climb seven levels you unlock one at a time (rules, the five steps, recon and scanning, websites, passwords, cameras and IoT, final exam), solve a task in each to earn points and raise your hacker rank, use a typeable practice terminal, and earn a certificate. For learning on Windows WSL and teaching others. Also known as a pentest course, hacking rooms or cyber range.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0c0f14;--panel:#141922;--panel2:#0a0d12;--line:#2a3340;--ink:#e7edf5;--dim:#9fb0c3;--green:#36e06a;--amber:#ffb84d;--red:#ff6b5e;--blue:#5aa9ff;--gold:#e8c86a;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,5vw,38px);line-height:1.08;font-weight:800}h2{font-size:clamp(22px,4vw,30px);font-weight:800}h3{font-size:18px;font-weight:700}
+p{color:var(--dim);max-width:66ch}a{color:var(--green)}.mono{font-family:var(--mono)}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:9px 16px;font-weight:700}
+button.go{background:var(--green);color:var(--bg);border-color:var(--green)}button:disabled{opacity:.45;cursor:default}
+input{font:inherit;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:11px 14px;width:100%}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.app{display:flex;flex-direction:column;height:100%}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,4vw);border-bottom:1px solid var(--line);background:linear-gradient(120deg,#0c0f14,#111a16);flex-wrap:wrap}
+.bar .ttl{font-weight:800;font-size:17px}.bar .ttl span{color:var(--green);font-family:var(--mono);font-size:12px;display:block;font-weight:400}
+.chip{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.chip .r{font-weight:800;color:var(--gold)}.chip .p{font-family:var(--mono);color:var(--green);font-weight:700}
+.view{flex:1;overflow-y:auto;padding:clamp(20px,4vw,40px) max(16px,calc((100vw - 980px)/2))}
+.kick{font-family:var(--mono);color:var(--green);font-size:13px;letter-spacing:.04em}
+.levels{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:16px;margin-top:20px}
+.lvl{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;display:flex;flex-direction:column;gap:10px;text-align:left;align-items:stretch}
+.lvl .top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.lvl .num{font-family:var(--mono);color:var(--dim);font-size:13px}
+.lvl h3{font-size:18px}.lvl.done{border-color:var(--green)}.lvl.lock{opacity:.5}
+.badge{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:20px;font-weight:700}
+.b-easy{background:#14301f;color:var(--green)}.b-med{background:#312814;color:var(--amber)}.b-hard{background:#331618;color:var(--red)}
+.st{font-weight:700;font-size:14px}.st.done{color:var(--green)}.st.lock{color:var(--dim)}
+.pbar{height:9px;background:var(--panel2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}.pbar i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+.cmd{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}
+.cmd code{font-family:var(--mono);font-size:14px;color:var(--green);white-space:pre-wrap;word-break:break-word;flex:1;padding-top:6px}.cmd button{flex:none;min-height:36px;padding:6px 12px;font-size:14px}
+.law{background:#1a1210;border:1.5px solid var(--red);border-radius:14px;padding:16px;margin:14px 0}.law b{color:var(--red)}
+.trainer{background:#101722;border-left:3px solid var(--blue);border-radius:8px;padding:12px 14px;margin:14px 0}.trainer b{color:var(--blue)}
+ul{margin:10px 0;padding-left:20px;color:var(--dim)}li{margin:6px 0}
+.phase{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line)}.phase .n{font-family:var(--mono);color:var(--green);font-weight:700;width:26px;flex:none}
+.task{background:var(--panel);border:1.5px solid var(--gold);border-radius:14px;padding:18px;margin-top:18px}
+.task .lab{font-family:var(--mono);color:var(--gold);font-size:12px;font-weight:700}
+.task .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.task .row input{flex:1;min-width:180px}
+.fb{font-weight:700;margin-top:10px}.fb.y{color:var(--green)}.fb.n{color:var(--red)}
+.cur{display:inline-block;width:8px;height:1em;background:var(--green);vertical-align:-2px;margin-left:1px;animation:blink 1.05s steps(1) infinite;box-shadow:0 0 6px var(--green)}
+@keyframes blink{50%{opacity:0}}
+.q{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.q .qt{color:var(--ink);font-weight:700;margin-bottom:8px}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;color:var(--dim);cursor:pointer}.q label input{width:19px;height:19px;flex:none;accent-color:var(--green)}
+.q.right{border-color:var(--green)}.q.wrong{border-color:var(--red)}
+.cert{background:#faf7ef;color:#1a1a22;border:10px solid var(--gold);border-radius:8px;padding:clamp(20px,4vw,38px);text-align:center;max-width:720px;margin:12px auto}
+.cert .seal{width:84px;height:84px;border-radius:50%;background:var(--green);color:#063d1c;display:flex;align-items:center;justify-content:center;font-weight:800;margin:12px auto;font-size:13px}
+.cert h2{color:#1a1a22}.cert .nm{font-size:clamp(24px,6vw,40px);font-weight:800;color:#0b6b32;margin:10px 0;border-bottom:2px solid #d9d2bd;display:inline-block;padding:0 18px 6px}
+.cert p{color:#4a4a52;max-width:none}.cert .sig{display:flex;justify-content:space-around;margin-top:22px;gap:18px;flex-wrap:wrap}.cert .sig div{border-top:1.5px solid #bdb79f;padding-top:6px;font-size:14px;min-width:150px}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}.pbar i{transition:none}}
+</style></head><body>
+<div class="app">
+<header class="bar"><div class="ttl">Ethical hacking academy<span>climb the levels &middot; earn your rank</span></div><div class="chip" id="chip"></div></header>
+<main class="view" id="view"></main>
+</div>
+<script>{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const RANKS=[[0,'Newcomer'],[100,'Script Novice'],[300,'Junior Hacker'],[500,'Hacker'],[800,'Pro Hacker'],[1000,'Security Guardian']];
+const COPY={c0a:'sudo apt update && sudo apt -y upgrade',c0b:'sudo apt -y install nmap nikto hydra john whatweb curl git python3-pip',c1:'whatweb http://localhost:3000',c2a:'nmap -F scanme.nmap.org',c2b:'nmap -sn 192.168.1.0/24',c3a:'echo -n "password123" | md5sum | awk \'{print $1}\' > myhash.txt',c3b:'john --format=raw-md5 myhash.txt',c4:'nmap -sV 192.168.1.50'};
+const cmd=id=>`<div class="cmd"><code>${esc(COPY[id])}</code><button data-copy="${id}">Copy</button></div>`;
+// ---------- LEVELS ----------
+const LVL=[
+{id:'rules',t:'Rules of Engagement',d:'easy',pts:100,body:`<p>The first rule of ethical hacking. Break it and you are just a criminal.</p><div class="law"><b>You may only test three things:</b><p style="color:var(--ink);margin-top:6px">the practice targets in this course, machines in your own lab, or a system whose owner gave you written permission. Touching anyone else's computer, camera or Wi-Fi without that is a crime in Ghana under the Cybersecurity Act, 2020.</p></div>`,
+ task:'Before you test a system that is NOT yours, what one thing must you always have first? (one word)',ans:['permission','written permission','consent']},
+{id:'steps',t:'How a Hack Works',d:'easy',pts:100,body:`<p>Every attack follows five steps. Learn their names.</p><div class="phase"><span class="n">1</span><div><h3>Recon</h3><p>Look around from outside.</p></div></div><div class="phase"><span class="n">2</span><div><h3>Scan</h3><p>Find the machine and its open doors (ports).</p></div></div><div class="phase"><span class="n">3</span><div><h3>Get in</h3><p>Try the weak spots.</p></div></div><div class="phase"><span class="n">4</span><div><h3>Notes</h3><p>Write down everything.</p></div></div><div class="phase"><span class="n">5</span><div><h3>Report</h3><p>Tell the owner how to fix it. This is the whole point.</p></div></div>`,
+ task:'Which step means telling the owner how to fix the holes you found? (one word)',ans:['report','reporting']},
+{id:'recon',t:'Recon & Scanning',d:'easy',pts:100,term:true,body:`<p>Time to use the tools. Below is a safe practice computer. Type <b class="mono">help</b>, then run <b class="mono">nmap 10.10.10.5</b> to scan the practice camera and read its open doors. Then answer the task.</p>`,
+ task:'In the terminal above, run nmap. Which port number is the camera\u2019s login page (http)?',ans:['80','port 80','80/tcp']},
+{id:'web',t:'Web Attacks',d:'med',pts:100,body:`<p>Websites are where most beginners start, because you practise in your browser.</p><ul><li><a href="https://portswigger.net/web-security">PortSwigger Web Security Academy</a> \u2014 best free course.</li><li><a href="https://owasp.org/www-project-juice-shop/">OWASP Juice Shop</a> \u2014 a fake shop full of holes.</li></ul><p>Typing <b class="mono">' OR 1=1--</b> into a login box can trick an unsafe site into letting you in without a password.</p>${cmd('c1')}<div class="trainer"><b>Teach it:</b> have the class log in to Juice Shop with that trick.</div>`,
+ task:'What is the name of the attack where  \u2019 OR 1=1--  tricks a login box? (two words)',ans:['sql injection','sqli','sql-injection']},
+{id:'pass',t:'Password Cracking',d:'med',pts:100,body:`<p>Make your own secret, then crack it. Fully safe and legal.</p>${cmd('c3a')}${cmd('c3b')}<p>Short, simple passwords fall in seconds. Long, strange ones can take years.</p><div class="trainer"><b>Teach it:</b> crack a short password and a long strange one. Only the short one falls.</div>`,
+ task:'A password that is long and ______ is the hardest to crack. (one word)',ans:['strange','random','complex','strong','unusual']},
+{id:'cam',t:'Cameras & IoT',d:'med',pts:100,body:`<p>Practise only on a camera <b>you own</b> (the one from your security project). Scan it like this:</p>${cmd('c4')}<ul><li>find its address</li><li>check if it still has the password it came with</li><li>see which ports it leaves open</li></ul><div class="trainer"><b>Teach it:</b> change the camera's password, scan again, show the hole is gone.</div>`,
+ task:'Most cameras get hacked because they still use the ______ password they came with. (one word)',ans:['default','factory','original']},
+{id:'exam',t:'Final Exam',d:'hard',pts:400,exam:true,body:`<p>The boss level. Answer all eight. You need 6 right to pass, earn 400 points, and unlock your certificate. Try as many times as you like.</p>`}];
+const QS=[
+ {q:'Before testing a system that is not yours, you must have:',o:['Written permission from the owner','A fast connection','A new laptop','Kali installed'],a:0},
+ {q:'Which step finds the open doors (ports)?',o:['Scanning with nmap','The report','Deleting files','Picking a password'],a:0},
+ {q:'Scan vs get in:',o:['Scan finds the open door; get in goes through it','They are the same','Get in comes first','Scan means fixing it'],a:0},
+ {q:'How do most cameras get hacked?',o:['They keep the default password','The thief is a genius','The camera is too new','Wi-Fi too strong'],a:0},
+ {q:'Which may you practise on?',o:['scanme.nmap.org and Juice Shop','Any website','A neighbour\u2019s Wi-Fi','A bank login'],a:0},
+ {q:'A strong password is:',o:['Long and strange','Short and simple','Your name','The word password'],a:0},
+ {q:'The most important final step is:',o:['Tell the owner how to fix it','Keep it secret','Brag online','Delete everything'],a:0},
+ {q:'Why can a web page not run a real hack by itself?',o:['The browser locks it in a safety box','Too slow','Illegal everywhere','Internet is off'],a:0}];
+// ---------- STATE ----------
+const KEY='hackacademy-v4';
+let S={name:'',points:0,done:{},exam:{},view:'map'};
+const rankOf=p=>{let r=RANKS[0][1];for(const[t,n]of RANKS)if(p>=t)r=n;return r};
+const nextRank=p=>{for(const[t,n]of RANKS)if(p<t)return[t,n];return null};
+const unlocked=i=>i===0||!!S.done[LVL[i-1].id];
+const allDone=()=>LVL.every(l=>S.done[l.id]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const award=l=>{if(!S.done[l.id]){S.done[l.id]=true;S.points+=l.pts;save()}};
+// ---------- CHIP ----------
+const chip=()=>{$('chip').innerHTML=`<span class="r">${rankOf(S.points)}</span><span class="p">${S.points} pts</span>`};
+// ---------- MAP ----------
+const map=()=>{S.view='map';save();chip();const n=LVL.filter(l=>S.done[l.id]).length;
+ const nr=nextRank(S.points);const toward=nr?`${S.points}/${nr[0]} to ${nr[1]}`:'Top rank reached';const pct=nr?Math.min(100,S.points/nr[0]*100):100;
+ $('view').innerHTML=`<p class="kick">YOUR PATH</p><h1 style="margin-top:8px">${S.name?('Welcome back, '+esc(S.name.split(' ')[0])):'Ethical hacking path'}</h1>
+ <p style="margin-top:10px">Finish a level to unlock the next, earn points, and climb the ranks. ${n} of ${LVL.length} levels done.</p>
+ ${S.name?'':`<div style="max-width:420px;margin-top:14px"><label style="font-weight:700;display:block;margin-bottom:6px">Type your name to enroll</label><input id="nm" placeholder="e.g. Selorm Ahiabor" value="${esc(S.name)}"></div>`}
+ <div style="margin-top:16px"><div class="pbar"><i style="width:${pct}%"></i></div><p style="margin-top:6px;font-size:14px">${esc(toward)}</p></div>
+ <div class="levels">${LVL.map((l,i)=>{const d=S.done[l.id],u=unlocked(i);const bc=l.d==='easy'?'b-easy':l.d==='med'?'b-med':'b-hard';const dl=l.d==='easy'?'Easy':l.d==='med'?'Medium':'Hard';
+  return `<button class="lvl ${d?'done':''} ${u?'':'lock'}" data-open="${u?l.id:''}" ${u?'':'disabled'}><div class="top"><span class="num">LEVEL ${i+1}</span><span class="badge ${bc}">${dl}</span></div><h3>${esc(l.t)}</h3><div class="top"><span class="st ${d?'done':u?'':'lock'}">${d?'\u2713 Completed':u?'\u25B6 Start':'\uD83D\uDD12 Locked'}</span><span class="num">+${l.pts}</span></div></button>`}).join('')}</div>
+ ${allDone()?`<div style="margin-top:20px"><button class="go" data-open="cert">See my certificate \u2192</button></div>`:''}`;
+ const nmEl=$('nm');if(nmEl)nmEl.addEventListener('input',e=>{S.name=e.target.value;save();chip()});
+};
+// ---------- ROOM ----------
+let buf='',busy=false,tmr;const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const REPLY=raw=>{const c=norm(raw);
+ if(c==='clear'){buf='';return null}
+ if(c.startsWith('help')||c==='?')return['Commands:','  nmap 10.10.10.5      scan the camera','  whatweb 10.10.10.5   see its software','  hydra 10.10.10.5     try common passwords','  fix                  how to close the holes','  clear                clean the screen'];
+ if(c.startsWith('nmap'))return['Starting Nmap 7.94','Nmap scan report for 10.10.10.5','Host is up (0.01s latency).','PORT     STATE SERVICE  VERSION','22/tcp   open  ssh      OpenSSH 7.4','80/tcp   open  http     Camera Web UI (login page)','554/tcp  open  rtsp     Live video stream','Nmap done: 1 host up.','','# Port 80 is the login page. Port 554 is the live video.'];
+ if(c.includes('whatweb'))return['http://10.10.10.5 [200 OK]','  HTTPServer[Boa/0.94]  (old, weak)','  Title[IP Camera Login]','','# Old software + a login = try common passwords. Run hydra.'];
+ if(c.includes('hydra'))return['Hydra starting...','[80][http] trying admin:admin ... SUCCESS','login: admin   password: admin','','# The camera kept its default password. That is the hole. Type fix.'];
+ if(c.startsWith('fix'))return['Fix list for the owner:','  - set a long, strange password','  - update the firmware','  - block port 554 from the internet','  - scan again to confirm'];
+ return['Unknown command. Type  help'];};
+const termHTML=`<div style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0">
+<div style="display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap" id="demobtns"></div>
+<pre id="screen" class="mono" aria-live="polite" style="margin:0;padding:16px;font-size:13px;line-height:1.5;height:210px;overflow:auto;white-space:pre-wrap;word-break:break-word">Practice box (not the real internet). Target: 10.10.10.5
+Type  help  then  nmap 10.10.10.5
+
+</pre>
+<div style="display:flex;border-top:1px solid var(--line);align-items:center"><span class="mono" style="padding-left:14px;color:var(--green)">$</span><input id="tin" class="mono" autocomplete="off" spellcheck="false" placeholder="type here, e.g.  help" style="border:0;background:transparent;border-radius:0;padding:12px 14px;font-size:14px"></div></div>`;
+const HINTS=['help','nmap 10.10.10.5','whatweb 10.10.10.5','hydra 10.10.10.5','fix'];
+const initTerm=()=>{const scr=$('screen'),tin=$('tin');if(!scr)return;buf=scr.textContent;busy=false;
+ const render=()=>{scr.innerHTML=esc(buf)+'<span class="cur"></span>';scr.scrollTop=scr.scrollHeight};render();
+ $('demobtns').innerHTML=HINTS.map(k=>`<button data-k="${k}">${k}</button>`).join('');
+ const out=o=>{if(o===null){render();busy=false;return}if(calm.matches){o.forEach(l=>buf+=l+'\n');buf+='\n';render();busy=false;return}let i=0;clearTimeout(tmr);const st=()=>{if(i<o.length){buf+=o[i++]+'\n';render();tmr=setTimeout(st,65)}else{buf+='\n';render();busy=false}};st()};
+ const send=r=>{buf+='$ '+r+'\n';render();out(REPLY(r))};
+ const type=(c,cb)=>{if(calm.matches){tin.value='';cb();return}let i=0;const t=()=>{if(i<=c.length){tin.value=c.slice(0,i++);tmr=setTimeout(t,42)}else{tin.value='';setTimeout(cb,160)}};t()};
+ $('demobtns').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){busy=true;tin.focus();type(b.dataset.k,()=>send(b.dataset.k))}};
+ tin.onkeydown=e=>{if(e.key==='Enter'&&!busy){const v=e.target.value;tin.value='';if(v.trim()){busy=true;send(v)}}};
+};
+const openRoom=id=>{const i=LVL.findIndex(l=>l.id===id),l=LVL[i];S.view=id;save();
+ const dl=l.d==='easy'?'Easy':l.d==='med'?'Medium':'Hard';
+ let taskHTML;
+ if(l.exam){taskHTML=`<div class="task"><span class="lab">FINAL EXAM</span>${QS.map((Q,qi)=>`<div class="q" id="q${qi}"><p class="qt">${qi+1}. ${esc(Q.q)}</p>${Q.o.map((op,oi)=>`<label><input type="radio" name="q${qi}" value="${oi}" ${S.exam[qi]==oi?'checked':''}>${esc(op)}</label>`).join('')}<p class="fb" id="m${qi}"></p></div>`).join('')}<button class="go" id="markbtn">Mark my exam</button><p class="fb" id="examfb"></p></div>`;}
+ else{const d=S.done[l.id];taskHTML=`<div class="task"><span class="lab">TASK \u2014 +${l.pts} points</span><p style="color:var(--ink);font-weight:700;margin-top:8px">${esc(l.task)}</p><div class="row"><input id="ans" placeholder="type your answer" ${d?'disabled':''}><button class="go" id="subbtn" ${d?'disabled':''}>Submit</button></div><p class="fb ${d?'y':''}" id="fb">${d?'\u2713 Completed. +'+l.pts+' points earned.':''}</p></div>`;}
+ $('view').innerHTML=`<button data-open="map">\u2190 All levels</button>
+ <p class="kick" style="margin-top:14px">LEVEL ${i+1} &middot; ${dl} &middot; +${l.pts} pts</p>
+ <h1 style="margin-top:8px">${esc(l.t)}</h1>
+ <div style="margin-top:12px">${l.body}</div>
+ ${l.term?termHTML:''}
+ ${taskHTML}`;
+ if(l.term)initTerm();
+ if(l.exam){
+  $('markbtn').onclick=()=>{let sc=0;QS.forEach((Q,qi)=>{const pick=S.exam[qi],ok=pick==Q.a,card=$('q'+qi),m=$('m'+qi);card.className='q '+(ok?'right':'wrong');if(pick==null){m.className='fb n';m.textContent='Not answered.'}else if(ok){sc++;m.className='fb y';m.textContent='Correct.'}else{m.className='fb n';m.textContent='Answer: '+Q.o[Q.a]}});const fb=$('examfb');if(sc>=6){award(l);fb.className='fb y';fb.innerHTML=`You scored ${sc}/8. Passed! +${l.pts} points. <button class="go" data-open="cert" style="margin-left:8px">Get certificate \u2192</button>`;chip()}else{fb.className='fb n';fb.textContent=`You scored ${sc}/8. You need 6. Fix the red ones and try again.`}save()};
+  $('view').addEventListener('change',e=>{if(e.target.name&&e.target.name[0]==='q'){S.exam[e.target.name.slice(1)]=+e.target.value;save()}});
+ } else if(!S.done[l.id]){
+  const submit=()=>{const v=$('ans').value;if(!v.trim())return;const ok=l.ans.some(a=>norm(v)===norm(a)||norm(v).includes(norm(a)));const fb=$('fb');if(ok){award(l);chip();fb.className='fb y';fb.innerHTML=`\u2713 Correct! +${l.pts} points. ${i<LVL.length-1?'<button class="go" data-open="'+LVL[i+1].id+'" style="margin-left:8px">Next level \u2192</button>':'<button class="go" data-open="cert" style="margin-left:8px">Certificate \u2192</button>'}`;$('ans').disabled=true;$('subbtn').disabled=true}else{fb.className='fb n';fb.textContent='Not quite. Look again at the lesson above, then try once more.'}};
+  $('subbtn').onclick=submit;$('ans').onkeydown=e=>{if(e.key==='Enter')submit()};
+ }
+ $('view').scrollTop=0;
+};
+// ---------- CERT ----------
+const cert=()=>{S.view='cert';save();$('view').scrollTop=0;
+ if(!allDone()){$('view').innerHTML=`<button data-open="map">\u2190 All levels</button><h2 style="margin-top:14px">Certificate locked</h2><p style="margin-top:8px">Finish all ${LVL.length} levels to earn it. You have done ${LVL.filter(l=>S.done[l.id]).length}.</p>`;return}
+ const nm=(S.name||'').trim()||'(enroll with your name on the path)';const d=new Date();const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];const date=`${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}`;
+ $('view').innerHTML=`<button data-open="map">\u2190 All levels</button><div class="cert" style="margin-top:14px"><p style="letter-spacing:.2em;color:#8a8470;font-weight:700;font-size:13px">ETHICAL HACKING ACADEMY</p><div class="seal">RANK<br>EARNED</div><h2>Certificate of Completion</h2><p style="margin-top:10px">This certifies that</p><div class="nm">${esc(nm)}</div><p>completed all ${LVL.length} levels of <b>Ethical Hacking Foundations</b>, earned <b>${S.points} points</b>, and reached the rank of <b>${esc(rankOf(S.points))}</b> \u2014 able to find security weaknesses the safe, legal way and report how to fix them.</p><div class="sig"><div>${esc(date)}<br>Date</div><div>Selorm IT Help<br>Instructor</div></div></div><p style="text-align:center;margin-top:14px">To keep it, take a screenshot of the certificate above.</p>`;
+};
+// ---------- ROUTER ----------
+$('view').addEventListener('click',e=>{const b=e.target.closest('[data-open]');if(!b)return;const v=b.dataset.open;if(!v)return;if(v==='map')map();else if(v==='cert')cert();else openRoom(v)});
+$('view').addEventListener('click',e=>{const c=e.target.closest('[data-copy]');if(c){const t=COPY[c.dataset.copy];navigator.clipboard?.writeText(t).then(()=>{const o=c.textContent;c.textContent='Copied';setTimeout(()=>c.textContent=o,1200)}).catch(()=>{})}});
+// ---------- BOOT ----------
+const go=()=>{chip();const v=S.view||'map';if(v==='map')map();else if(v==='cert')cert();else if(LVL.some(l=>l.id===v)&&unlocked(LVL.findIndex(l=>l.id===v)))openRoom(v);else map()};
+const start=d=>{let o=d;if(!o||o.points===undefined)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&typeof o==='object')S={...S,...o,done:o.done||{},exam:o.exam||{}};go()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>

@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Facility</title>
+<meta name="claude:search" content="A hands-on walk-the-building cyber practical test. Alarms sound across a facility; you walk a technician to each room and actually do the fix: plug a loose cable into a free switch port, find the brute-forced account in a login table and lock it, click the red flags in a phishing email, type a strong password that passes live checks for a camera, and read the attacker's IP and block it with rate limiting. A danger meter falls as each practical is completed. Tests real ability in networking, defence, phishing and IoT.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0a0f1a;--panel:#131a2b;--panel2:#0c1222;--line:#283450;--ink:#e7eefb;--dim:#93a3c4;--green:#36e06a;--amber:#ffc24d;--red:#ff5b5b;--blue:#5aa9ff;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Inter",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(23px,4vw,32px);font-weight:800}h3{font-size:18px;font-weight:700}p{color:var(--dim);max-width:62ch}.mono{font-family:var(--mono)}
+.wrap{max-width:1000px;margin:0 auto;padding:clamp(14px,3vw,26px) max(14px,4vw)}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.meter{min-width:200px;flex:1;max-width:340px}.meter .lab{display:flex;justify-content:space-between;font-size:13px;font-family:var(--mono);margin-bottom:4px}
+.bar{height:12px;background:var(--panel2);border:1px solid var(--line);border-radius:7px;overflow:hidden}.bar i{display:block;height:100%;transition:width .4s,background .4s}
+.hud{background:#101a2e;border:1.5px solid var(--blue);border-radius:10px;padding:12px 14px;margin:14px 0;font-family:var(--mono);font-size:14px;color:#bfe0ff;min-height:46px}
+.mapwrap{position:relative;border:1px solid var(--line);border-radius:14px;overflow:hidden;background:#0b1120}
+svg.map{display:block;width:100%;height:auto}
+#avatar{position:absolute;width:30px;height:30px;transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease;z-index:3;pointer-events:none;filter:drop-shadow(0 2px 5px rgba(0,0,0,.6))}
+.room{cursor:pointer}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px;margin-top:16px}
+.panel.danger{border-color:var(--red)}.panel .topic{font-family:var(--mono);font-size:12px;color:var(--blue);letter-spacing:.06em}
+.alert{background:#2a1316;border-left:3px solid var(--red);border-radius:8px;padding:12px 14px;margin:12px 0;color:#ffd7d7}
+.fb{font-weight:700;margin-top:10px}.fb.y{color:var(--green)}.fb.n{color:var(--red)}
+.teach{background:#101a2e;border-left:3px solid var(--amber);border-radius:8px;padding:10px 14px;margin-top:12px;font-size:14px}.teach b{color:var(--amber)}
+button{font:inherit;font-weight:700;cursor:pointer;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:9px 16px}button.go{background:var(--green);color:#06230f;border-color:var(--green)}button:disabled{opacity:.5;cursor:default}
+input{font:inherit;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:11px 13px;width:100%}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.ports{display:flex;gap:10px;flex-wrap:wrap;margin:14px 0}
+.port{width:70px;height:60px;border-radius:8px;border:2px solid var(--line);background:var(--panel2);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;font-family:var(--mono);font-size:13px}
+.port.used{border-color:var(--green);color:var(--green)}.port.free{border-style:dashed;border-color:var(--amber);color:var(--amber)}
+.acct{width:100%;border-collapse:collapse;margin:12px 0}.acct th,.acct td{padding:8px 10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}.acct th{color:var(--dim);font-size:12px}
+.acctrow{cursor:pointer}.acctrow.sel td{background:#13263f}.acctrow.sel td:first-child{box-shadow:inset 3px 0 0 var(--blue)}
+.email{background:#fff;color:#1a1a1a;border-radius:8px;padding:14px;margin:12px 0;font-size:14px;line-height:1.6}.email .h{color:#555;font-size:13px}
+.clue{cursor:pointer;border-bottom:2px dotted #bbb;padding:1px 2px}.clue.flag{background:#ffdede;border-bottom:2px solid var(--red);color:#a11;border-radius:3px}
+.chk{list-style:none;padding:0;margin:10px 0}.chk li{padding:4px 0;color:var(--dim);font-size:14px}.chk li.ok{color:var(--green)}.chk li::before{content:"\u2022 ";}.chk li.ok::before{content:"\u2713 "}
+.lbl{display:flex;gap:10px;align-items:center;margin:12px 0;font-weight:600}.lbl input{width:22px;height:22px;flex:none;accent-color:var(--green)}
+.win{background:#0f2a1b;border:2px solid var(--green);border-radius:14px;padding:20px;margin-top:16px;text-align:center}.win .flag{font-family:var(--mono);font-size:20px;color:var(--green);font-weight:700;margin:8px 0}
+@media (prefers-reduced-motion:reduce){#avatar,.bar i{transition:none}}
+</style></head><body>
+<div class="wrap">
+<div class="top"><div><h1>Cyber Facility</h1><p style="margin-top:4px">Alarms everywhere. Walk to each red room and do the fix yourself.</p></div>
+<div class="meter"><div class="lab"><span id="dlab">DANGER</span><span id="fixn"></span></div><div class="bar"><i id="dfill"></i></div></div></div>
+<div class="hud" id="hud">Tap a red room to walk there and solve the practical.</div>
+<div class="mapwrap"><svg class="map" viewBox="0 0 900 560" role="img" aria-label="A building floor plan with five rooms">
+ <rect width="900" height="560" fill="#0b1120"/>
+ <rect x="20" y="20" width="860" height="520" rx="10" fill="none" stroke="#283450" stroke-width="3"/>
+ <path d="M450 20V540M20 290H880" stroke="#141f36" stroke-width="26"/>
+ <g id="rooms"></g>
+ <text x="450" y="556" text-anchor="middle" fill="#5f7399" font-family="JetBrains Mono,monospace" font-size="12">ENTRANCE</text>
+</svg><img id="avatar" alt="" src=""></div>
+<div id="panel"></div>
+<div class="win" id="win" style="display:none"><h3 style="color:var(--green)">\u2714 Facility secured \u2014 you passed!</h3><p style="margin:8px auto 0">You did every fix by hand: plugged the cable, locked the attacker, caught the phishing email, set a strong password, and blocked the live attack.</p><div class="flag">FLAG{FACILITY_SECURE}</div><button class="go" id="again" style="margin-top:12px">Try again</button></div>
+</div>
+<script>{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const SPRITE='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="%235aa9ff"/><circle cx="20" cy="15" r="6" fill="%230a0f1a"/><path d="M8 32c2-7 22-7 24 0z" fill="%230a0f1a"/></svg>');
+const ATTACKER='203.0.113.7';
+const ROOMS=[
+ {id:'server',name:'Server Room',topic:'NETWORKING',box:[40,60,340,180],av:[23.3,26.8],alert:'A cable popped out \u2014 PC 3 is offline. Plug it into a FREE port on the switch.',done:'PC 3 is back online.',teach:'Each port takes one cable. Use a free port; never unplug a working one.'},
+ {id:'office',name:'Security Office',topic:'DEFENCE',box:[520,60,340,180],av:[76.7,26.8],alert:'Many failed logins then a success. Find the attacked account and lock it.',done:'Attacked account locked.',teach:'The account with many fails then a success is the one under brute-force attack.'},
+ {id:'reception',name:'Reception',topic:'PHISHING',box:[40,320,340,180],av:[23.3,73.2],alert:'A suspicious email. Click the red flags, then report it.',done:'Phishing email reported.',teach:'Odd sender address, a scary rush, and a "type your password" link are the classic phishing flags.'},
+ {id:'camera',name:'Camera Room',topic:'IOT',box:[520,320,340,180],av:[76.7,73.2],alert:'A camera still uses admin/admin. Set a strong new password.',done:'Camera secured with a strong password.',teach:'Strong = long, with letters, numbers and a symbol. Default passwords are the top IoT hack.'},
+ {id:'core',name:'Network Core',topic:'LIVE ATTACK',box:[360,232,180,116],av:[50,51.8],alert:'A server is under attack from '+ATTACKER+'. Block that exact IP and turn on rate limiting.',done:'Attacker blocked, rate limiting on.',teach:'Block the source IP and slow repeated tries, while keeping service up for everyone else.'}];
+const ZHOME=[50,96];const calm=matchMedia('(prefers-reduced-motion:reduce)');
+let S={fixed:{},view:'home',avz:''};
+const done=id=>!!S.fixed[id];const count=()=>ROOMS.filter(r=>done(r.id)).length;const allDone=()=>ROOMS.every(r=>done(r.id));
+const save=()=>{try{localStorage.setItem('facility-v2',JSON.stringify(S))}catch(e){}};
+const rooms=()=>{$('rooms').innerHTML=ROOMS.map(r=>{const[x,y,w,h]=r.box;const ok=done(r.id);const col=ok?'#36e06a':'#ff5b5b';const pulse=ok?'':'<animate attributeName="opacity" values="1;0.4;1" dur="1.1s" repeatCount="indefinite"/>';
+ return `<g class="room" data-room="${r.id}" tabindex="0" role="button" aria-label="${esc(r.name)}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" fill="#0f1830" stroke="${col}" stroke-width="2.5"/><circle cx="${x+w-22}" cy="${y+22}" r="9" fill="${col}">${pulse}</circle><text x="${x+18}" y="${y+34}" fill="${col}" font-size="17" font-weight="800" font-family="Inter,sans-serif">${esc(r.name)}</text><text x="${x+18}" y="${y+58}" fill="#7f8db0" font-size="12" font-family="JetBrains Mono,monospace">${r.topic}</text><text x="${x+18}" y="${y+h-20}" fill="${ok?'#36e06a':'#ff8a8a'}" font-size="13" font-weight="700" font-family="Inter,sans-serif">${ok?'\u2714 FIXED':'\u26A0 NEEDS YOU'}</text></g>`}).join('')};
+const meter=()=>{const d=ROOMS.length-count();const f=$('dfill');f.style.width=(d/ROOMS.length*100)+'%';f.style.background=d>2?'var(--red)':d>0?'var(--amber)':'var(--green)';$('dlab').textContent=d?('DANGER \u2014 '+d+' alert'+(d>1?'s':'')):'ALL CLEAR';$('fixn').textContent=count()+'/'+ROOMS.length+' fixed'};
+const avatarTo=z=>{const p=z==='home'?ZHOME:ROOMS.find(r=>r.id===z).av;$('avatar').style.left=p[0]+'%';$('avatar').style.top=p[1]+'%';S.avz=z};
+const setHud=()=>{if(allDone()){$('hud').innerHTML='\u2714 <b>All clear.</b> You secured the whole facility.';return}const n=ROOMS.find(r=>!done(r.id));$('hud').innerHTML=`Tap a red room to walk there. Still in danger: <b>${esc(n.name)}</b> and ${ROOMS.length-count()-1} more.`};
+// practicals
+const PRAC={
+ server(){return{html:`<p>The loose <b>PC 3</b> cable is in your hand. Click a <b>free</b> (dashed amber) port to plug it in.</p><div class="ports">${[['1',1],['2',1],['3',0],['4',0]].map(p=>`<button class="port ${p[1]?'used':'free'}" data-free="${p[1]?0:1}">${p[1]?'in use':'free'}<span>port ${p[0]}</span></button>`).join('')}</div><p class="fb" id="fb"></p>`,
+  wire(fin){$('panel').querySelector('.ports').onclick=e=>{const b=e.target.closest('.port');if(!b)return;if(b.dataset.free==='1')fin();else{$('fb').className='fb n';$('fb').textContent='That port is already in use. Pick a free (dashed) one.'}}}}},
+ office(){const rows=[['admin','5','\u2713 at 09:02',1],['alice','0','\u2014',0],['bob','1','\u2014',0]];return{html:`<p>Read the table. Click the account under brute-force attack, then lock it.</p><table class="acct"><tr><th>Account</th><th>Failed logins</th><th>Success</th></tr>${rows.map((r,i)=>`<tr class="acctrow" data-i="${i}" data-bad="${r[3]}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</table><button id="lock" disabled>Lock selected account</button><p class="fb" id="fb"></p>`,
+  wire(fin){let sel=null;$('panel').querySelectorAll('.acctrow').forEach(tr=>tr.onclick=()=>{$('panel').querySelectorAll('.acctrow').forEach(x=>x.classList.remove('sel'));tr.classList.add('sel');sel=tr;$('lock').disabled=false});$('lock').onclick=()=>{if(sel&&sel.dataset.bad==='1')fin();else{$('fb').className='fb n';$('fb').textContent='That account is fine. Look for many failed logins AND a success.'}}}}},
+ reception(){return{html:`<p>Click the <b>3 red flags</b> that show this is phishing, then report it.</p><div class="email"><div class="h">From: <span class="clue" data-c>it-support@secure-login-verify.com</span></div><div class="h">To: you@company.com</div><div class="h">Subject: <span class="clue" data-c>URGENT: verify your password in 24 hours</span></div><hr>Dear user, we noticed a problem. To keep your account, <span class="clue" data-c>click here and enter your password</span>. Thank you, IT Team.</div><p id="found" class="soft">Found 0 of 3 red flags.</p><button id="rep" disabled>Report as phishing</button><p class="fb" id="fb"></p>`,
+  wire(fin){let n=0;$('panel').querySelectorAll('.clue').forEach(c=>c.onclick=()=>{if(c.classList.contains('flag'))return;c.classList.add('flag');n++;$('found').textContent=`Found ${n} of 3 red flags.`;if(n>=3)$('rep').disabled=false});$('rep').onclick=fin}}},
+ camera(){return{html:`<p>The camera uses <b class="mono">admin / admin</b>. Type a strong new password, then save.</p><input id="pw" type="text" autocomplete="off" placeholder="new password"><ul class="chk"><li id="k1">At least 12 characters</li><li id="k2">A letter</li><li id="k3">A number</li><li id="k4">A symbol (!@#$...)</li></ul><button id="save" disabled>Save password</button><p class="fb" id="fb"></p>`,
+  wire(fin){const pw=$('pw');pw.oninput=()=>{const v=pw.value;const t=[v.length>=12,/[a-zA-Z]/.test(v),/[0-9]/.test(v),/[^a-zA-Z0-9]/.test(v)];['k1','k2','k3','k4'].forEach((k,i)=>$(k).classList.toggle('ok',t[i]));$('save').disabled=!t.every(Boolean)};$('save').onclick=fin}}},
+ core(){return{html:`<p>Read the attacker's address in the alert above. Type that exact IP, turn on rate limiting, then apply.</p><input id="ip" autocomplete="off" placeholder="attacker IP"><label class="lbl"><input type="checkbox" id="rl"> Turn on rate limiting</label><button id="apply">Apply firewall rule</button><p class="fb" id="fb"></p>`,
+  wire(fin){$('apply').onclick=()=>{const ipok=$('ip').value.trim()===ATTACKER,rl=$('rl').checked;if(ipok&&rl)fin();else{$('fb').className='fb n';$('fb').textContent=!ipok?'That IP does not match the one in the alert. Copy it exactly.':'Also turn on rate limiting, then apply.'}}}}}
+};
+const panel=id=>{const r=ROOMS.find(x=>x.id===id);
+ if(done(id)){$('panel').innerHTML=`<div class="panel"><p class="topic">${r.topic}</p><h3>${esc(r.name)}</h3><p class="fb y" style="margin-top:8px">\u2714 ${esc(r.done)}</p><div class="teach"><b>Why:</b> ${esc(r.teach)}</div><button data-back="1" style="margin-top:12px">Back to the map</button></div>`;return}
+ const pr=PRAC[id]();
+ $('panel').innerHTML=`<div class="panel danger"><p class="topic">${r.topic}</p><h3>${esc(r.name)}</h3><div class="alert">\u26A0 ${esc(r.alert)}</div>${pr.html}<button data-back="1" style="margin-top:14px;background:transparent">\u2190 Leave (come back later)</button></div>`;
+ const fin=()=>{S.fixed[id]=true;save();rooms();meter();setHud();const p=$('panel').querySelector('.panel');p.className='panel';p.innerHTML=`<p class="topic">${r.topic}</p><h3>${esc(r.name)}</h3><p class="fb y" style="margin-top:8px">\u2714 ${esc(r.done)}</p><div class="teach"><b>Why:</b> ${esc(r.teach)}</div>`+(allDone()?'<button data-back="1" class="go" style="margin-top:12px">Finish \u2192</button>':'<button data-back="1" class="go" style="margin-top:12px">Next room \u2192</button>');if(allDone()){$('win').style.display='block';$('win').scrollIntoView({behavior:calm.matches?'auto':'smooth'})}};
+ pr.wire(fin);
+};
+const openRoom=id=>{S.view='room:'+id;save();avatarTo(id);const run=()=>{panel(id);$('panel').scrollIntoView({behavior:calm.matches?'auto':'smooth'})};calm.matches?run():setTimeout(run,620)};
+const home=()=>{S.view='home';save();avatarTo('home');$('panel').innerHTML='';setHud()};
+$('rooms').addEventListener('click',e=>{const r=e.target.closest('[data-room]');if(r)openRoom(r.dataset.room)});
+$('rooms').addEventListener('keydown',e=>{if(e.key==='Enter'){const r=e.target.closest('[data-room]');if(r){e.preventDefault();openRoom(r.dataset.room)}}});
+$('panel').addEventListener('click',e=>{if(e.target.closest('[data-back]'))home()});
+$('again').onclick=()=>{S={fixed:{},view:'home',avz:''};$('win').style.display='none';rooms();meter();home()};
+const boot=()=>{$('avatar').src=SPRITE;rooms();meter();if(S.view&&S.view.startsWith('room:')&&ROOMS.some(r=>'room:'+r.id===S.view)){avatarTo(S.view.slice(5));panel(S.view.slice(5))}else{avatarTo('home');setHud()}if(allDone())$('win').style.display='block'};
+const start=d=>{let o=d;if(!o||!o.fixed)try{o=JSON.parse(localStorage.getItem('facility-v2'))}catch(e){}if(o&&o.fixed)S={...S,...o,fixed:o.fixed};boot()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>

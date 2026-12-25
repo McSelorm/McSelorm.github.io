@@ -1,0 +1,210 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber CTF world</title>
+<meta name="claude:search" content="A capture-the-flag cyber game world for beginners to experts. Enroll, then a little hacker character walks a map to four places: Networking City, Code Cave, Hacker Hideout and Defence Fort. Each has easy, medium and hard rooms with tutorials and flags captured by typing a FLAG or a quiz, including real skills like Caesar cipher, base64 decoding and reading attack logs. Earn points, use hints, climb ranks, top a leaderboard and earn a certificate. Also known as a cyber range or hacking rooms.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141b33;--panel2:#0a0f1f;--line:#2a3450;--ink:#eaf0ff;--dim:#9fb0d0;--green:#36e06a;--amber:#ffc24d;--red:#ff6b6b;--blue:#5aa9ff;--purple:#b98cff;--gold:#e8c86a;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Inter",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(26px,5vw,40px);line-height:1.08;font-weight:800}h2{font-size:clamp(22px,4vw,30px);font-weight:800}h3{font-size:18px;font-weight:700}
+p{color:var(--dim);max-width:66ch}a{color:var(--green)}.mono{font-family:var(--mono)}
+button{font:inherit;cursor:pointer;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:9px 16px;font-weight:700}
+button.go{background:var(--green);color:#06230f;border-color:var(--green)}button:disabled{opacity:.45;cursor:default}
+input{font:inherit;background:var(--panel2);color:var(--ink);border:1.5px solid var(--line);border-radius:9px;padding:11px 14px;width:100%}
+:focus-visible{outline:3px solid var(--green);outline-offset:2px}
+.app{display:flex;flex-direction:column;height:100%}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,4vw);border-bottom:1px solid var(--line);background:linear-gradient(120deg,#0b1020,#141b33);flex-wrap:wrap}
+.bar .ttl{font-weight:800;font-size:17px}.bar .ttl span{color:var(--green);font-family:var(--mono);font-size:12px;display:block;font-weight:400}
+.chip{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}.chip .r{font-weight:800;color:var(--gold)}.chip .p{font-family:var(--mono);color:var(--green);font-weight:700}.chip .f{font-family:var(--mono);color:var(--amber)}
+.view{flex:1;overflow-y:auto;padding:clamp(18px,4vw,36px) max(16px,calc((100vw - 1000px)/2))}
+.kick{font-family:var(--mono);color:var(--green);font-size:13px;letter-spacing:.04em}
+.mapwrap{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0a1226;position:relative}
+svg.map{display:block;width:100%;height:auto}
+#avatar{position:absolute;width:38px;height:38px;transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease;pointer-events:none;z-index:2;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
+.zone{cursor:pointer}.zone text{font-weight:800;font-family:"Inter",sans-serif}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:18px}
+.room{text-align:left;display:flex;flex-direction:column;gap:8px;border-radius:14px;padding:16px;border:1.5px solid var(--line);background:var(--panel)}.room.got{border-color:var(--green)}
+.tp{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:20px;font-weight:700;background:#132a44;color:var(--blue)}.tag.flag{background:#2a2410;color:var(--amber)}.tag.quiz{background:#142a1e;color:var(--green)}
+.badge{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:20px;font-weight:700}.b-easy{background:#14301f;color:var(--green)}.b-med{background:#312814;color:var(--amber)}.b-hard{background:#331620;color:var(--red)}
+.st{font-weight:700;font-size:14px}.st.got{color:var(--green)}
+.pbar{height:9px;background:var(--panel2);border-radius:6px;overflow:hidden;border:1px solid var(--line)}.pbar i{display:block;height:100%;background:var(--green);width:0;transition:width .4s}
+.cmd{display:flex;gap:10px;align-items:flex-start;background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0}.cmd code{font-family:var(--mono);font-size:14px;color:var(--green);white-space:pre-wrap;word-break:break-word;flex:1;padding-top:6px}.cmd button{flex:none;min-height:36px;padding:6px 12px;font-size:14px}
+.callout{background:var(--panel);border-left:3px solid var(--blue);border-radius:8px;padding:12px 14px;margin:12px 0}.callout b{color:var(--blue)}
+.hintbox{background:var(--panel);border:1px dashed var(--amber);border-radius:10px;padding:12px 14px;margin:14px 0}.hintbox .h{color:var(--amber);font-weight:700;margin-bottom:6px}.hintbox p{color:var(--dim);margin:6px 0}
+ul{margin:10px 0;padding-left:20px;color:var(--dim)}li{margin:6px 0}
+.task{background:var(--panel);border:1.5px solid var(--gold);border-radius:14px;padding:18px;margin-top:18px}.task .lab{font-family:var(--mono);color:var(--gold);font-size:12px;font-weight:700}
+.task .row{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}.task .row input{flex:1;min-width:180px}
+.fb{font-weight:700;margin-top:10px}.fb.y{color:var(--green)}.fb.n{color:var(--red)}
+.q{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:14px;margin:12px 0}.q .qt{color:var(--ink);font-weight:700;margin-bottom:8px}
+.q label{display:flex;gap:10px;align-items:flex-start;padding:8px 0;color:var(--dim);cursor:pointer}.q label input{width:19px;height:19px;flex:none;accent-color:var(--green)}
+.q.right{border-color:var(--green)}.q.wrong{border-color:var(--red)}
+.cur{display:inline-block;width:8px;height:1em;background:var(--green);vertical-align:-2px;margin-left:1px;animation:blink 1.05s steps(1) infinite;box-shadow:0 0 6px var(--green)}@keyframes blink{50%{opacity:0}}
+.lb{width:100%;border-collapse:collapse;margin-top:14px}.lb th,.lb td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line)}.lb th{color:var(--dim);font-size:13px}.lb .me{color:var(--green);font-weight:800}
+.cert{background:#faf7ef;color:#1a1a22;border:10px solid var(--gold);border-radius:8px;padding:clamp(20px,4vw,38px);text-align:center;max-width:720px;margin:12px auto}
+.cert .seal{width:84px;height:84px;border-radius:50%;background:var(--green);color:#063d1c;display:flex;align-items:center;justify-content:center;font-weight:800;margin:12px auto;font-size:12px;text-align:center;line-height:1.2}
+.cert h2{color:#1a1a22}.cert .nm{font-size:clamp(24px,6vw,40px);font-weight:800;color:#0b6b32;margin:10px 0;border-bottom:2px solid #d9d2bd;display:inline-block;padding:0 18px 6px}.cert p{color:#4a4a52;max-width:none}.cert .sig{display:flex;justify-content:space-around;margin-top:22px;gap:18px;flex-wrap:wrap}.cert .sig div{border-top:1.5px solid #bdb79f;padding-top:6px;font-size:14px;min-width:150px}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}.pbar i,#avatar{transition:none}}
+</style></head><body>
+<div class="app">
+<header class="bar"><div class="ttl">Cyber CTF world<span>travel &middot; capture flags &middot; rank up</span></div><div class="chip" id="chip"></div></header>
+<main class="view" id="view"></main>
+</div>
+<script>{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const flat=s=>norm(s).replace(/[^a-z0-9]/g,'');
+const RANKS=[[0,'Newcomer'],[150,'Script Novice'],[400,'Net Runner'],[700,'Code Breaker'],[1000,'Hacker'],[1400,'Cyber Guardian']];
+const ZONES=[
+ {id:'net',name:'Networking City',col:'var(--blue)',blurb:'How computers find and talk to each other.'},
+ {id:'code',name:'Code Cave',col:'var(--purple)',blurb:'Write and read your first code.'},
+ {id:'hack',name:'Hacker Hideout',col:'var(--red)',blurb:'Scan, break in, decode, capture flags.'},
+ {id:'def',name:'Defence Fort',col:'var(--gold)',blurb:'Protect systems and read attacks.'}];
+const cmd=t=>`<div class="cmd"><code>${esc(t)}</code><button data-copy="1">Copy</button></div>`;
+const ROOMS=[
+ // NETWORKING
+ {id:'n1',z:'net',t:'Ports are Doors',d:'easy',type:'flag',pts:100,body:`<p>Every computer has numbered doors called <b>ports</b>. Port 80 is the normal web door, port 22 is remote login (ssh). An <b>IP address</b> (like 192.168.1.5) is the computer's home address.</p><div class="callout"><b>Flag in this lesson:</b> <span class="mono">FLAG{PORTS_ARE_DOORS}</span></div>`,flag:'FLAG{PORTS_ARE_DOORS}',hints:['The flag is written in blue in the lesson above.']},
+ {id:'n2',z:'net',t:'How Data Travels',d:'easy',type:'quiz',pts:100,body:`<p>Data moves in small <b>packets</b>, each with a from-address and a to-address, like letters in the post. Routers read each address and pass the packet on until it arrives.</p>`,qs:[{q:'An IP address is like a computer\u2019s...',o:['Home address','Password','Colour','Speed'],a:0},{q:'Which port is the normal web door?',o:['80','1','9999','42'],a:0}]},
+ {id:'n3',z:'net',t:'The Cipher Gate',d:'hard',type:'flag',pts:150,body:`<p>Hackers often hide messages with a <b>Caesar cipher</b>: every letter is shifted along the alphabet. To read it, shift each letter <b>back</b>. Example with a shift of 1: <span class="mono">B\u2192A</span>, <span class="mono">C\u2192B</span>, <span class="mono">H\u2192G</span>.</p><p>The gate shows this secret (shift of 1):</p><div class="cmd"><code>GMBH{OFU_NBTUFS}</code></div><p>Shift every letter back by one to read the real flag, then type it below.</p>`,flag:'FLAG{NET_MASTER}',hints:['Shift each letter back by 1. G\u2192F, M\u2192L, B\u2192A, H\u2192G. So GMBH becomes FLAG.','The whole flag is FLAG{NET_MASTER}.']},
+ // CODE
+ {id:'c1',z:'code',t:'Read the Code',d:'easy',type:'quiz',pts:100,body:`<p>Code is a list of steps. In Python, <span class="mono">print(x)</span> shows something, and <span class="mono">+</span> adds numbers or joins words.</p>${cmd('print(2 + 3)')}${cmd('print("Hi " + "Selorm")')}`,qs:[{q:'What does  print(2 + 3)  show?',o:['5','23','2 + 3','Error'],a:0},{q:'What does  print("Hi " + "Selorm")  show?',o:['Hi Selorm','HiSelorm2','Error','Hi + Selorm'],a:0}]},
+ {id:'c2',z:'code',t:'Your First Program',d:'easy',type:'flag',pts:100,body:`<p>The classic first program prints a greeting:</p>${cmd('print("Hello, World")')}<p>Run it in Ubuntu with <span class="mono">python3 -c 'print("Hello, World")'</span>.</p><div class="callout"><b>Flag:</b> <span class="mono">FLAG{HELLO_WORLD}</span></div>`,flag:'FLAG{HELLO_WORLD}',hints:['The flag is shown in blue in the lesson.']},
+ {id:'c3',z:'code',t:'The Loop Puzzle',d:'hard',type:'flag',pts:150,body:`<p>A <b>loop</b> repeats a step. This loop starts with total = 0, then adds 1, then 2, then 3, then 4, then 5:</p>${cmd('total = 0\nfor n in [1,2,3,4,5]:\n    total = total + n\nprint(total)')}<p>Work out what it prints, then type the flag as <span class="mono">FLAG{that number}</span> (for example FLAG{99}).</p>`,flag:'FLAG{15}',hints:['Add them up one at a time: 0+1=1, +2=3, +3=6, +4=10, +5=15.','The answer is 15, so the flag is FLAG{15}.']},
+ // HACK
+ {id:'h1',z:'hack',t:'Recon Room',d:'easy',type:'flag',pts:100,term:true,body:`<p>Use the practice terminal. Type <b class="mono">help</b>, then <b class="mono">nmap 10.10.10.5</b>, then <b class="mono">hydra 10.10.10.5</b>. Hydra reveals a flag when it finds the camera's password.</p>`,flag:'FLAG{ADMIN_ADMIN}',hints:['Run  hydra 10.10.10.5  and read the last line it prints.']},
+ {id:'h2',z:'hack',t:'Password Vault',d:'med',type:'quiz',pts:100,body:`<p>Weak passwords fall in seconds; long, strange ones take years. Most cameras get hacked because they keep the password they came with.</p>`,qs:[{q:'The strongest password is...',o:['Long and strange','Short and simple','Your name','password123'],a:0},{q:'Most cameras get hacked because they keep the...',o:['Default password','Battery','Colour','Lens cap'],a:0}]},
+ {id:'h3',z:'hack',t:'The Hidden Vault',d:'hard',type:'flag',pts:150,term:true,body:`<p>Real flags are often hidden as <b>base64</b> \u2014 scrambled text that looks like <span class="mono">RkxBR...</span>. You unscramble it with a decoder.</p><p>In the terminal: type <b class="mono">cat flag</b> to see the scrambled text, then <b class="mono">decode</b> and paste that text after it (for example <span class="mono">decode RkxBR3tTM0NVUkV9</span>). Read the real flag and type it below.</p>`,flag:'FLAG{S3CURE}',hints:['Type  cat flag  first to get the scrambled text.','Then type  decode RkxBR3tTM0NVUkV9  and it prints FLAG{S3CURE}.']},
+ // DEFENCE
+ {id:'d1',z:'def',t:'Stay Safe',d:'easy',type:'quiz',pts:100,body:`<p>Defence is the other half of the job. Strong passwords plus two-step login protect accounts. An email asking for your password is usually a trick called <b>phishing</b>.</p>`,qs:[{q:'Best way to protect an account?',o:['Strong password + two-step login','Tell a friend the password','Use your birthday','Turn off the internet'],a:0},{q:'An email asking for your password is probably...',o:['Phishing (a trick)','A gift','Normal','A virus scan'],a:0}]},
+ {id:'d2',z:'def',t:'Patch the Holes',d:'med',type:'flag',pts:100,body:`<p>Software has bugs. Companies send updates (patches, firmware) that close the holes. The best habit in defence: update everything, always.</p><div class="callout"><b>Flag:</b> <span class="mono">FLAG{PATCH_EVERYTHING}</span></div>`,flag:'FLAG{PATCH_EVERYTHING}',hints:['The flag is shown in the lesson.']},
+ {id:'d3',z:'def',t:'Read the Attack',d:'hard',type:'quiz',pts:150,body:`<p>Blue-team work means reading <b>logs</b> \u2014 the diary a computer keeps. Here are login attempts on a server:</p><div class="cmd"><code>09:01 admin  wrong password\n09:01 admin  wrong password\n09:01 admin  wrong password\n09:02 admin  wrong password\n09:02 admin  LOGIN OK</code></div><p>Many fast wrong tries, then a success, is a classic attack pattern.</p>`,qs:[{q:'What does this log show?',o:['A brute-force attack (many guesses) that finally worked','A normal morning login','A software update','Nothing unusual'],a:0},{q:'What should you do first?',o:['Lock the admin account and force a new password','Ignore it','Turn the server off forever','Reply to the attacker'],a:0}]}];
+const KEY='ctfworld-v2';
+let S={name:'',points:0,got:{},quiz:{},hints:{},notes:'',view:'map',avz:''};
+const rankOf=p=>{let r=RANKS[0][1];for(const[t,n]of RANKS)if(p>=t)r=n;return r};
+const nextRank=p=>{for(const[t,n]of RANKS)if(p<t)return[t,n];return null};
+const allGot=()=>ROOMS.every(r=>S.got[r.id]);
+const zoneDone=z=>ROOMS.filter(r=>r.z===z).every(r=>S.got[r.id]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const award=r=>{if(!S.got[r.id]){S.got[r.id]=true;S.points+=r.pts;save()}};
+const chip=()=>{const n=ROOMS.filter(r=>S.got[r.id]).length;$('chip').innerHTML=`<span class="r">${rankOf(S.points)}</span><span class="p">${S.points} pts</span><span class="f">\uD83C\uDFF3 ${n}/${ROOMS.length}</span>`};
+// leaderboard (this device)
+const LBK='ctf-leaderboard-v1';
+const getLB=()=>{try{return JSON.parse(localStorage.getItem(LBK))||[]}catch(e){return[]}};
+const saveLB=a=>{try{localStorage.setItem(LBK,JSON.stringify(a))}catch(e){}};
+const addLB=()=>{const nm=(S.name||'').trim();if(!nm)return;let a=getLB();const i=a.findIndex(x=>x.name.toLowerCase()===nm.toLowerCase());const row={name:nm,points:S.points,rank:rankOf(S.points),flags:ROOMS.filter(r=>S.got[r.id]).length};if(i>=0){if(S.points>=a[i].points)a[i]=row}else a.push(row);a.sort((x,y)=>y.points-x.points);saveLB(a)};
+// ---------- MAP + AVATAR ----------
+const SPRITE='data:image/svg+xml;utf8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><circle cx="20" cy="20" r="18" fill="%2336e06a"/><rect x="11" y="9" width="18" height="12" rx="4" fill="%230b1020"/><circle cx="16" cy="15" r="2.2" fill="%2336e06a"/><circle cx="24" cy="15" r="2.2" fill="%2336e06a"/><rect x="13" y="23" width="14" height="9" rx="3" fill="%230b1020"/></svg>');
+const ZPOS={net:[26.3,31.4],code:[73.7,31.4],hack:[26.3,75.6],def:[73.7,75.6],home:[50,52]};
+const building=(z,x,y)=>{const Z=ZONES.find(Z=>Z.id===z),col=Z.col,done=zoneDone(z),n=ROOMS.filter(r=>r.z===z),gn=n.filter(r=>S.got[r.id]).length;
+ return `<g class="zone" data-zone="${z}" tabindex="0" role="button" aria-label="${esc(Z.name)}">
+ <rect x="${x}" y="${y}" width="360" height="150" rx="16" fill="#0e1630" stroke="${col}" stroke-width="2.5"/>
+ <rect x="${x}" y="${y}" width="360" height="40" rx="16" fill="${col}" opacity="0.18"/>
+ <circle cx="${x+330}" cy="${y+22}" r="12" fill="${done?'var(--green)':'#2a3450'}"/>
+ <text x="${x+22}" y="${y+28}" fill="${col}" font-size="20">${esc(Z.name)}</text>
+ <text x="${x+22}" y="${y+78}" fill="#cfd8f0" font-size="15" font-weight="400">${esc(Z.blurb)}</text>
+ <text x="${x+22}" y="${y+118}" fill="${col}" font-size="14" font-weight="700">${gn}/${n.length} flags &middot; Enter \u2192</text></g>`};
+const map=()=>{S.view='map';save();chip();const nr=nextRank(S.points);const pct=nr?Math.min(100,S.points/nr[0]*100):100;
+ $('view').innerHTML=`<p class="kick">THE WORLD</p><h1 style="margin-top:8px">${S.name?('Welcome, '+esc(S.name.split(' ')[0])):'Cyber CTF world'}</h1>
+ <p style="margin-top:10px">Your hacker walks the map. Visit the four places; each has easy, medium and hard rooms. Capture flags by typing a FLAG or answering a quiz. Stuck? Use a hint (it costs points).</p>
+ ${S.name?'':`<div style="max-width:420px;margin-top:14px"><label style="font-weight:700;display:block;margin-bottom:6px">Type your name to start</label><input id="nm" placeholder="e.g. Selorm Ahiabor"></div>`}
+ <div class="mapwrap"><svg class="map" viewBox="0 0 950 430" role="img" aria-label="A world map of four cyber zones">
+  <rect width="950" height="430" fill="#0a1226"/>
+  <path d="M250 135H700M250 325H700M250 210V325M700 210V325" stroke="#223" stroke-width="10" fill="none" stroke-dasharray="2 18" stroke-linecap="round"/>
+  ${building('net',70,60)}${building('code',520,60)}${building('hack',70,250)}${building('def',520,250)}
+ </svg><img id="avatar" alt="" src="${SPRITE}"></div>
+ <div style="margin-top:16px"><div class="pbar"><i style="width:${pct}%"></i></div><p style="margin-top:6px;font-size:14px">${nr?S.points+'/'+nr[0]+' points to '+nr[1]:'Top rank \u2014 Cyber Guardian!'}</p></div>
+ <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button data-lb="1">\uD83C\uDFC6 Leaderboard</button><button data-notes="1">\uD83D\uDCDD Notes</button>${S.name?'<button data-savelb="1">Save my score</button>':''}${allGot()?'<button class="go" data-cert="1">Certificate \u2192</button>':''}</div>`;
+ const av=$('avatar');const pos=ZPOS[S.avz||'home'];av.style.left=pos[0]+'%';av.style.top=pos[1]+'%';
+ const nmEl=$('nm');if(nmEl)nmEl.addEventListener('input',e=>{S.name=e.target.value;save();chip()});
+};
+const walkTo=(z,cb)=>{const av=$('avatar');if(!av||calm.matches){cb();return}const p=ZPOS[z];av.style.left=p[0]+'%';av.style.top=p[1]+'%';S.avz=z;setTimeout(cb,620)};
+// ---------- ZONE ----------
+const zone=z=>{S.view='zone:'+z;S.avz=z;save();const Z=ZONES.find(Z=>Z.id===z);const rs=ROOMS.filter(r=>r.z===z);
+ $('view').innerHTML=`<button data-map="1">\u2190 World map</button><p class="kick" style="margin-top:14px">ZONE</p><h1 style="margin-top:6px">${esc(Z.name)}</h1><p style="margin-top:8px">${esc(Z.blurb)}</p>
+ <div class="rooms">${rs.map(r=>{const g=S.got[r.id];const dl=r.d==='easy'?'Easy':r.d==='med'?'Medium':'Hard';const bc=r.d==='easy'?'b-easy':r.d==='med'?'b-med':'b-hard';return `<button class="room ${g?'got':''}" data-room="${r.id}"><div class="tp"><span class="badge ${bc}">${dl}</span><span class="tag ${r.type}">${r.type==='flag'?'FLAG':'QUIZ'}</span></div><h3>${esc(r.t)}</h3><div class="tp"><span class="st ${g?'got':''}">${g?'\u2713 Captured':'+'+r.pts}</span></div></button>`}).join('')}</div>`;
+ $('view').scrollTop=0;
+};
+// ---------- TERMINAL ----------
+let buf='',busy=false,tmr;const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const REPLY=raw=>{const c=norm(raw);
+ if(c==='clear'){buf='';return null}
+ if(c.startsWith('help')||c==='?')return['Commands:','  nmap 10.10.10.5     scan the target','  hydra 10.10.10.5    try common passwords','  cat flag            show a hidden file','  decode <text>       unscramble base64','  clear               clean the screen'];
+ if(c.startsWith('decode ')){const tok=raw.trim().split(/\s+/)[1]||'';try{return ['= '+atob(tok)]}catch(e){return['Could not decode that text.']}}
+ if(c.startsWith('nmap'))return['Nmap scan report for 10.10.10.5','PORT     STATE SERVICE','22/tcp   open  ssh','80/tcp   open  http    Camera Web UI','554/tcp  open  rtsp    Live video','','# Port 80 is the login. Try hydra next.'];
+ if(c.includes('hydra'))return['Hydra starting...','[80][http] admin:admin ... SUCCESS','login: admin  password: admin','','# Default password! Hidden flag: FLAG{ADMIN_ADMIN}'];
+ if(c.startsWith('cat'))return['RkxBR3tTM0NVUkV9','','# Looks like base64. Try:  decode RkxBR3tTM0NVUkV9'];
+ if(c.startsWith('fix'))return['Fix: strong password, update firmware, block port 554, rescan.'];
+ return['Unknown command. Type  help'];};
+const HINTS=['help','nmap 10.10.10.5','hydra 10.10.10.5','cat flag'];
+const termHTML=`<div style="background:var(--panel2);border:1px solid var(--line);border-radius:12px;overflow:hidden;margin:14px 0">
+<div style="display:flex;gap:8px;padding:12px 14px;border-bottom:1px solid var(--line);flex-wrap:wrap" id="demobtns"></div>
+<pre id="screen" class="mono" aria-live="polite" style="margin:0;padding:16px;font-size:13px;line-height:1.5;height:200px;overflow:auto;white-space:pre-wrap;word-break:break-word">Practice box. Target: 10.10.10.5
+Type  help  to begin.
+
+</pre>
+<div style="display:flex;border-top:1px solid var(--line);align-items:center"><span class="mono" style="padding-left:14px;color:var(--green)">$</span><input id="tin" class="mono" autocomplete="off" spellcheck="false" placeholder="type here, e.g. help" style="border:0;background:transparent;border-radius:0;padding:12px 14px;font-size:14px"></div></div>`;
+const initTerm=()=>{const scr=$('screen'),tin=$('tin');if(!scr)return;buf=scr.textContent;busy=false;
+ const render=()=>{scr.innerHTML=esc(buf)+'<span class="cur"></span>';scr.scrollTop=scr.scrollHeight};render();
+ $('demobtns').innerHTML=HINTS.map(k=>`<button data-k="${k}">${k}</button>`).join('');
+ const out=o=>{if(o===null){render();busy=false;return}if(calm.matches){o.forEach(l=>buf+=l+'\n');buf+='\n';render();busy=false;return}let i=0;clearTimeout(tmr);const st=()=>{if(i<o.length){buf+=o[i++]+'\n';render();tmr=setTimeout(st,55)}else{buf+='\n';render();busy=false}};st()};
+ const send=r=>{buf+='$ '+r+'\n';render();out(REPLY(r))};
+ const type=(c,cb)=>{if(calm.matches){tin.value='';cb();return}let i=0;const t=()=>{if(i<=c.length){tin.value=c.slice(0,i++);tmr=setTimeout(t,38)}else{tin.value='';setTimeout(cb,140)}};t()};
+ $('demobtns').onclick=e=>{const b=e.target.closest('button');if(b&&!busy){busy=true;tin.focus();type(b.dataset.k,()=>send(b.dataset.k))}};
+ tin.onkeydown=e=>{if(e.key==='Enter'&&!busy){const v=e.target.value;tin.value='';if(v.trim()){busy=true;send(v)}}};
+};
+// ---------- ROOM ----------
+const hintHTML=r=>{if(!r.hints||!r.hints.length)return'';const shown=S.hints[r.id]||0;const list=r.hints.slice(0,shown).map((h,i)=>`<p>\uD83D\uDCA1 ${esc(h)}</p>`).join('');const more=shown<r.hints.length;return `<div class="hintbox"><div class="h">Hints (each costs 25 points)</div>${list||'<p>No hint shown yet.</p>'}${more?`<button id="hintbtn">Show a hint (-25)</button>`:'<p style="color:var(--amber)">No more hints.</p>'}</div>`};
+const room=id=>{const r=ROOMS.find(x=>x.id===id);S.view='room:'+id;save();const g=S.got[id];
+ let task;
+ if(r.type==='flag'){task=`<div class="task"><span class="lab">CAPTURE THE FLAG \u2014 +${r.pts}</span><div class="row"><input id="ans" placeholder="type the flag, e.g. FLAG{...}" ${g?'disabled':''}><button class="go" id="sub" ${g?'disabled':''}>Capture</button></div><p class="fb ${g?'y':''}" id="fb">${g?'\u2713 Flag captured. +'+r.pts+' points.':''}</p></div>`;}
+ else{task=`<div class="task"><span class="lab">QUIZ \u2014 +${r.pts} (all correct to capture)</span>${r.qs.map((Q,qi)=>`<div class="q" id="q${qi}"><p class="qt">${qi+1}. ${esc(Q.q)}</p>${Q.o.map((op,oi)=>`<label><input type="radio" name="q${qi}" value="${oi}" ${S.quiz[id+qi]==oi?'checked':''} ${g?'disabled':''}>${esc(op)}</label>`).join('')}<p class="fb" id="m${qi}"></p></div>`).join('')}<button class="go" id="sub" ${g?'disabled':''}>${g?'Captured':'Submit answers'}</button><p class="fb ${g?'y':''}" id="fb">${g?'\u2713 Flag captured. +'+r.pts+' points.':''}</p></div>`;}
+ const dl=r.d==='easy'?'Easy':r.d==='med'?'Medium':'Hard';
+ $('view').innerHTML=`<button data-zone="${r.z}">\u2190 ${esc(ZONES.find(Z=>Z.id===r.z).name)}</button>
+ <p class="kick" style="margin-top:14px">${dl} &middot; ${r.type==='flag'?'CAPTURE FLAG':'QUIZ'} &middot; +${r.pts}</p>
+ <h1 style="margin-top:6px">${esc(r.t)}</h1>
+ <div style="margin-top:12px">${r.body}</div>
+ ${r.term?termHTML:''}
+ ${g?'':hintHTML(r)}
+ ${task}`;
+ if(r.term)initTerm();
+ const hb=$('hintbtn');if(hb)hb.onclick=()=>{const shown=S.hints[r.id]||0;if(shown>=r.hints.length)return;S.hints[r.id]=shown+1;S.points=Math.max(0,S.points-25);save();chip();room(id)};
+ if(!g){
+  if(r.type==='flag'){const sub=()=>{const v=$('ans').value;if(!v.trim())return;const ok=flat(v)===flat(r.flag)||flat(v)===flat(r.flag.replace(/^flag\{|\}$/gi,''));const fb=$('fb');if(ok){award(r);chip();fb.className='fb y';fb.innerHTML=`\u2713 Flag captured! +${r.pts} points. ${nextStep(r)}`;$('ans').disabled=true;$('sub').disabled=true;const h=$('hintbtn');if(h)h.disabled=true}else{fb.className='fb n';fb.textContent='Not the right flag. Read the lesson again, or use a hint.'}};$('sub').onclick=sub;$('ans').onkeydown=e=>{if(e.key==='Enter')sub()};}
+  else{$('view').addEventListener('change',e=>{if(e.target.name&&e.target.name[0]==='q'){S.quiz[id+e.target.name.slice(1)]=+e.target.value;save()}});
+   $('sub').onclick=()=>{let all=true;r.qs.forEach((Q,qi)=>{const pick=S.quiz[id+qi],ok=pick==Q.a,c=$('q'+qi),m=$('m'+qi);c.className='q '+(ok?'right':'wrong');if(pick==null){all=false;m.className='fb n';m.textContent='Not answered.'}else if(ok){m.className='fb y';m.textContent='Correct.'}else{all=false;m.className='fb n';m.textContent='Answer: '+Q.o[Q.a]}});const fb=$('fb');if(all){award(r);chip();fb.className='fb y';fb.innerHTML=`\u2713 Flag captured! +${r.pts} points. ${nextStep(r)}`;document.querySelectorAll('#view input[type=radio]').forEach(x=>x.disabled=true);$('sub').disabled=true}else{fb.className='fb n';fb.textContent='Not all correct yet. Fix the red ones and submit again.'}};}
+ }
+ $('view').scrollTop=0;
+};
+const nextStep=r=>{const rs=ROOMS.filter(x=>x.z===r.z);const i=rs.findIndex(x=>x.id===r.id);if(i<rs.length-1)return `<button class="go" data-room="${rs[i+1].id}" style="margin-left:8px">Next room \u2192</button>`;if(allGot())return `<button class="go" data-cert="1" style="margin-left:8px">Certificate \u2192</button>`;return `<button class="go" data-map="1" style="margin-left:8px">Back to map \u2192</button>`};
+// ---------- LEADERBOARD ----------
+const lb=()=>{S.view='lb';save();addLB();const a=getLB();const me=(S.name||'').trim().toLowerCase();
+ $('view').innerHTML=`<button data-map="1">\u2190 World map</button><h1 style="margin-top:14px">\uD83C\uDFC6 Leaderboard</h1><p style="margin-top:8px">Top scores saved on this device. Great for a class taking turns on one computer.</p>
+ ${a.length?`<table class="lb"><thead><tr><th>#</th><th>Name</th><th>Rank</th><th>Flags</th><th>Points</th></tr></thead><tbody>${a.map((x,i)=>`<tr class="${x.name.toLowerCase()===me?'me':''}"><td>${i+1}</td><td>${esc(x.name)}</td><td>${esc(x.rank)}</td><td>${x.flags}/${ROOMS.length}</td><td>${x.points}</td></tr>`).join('')}</tbody></table>`:'<p style="margin-top:14px">No scores yet. Capture some flags, then press "Save my score" on the map.</p>'}`;
+ $('view').scrollTop=0;
+};
+// ---------- NOTES ----------
+const notes=()=>{S.view='notes';save();$('view').innerHTML=`<button data-map="1">\u2190 World map</button><h1 style="margin-top:14px">\uD83D\uDCDD My notes</h1><p style="margin-top:8px">Write what you learned, flags you found, and what to try next. Saved in this browser.</p><textarea id="nt" rows="12" style="margin-top:12px" placeholder="e.g. Caesar cipher = shift letters back. base64 is decoded with the decode command.">${esc(S.notes||'')}</textarea>`;const t=$('nt');t.addEventListener('input',e=>{S.notes=e.target.value;save()});$('view').scrollTop=0};
+// ---------- CERT ----------
+const cert=()=>{S.view='cert';save();addLB();$('view').scrollTop=0;
+ if(!allGot()){$('view').innerHTML=`<button data-map="1">\u2190 World map</button><h2 style="margin-top:14px">Certificate locked</h2><p style="margin-top:8px">Capture all ${ROOMS.length} flags to earn it. You have ${ROOMS.filter(r=>S.got[r.id]).length}.</p>`;return}
+ const nm=(S.name||'').trim()||'(type your name on the map)';const d=new Date();const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
+ $('view').innerHTML=`<button data-map="1">\u2190 World map</button><div class="cert" style="margin-top:14px"><p style="letter-spacing:.2em;color:#8a8470;font-weight:700;font-size:13px">CYBER CTF WORLD</p><div class="seal">ALL FLAGS<br>CAPTURED</div><h2>Certificate of Completion</h2><p style="margin-top:10px">This certifies that</p><div class="nm">${esc(nm)}</div><p>captured all ${ROOMS.length} flags across Networking, Programming, Hacking and Defence \u2014 including Caesar cipher, base64 decoding and reading attack logs \u2014 earned <b>${S.points} points</b>, and reached the rank of <b>${esc(rankOf(S.points))}</b>.</p><div class="sig"><div>${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}<br>Date</div><div>Selorm IT Help<br>Instructor</div></div></div><p style="text-align:center;margin-top:14px">To keep it, take a screenshot of the certificate above.</p>`;
+};
+// ---------- ROUTER ----------
+$('view').addEventListener('click',e=>{const t=e.target;
+ const cp=t.closest('[data-copy]');if(cp){const code=cp.closest('.cmd')?.querySelector('code')?.textContent;if(code)navigator.clipboard?.writeText(code).then(()=>{const o=cp.textContent;cp.textContent='Copied';setTimeout(()=>cp.textContent=o,1000)}).catch(()=>{});return}
+ const r=t.closest('[data-room]');if(r)return room(r.dataset.room);
+ const z=t.closest('[data-zone]');if(z){const id=z.dataset.zone;if(S.view==='map'){walkTo(id,()=>zone(id))}else zone(id);return}
+ const m=t.closest('[data-map]');if(m)return map();
+ const c=t.closest('[data-cert]');if(c)return cert();
+ const L=t.closest('[data-lb]');if(L)return lb();
+ const sv=t.closest('[data-savelb]');if(sv){addLB();lb();return}
+ const nt=t.closest('[data-notes]');if(nt)return notes();});
+$('view').addEventListener('keydown',e=>{if(e.key==='Enter'){const z=e.target.closest('.zone[data-zone]');if(z){e.preventDefault();const id=z.dataset.zone;walkTo(id,()=>zone(id))}}});
+// ---------- BOOT ----------
+const go=()=>{chip();const v=S.view||'map';if(v==='map')map();else if(v==='cert')cert();else if(v==='lb')lb();else if(v==='notes')notes();else if(v.startsWith('zone:'))zone(v.slice(5));else if(v.startsWith('room:')&&ROOMS.some(r=>r.id===v.slice(5)))room(v.slice(5));else map()};
+const start=d=>{let o=d;if(!o||o.points===undefined)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&typeof o==='object')S={...S,...o,got:o.got||{},quiz:o.quiz||{},hints:o.hints||{},notes:o.notes||''};go()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>

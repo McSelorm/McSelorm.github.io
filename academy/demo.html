@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Security home test</title>
+<meta name="claude:search" content="A playable smart home security simulator. You send visitors to the front door, watch the door check their ID card and face, switch CCTV cameras on and off, and send an intruder over the wall. It shows a green compound seen from above with six camera views, a card list, an event log and automatic tests. Also known as a CCTV or access control demo.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#10142e);--ink:light-dark(#171b45,#eef0ff);--soft:light-dark(#eceefb,#1d2350);--line:light-dark(#7d83b5,#7c84c4);--main:light-dark(#2b2f8f,#aab1ff);--on:light-dark(#fff,#10142e);--bad:light-dark(#c22a12,#ff8f78);--good:light-dark(#17693a,#7fdca0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Familjen Grotesk",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}h1{font-size:clamp(32px,5vw,46px);line-height:1.05}h2{font-size:28px;line-height:1.1;margin-bottom:6px}
+.band{padding:clamp(24px,4vw,48px) max(16px,calc((100vw - 1240px)/2))}
+button,input,select{font:inherit;min-height:44px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);padding:8px 14px;max-width:100%}
+input,select{width:100%}button{cursor:pointer;font-weight:700}button:disabled{opacity:.5;cursor:default}
+button.go,button[aria-pressed=true]{background:var(--main);color:var(--on);border-color:var(--main)}
+:focus-visible{outline:3px solid #ff5a3c;outline-offset:2px}label{display:block;font-weight:700}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:end}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:#2b2f8f;color:#fff;padding-block:22px}.top .row{justify-content:space-between;align-items:center}
+.top button{background:transparent;color:#fff;border-color:#aab1ff}.top button[aria-pressed=true]{background:#fff;color:#2b2f8f;border-color:#fff}
+.stage{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);background:var(--soft)}
+@media(max-width:900px){.stage{grid-template-columns:minmax(0,1fr)}}
+.scene{--grass:#5fb760;--grass2:#4da552;--path:#e9e4d6;--road:#6d7185;--wall:#fff;--floor:#f3d9b0;--floor2:#cfe4ee;--tree:#2f8a47;--shade:#2d6b3a}
+.scene.night{--grass:#23563f;--grass2:#1d4936;--path:#8d91a8;--road:#2b2f47;--wall:#dfe3ff;--floor:#d8b478;--floor2:#8fb0c4;--tree:#143f2c;--shade:#0f2f22}
+.plan{background:var(--grass)}.plan svg{display:block;width:100%}
+#lab text{font:700 24px "Familjen Grotesk",sans-serif;text-anchor:middle;fill:#171b45}
+.cone{fill:#ffe14d;opacity:.42}.off .cone{opacity:0}.cam{cursor:pointer}.cam .body{fill:#2b2f8f;stroke:#fff;stroke-width:3}.off .body{fill:#8a8a94}.see .cone{fill:#ff5a3c;opacity:.6}
+@media(max-width:600px){#lab text{font-size:40px}}
+.ctl{padding:16px;background:var(--bg);display:grid;gap:14px}.ctl .g{align-items:end;display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+input[type=range]{padding:0;accent-color:var(--main)}
+.desk{padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+#say{font-size:24px;font-weight:700;line-height:1.2;padding:16px;border-radius:8px;background:var(--main);color:var(--on)}
+#say.good{background:#17693a;color:#fff}#say.bad{background:#c22a12;color:#fff}
+.id{display:grid;grid-template-columns:1fr 1fr;gap:12px}.id svg{display:block;width:100%;border-radius:8px}
+.id figure{margin:0}.id figcaption{font-weight:700;margin-top:6px;overflow-wrap:anywhere}
+#checks{list-style:none;margin:0;padding:0}#checks li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1px solid var(--line)}
+.yes{color:var(--good);font-weight:700}.no{color:var(--bad);font-weight:700}
+</style>
+<header class="band top"><div class="row"><div><h1>Security home test</h1><p>Send someone to the door. The house checks their ID.</p></div>
+<div class="row" id="modes" role="group" aria-label="House mode"></div></div></header>
+<main>
+<section class="stage">
+<div><div class="plan scene" id="plan"><svg viewBox="0 0 1000 650" role="img" aria-label="House and yard seen from above, with six cameras">
+<g id="scene">
+<rect width="1000" height="650" fill="var(--grass)"/><path d="M0 0H1000V90Q600 200 0 120Z" fill="var(--grass2)"/>
+<rect y="580" width="1000" height="70" fill="var(--road)"/><path d="M0 616H1000" stroke="#fff" stroke-width="4" stroke-dasharray="36 28" opacity=".7"/>
+<path d="M470 400h60v185h-60zM60 400h140v185H60z" fill="var(--path)"/>
+<path d="M60 560H40V30H960V560H540M460 560H200" fill="none" stroke="var(--shade)" stroke-width="16" transform="translate(5 7)" opacity=".5"/>
+<path d="M60 560H40V30H960V560H540M460 560H200" fill="none" stroke="var(--wall)" stroke-width="12"/>
+<path d="M60 560H200" stroke="#2b2f8f" stroke-width="7"/>
+<path d="M244 104H784V416H244z" fill="var(--shade)" opacity=".55"/>
+<path d="M230 90H770V400H230z" fill="var(--floor)"/><path d="M410 90H560V240H410zM550 240H770V400H550z" fill="var(--floor2)"/>
+<g fill="#7a83d8"><rect x="250" y="106" width="86" height="60" rx="6"/><rect x="664" y="106" width="86" height="60" rx="6"/><path d="M246 370h130v-22H268v-70h-22z"/></g>
+<g fill="#fff"><rect x="256" y="112" width="22" height="48" rx="5"/><rect x="722" y="112" width="22" height="48" rx="5"/><rect x="428" y="104" width="44" height="26" rx="10"/><rect x="640" y="366" width="116" height="24"/><circle cx="650" cy="290" r="24"/></g>
+<path d="M230 400V90H770V400H525M475 400H230M230 240H320M360 240H470M530 240H610M650 240H770M410 90V240M560 90V240M450 240V290M450 350V400M550 240V290M550 350V400" fill="none" stroke="var(--wall)" stroke-width="10"/>
+<path d="M230 145V185M770 145V185M290 400H380M620 400H700" stroke="#48b4e8" stroke-width="8"/>
+<path id="door" d="M475 400H525" stroke="#ff5a3c" stroke-width="10"/>
+<g><rect x="94" y="432" width="72" height="116" rx="18" fill="var(--shade)" opacity=".5"/><rect x="88" y="426" width="72" height="116" rx="18" fill="#ff5a3c"/><path d="M97 460q27-14 54 0v18H97zM97 520h54v-14H97z" fill="#22284f"/></g>
+<g fill="var(--shade)" opacity=".5"><circle cx="878" cy="462" r="48"/><circle cx="98" cy="88" r="34"/><circle cx="660" cy="500" r="28"/></g>
+<g fill="var(--tree)"><circle cx="870" cy="452" r="48"/><circle cx="92" cy="80" r="34"/><circle cx="654" cy="492" r="28"/></g>
+<g fill="#fff" opacity=".18"><circle cx="856" cy="436" r="24"/><circle cx="84" cy="70" r="16"/><circle cx="646" cy="484" r="13"/></g>
+<g id="who" transform="translate(500 625)"><ellipse cx="4" cy="6" rx="23" ry="14" fill="#000" opacity=".3"/><ellipse id="wb" rx="23" ry="14" fill="#2b2f8f" stroke="#fff" stroke-width="3"/><circle id="wh" r="11" fill="#6b4226"/></g>
+</g>
+<g id="cams"></g>
+<g id="lab" pointer-events="none"><text x="320" y="215">Bedroom</text><text x="485" y="190">Bath</text><text x="665" y="215">Bedroom</text><text x="345" y="325">Living</text><text x="500" y="325">Hall</text><text x="665" y="345">Kitchen</text></g>
+</svg></div>
+<div class="ctl"><div class="g">
+<label>Who is at the door<select id="person"></select></label>
+<label>Card number shown<input id="cardno" maxlength="12" autocomplete="off"></label>
+<label>Card valid until<input id="exp" type="date"></label>
+<label>Time: <span id="clock"></span><input id="hour" type="range" min="0" max="23" value="10"></label></div>
+<div class="row"><button class="go" id="send">Send to the door</button><button id="left">Intruder, left wall</button><button id="right">Intruder, right wall</button><button id="hush">Stop alarm</button></div>
+<p>Tap a yellow camera to switch it off. Then see who can sneak in.</p></div></div>
+<div class="desk"><p id="say" role="status">Door is locked. Waiting for a visitor.</p>
+<div class="id"><figure><div id="f1"></div><figcaption id="c1"></figcaption></figure><figure><div id="f2"></div><figcaption id="c2"></figcaption></figure></div>
+<ul id="checks"></ul><p>All people and cards here are made up. This page does not use your camera.</p></div>
+</section>
+
+<style>
+#feeds{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:16px}@media(max-width:640px){#feeds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}}
+.feed{background:#0b0e22;color:#fff;border-radius:8px;overflow:hidden}.feed svg{display:block;width:100%;aspect-ratio:3/2}
+.feed div{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px;padding:8px 10px}
+.feed button{background:transparent;color:#fff;border-color:#8a90c8;padding:6px 12px}.feed.off svg{visibility:hidden}.feed.see{outline:4px solid #ff5a3c}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:clamp(24px,4vw,56px)}@media(max-width:800px){.two{grid-template-columns:minmax(0,1fr)}}
+.list{list-style:none;padding:0;margin:12px 0}.list li{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.list span{overflow-wrap:anywhere}
+#log{max-height:420px;overflow:auto}#log span:last-child{flex:none}
+</style>
+<section class="band"><h2>CCTV room</h2><p>Each screen shows what one camera sees, from above. A red frame means it has spotted someone.</p><div id="feeds"></div></section>
+<section class="band" style="background:var(--soft)"><div class="two">
+<div><h2>Cards the house knows</h2><p>Family can come any time. Guests can come from 08:00 to 17:00, only in Home mode.</p><ul class="list" id="known"></ul>
+<form class="row" id="add"><label style="flex:2 1 150px">New name<input id="nn" maxlength="24" required></label><label style="flex:1 1 110px">Type<select id="nr"><option>Guest</option><option>Family</option></select></label><button>Add card</button></form></div>
+<div><h2>What happened</h2><ul class="list" id="log" tabindex="0" aria-label="Event log"></ul></div></div></section>
+<section class="band"><div class="row" style="justify-content:space-between"><div><h2>Test the whole house</h2><p>The first seven use sample cards. The last two use your cameras as they are now.</p></div><button class="go" id="run">Run all tests</button></div><p id="score" style="font-size:24px;font-weight:700;margin-top:12px" role="status"></p><ul class="list" id="tests"></ul></section>
+<section class="band" style="background:#2b2f8f;color:#fff"><h2>To build it for real</h2><div class="two" style="margin-top:14px">
+<div><h3>Parts you need</h3><p>Six outdoor IP cameras, one recorder (NVR), a PoE switch to give the cameras power and network in one cable, an ID card reader, an electric door lock, window sensors, a siren, and a battery backup (UPS) for light-off.</p></div>
+<div><h3>Rules to keep it safe</h3><p>Change every default password. Put cameras on their own network. Always let people get out from the inside without a card, in case of fire. No cameras in bedrooms or the bath. Tell visitors they are being recorded, and delete old video.</p></div></div></section>
+</main>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const F=[['#6b4226','#1b1512','#d6336c',1],['#8a5a35','#1b1512','#1c7c9c',0],['#54331d','#2a2220','#f0a52b',1],['#7a4b2a','#111','#6a4bc4',0],['#9a6a44','#3a2a20','#444b63',0],['#5f3b22','#222','#3aa66a',1]];
+const LIST=()=>[{no:'HM-1001',name:'Esi Quaye',face:0,role:'Family'},{no:'HM-1002',name:'Kojo Bentil',face:1,role:'Guest'},{no:'HM-1003',name:'Afia Sarpong',face:2,role:'Guest'},{no:'HM-1004',name:'Yaw Darko',face:3,role:'Family',block:true}];
+const PEOPLE=()=>[{n:'Esi, family',face:0,no:'HM-1001',exp:'2031-12-31'},{n:'Kojo, guest',face:1,no:'HM-1002',exp:'2031-12-31'},{n:'Afia, old card',face:2,no:'HM-1003',exp:'2025-06-30'},{n:'Yaw, card reported lost',face:3,no:'HM-1004',exp:'2031-12-31'},{n:'Thief with Esi\'s card',face:4,no:'HM-1001',exp:'2031-12-31'},{n:'Stranger, unknown card',face:4,no:'HM-9999',exp:'2031-12-31'}];
+const CAMS=[['Gate',448,566,35,80,170,'410 505 180 120'],['Front door',440,412,35,80,150,'410 380 180 120'],['Driveway',230,400,135,90,210,'45 395 210 140'],['Back left',230,90,180,130,200,'35 60 210 140'],['Back right',770,90,0,130,200,'755 60 210 140'],['Hall',540,250,120,80,170,'425 250 150 100']].map(([n,x,y,a,f,r,v])=>({n,x,y,a,f,r,v}));
+const MODES=['Home','Night','Away'];
+let S={mode:'Home',hour:10,on:CAMS.map(()=>true),list:LIST(),people:PEOPLE(),log:[],tries:0,alarm:false,sel:0,no:'HM-1001',exp:'2031-12-31'},busy=false,pos=[500,625];
+const face=i=>{const[s,h,c,l]=F[i]||F[0];return `<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#c9d3ff"/>${l?`<path d="M28 88Q18 18 60 18T92 88z" fill="${h}"/>`:''}<path d="M12 120q4-34 48-34t48 34z" fill="${c}"/><path d="M50 72h20v20q-10 9-20 0z" fill="${s}"/><ellipse cx="60" cy="54" rx="23" ry="28" fill="${s}"/><path d="M36 50Q36 22 60 22t24 28Q74 36 60 37T36 50z" fill="${h}"/><circle cx="51" cy="55" r="3"/><circle cx="69" cy="55" r="3"/><path d="M52 68q8 6 16 0" fill="none" stroke="#2a1510" stroke-width="2.5" stroke-linecap="round"/></svg>`};
+const blank='<svg viewBox="0 0 120 120" aria-hidden="true"><rect width="120" height="120" fill="#c9d3ff"/><text x="60" y="82" text-anchor="middle" font-size="64" font-weight="700" fill="#2b2f8f">?</text></svg>';
+const hh=h=>String(h).padStart(2,'0')+':00';
+const today=()=>{const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`};
+// The brain of the door. Every line must say yes.
+const check=(v,st)=>{const o=st.list.find(c=>c.no===v.no.trim().toUpperCase());
+ const r=[['Card is on the list',!!o],['Card is not blocked',!!o&&!o.block],['Card is still in date',!!v.exp&&v.exp>=today()],['Face matches the card',!!o&&o.face===v.face],['Allowed at this time',!!o&&(o.role==='Family'||(st.mode==='Home'&&st.hour>=8&&st.hour<17))]];
+ return{r,o,ok:r.every(x=>x[1])}};
+const sees=(c,[x,y])=>{const dx=x-c.x,dy=y-c.y,d=Math.hypot(dx,dy);if(d>c.r)return false;if(c.n==='Hall'&&(y>400||x<450||x>550))return false;const a=Math.abs(((Math.atan2(dy,dx)*180/Math.PI-c.a)%360+540)%360-180);return a<=c.f/2};
+const wedge=c=>{const p=t=>`${c.x+c.r*Math.cos(t*Math.PI/180)} ${c.y+c.r*Math.sin(t*Math.PI/180)}`;return `M${c.x} ${c.y}L${p(c.a-c.f/2)}A${c.r} ${c.r} 0 0 1 ${p(c.a+c.f/2)}Z`};
+const WAY={left:[[-30,180],[90,180],[200,170],[232,165]],right:[[1030,180],[910,180],[800,170],[768,165]]};
+const along=(w,f)=>{for(let i=1;i<w.length;i++)for(let k=0;k<=20;k++){const p=[0,1].map(j=>w[i-1][j]+(w[i][j]-w[i-1][j])*k/20);if(f(p))return p}return null};
+
+$('cams').innerHTML='<clipPath id="hc"><path d="M450 240H550V400H450z"/></clipPath>'+CAMS.map((c,i)=>`<g class="cam" data-i="${i}"><path class="cone" pointer-events="none" ${c.n==='Hall'?'clip-path="url(#hc)"':''} d="${wedge(c)}"/><circle cx="${c.x}" cy="${c.y}" r="30" fill="transparent"/><g transform="translate(${c.x} ${c.y}) rotate(${c.a})"><rect class="body" x="-14" y="-10" width="26" height="20" rx="5"/><path class="body" d="M12-6l9-4v20l-9-4z"/></g></g>`).join('');
+$('feeds').innerHTML=CAMS.map((c,i)=>`<div class="feed scene" data-i="${i}"><svg viewBox="${c.v}" preserveAspectRatio="xMidYMid slice" aria-label="${c.n} camera view" role="img"><use href="#scene"/></svg><div><span><b>${c.n}</b> <span class="t"></span></span><button id="cam${i}"></button></div></div>`).join('');
+$('modes').innerHTML=MODES.map(m=>`<button data-m="${m}">${m}</button>`).join('');
+
+const camEls=[...document.querySelectorAll('.cam')],feedEls=[...document.querySelectorAll('.feed')];
+const spot=()=>CAMS.forEach((c,i)=>{const s=S.on[i]&&sees(c,pos);camEls[i].classList.toggle('see',s);feedEls[i].classList.toggle('see',s)});
+const put=p=>{pos=p;$('who').setAttribute('transform',`translate(${p[0]} ${p[1]})`);spot()};
+const say=(t,k='')=>{$('say').textContent=t;$('say').className=k};
+const log=(t,k='')=>{S.log.unshift({t,k,h:hh(S.hour)});S.log.length=Math.min(S.log.length,60);drawLog()};
+const drawLog=()=>$('log').innerHTML=S.log.map(l=>`<li><span class="${l.k}">${esc(l.t)}</span><span>${l.h}</span></li>`).join('')||'<li>Nothing yet. Send someone to the door.</li>';
+const visitor=()=>({...S.people[S.sel],no:S.no,exp:S.exp});
+const cardView=res=>{const v=visitor(),o=S.list.find(c=>c.no===v.no.trim().toUpperCase());$('f1').innerHTML=face(v.face);$('c1').textContent='Face at the door';$('f2').innerHTML=o?face(o.face):blank;$('c2').textContent=o?`Card photo: ${o.name}`:'Card not known';
+ $('checks').innerHTML=check(v,S).r.map(([t,ok],i)=>`<li><span>${t}</span>${res&&!o&&i%2+(i>3)?'<span>Not checked</span>':res?`<span class="${ok?'yes':'no'}">${ok?'Yes':'No'}</span>`:'<span>Waiting</span>'}</li>`).join('');
+ $('wb').setAttribute('fill',F[v.face][2]);$('wh').setAttribute('fill',F[v.face][1])};
+const door=o=>{$('door').setAttribute('d',o?'M475 400V350':'M475 400H525');$('door').setAttribute('stroke',o?'#2fbf62':'#ff5a3c')};
+const draw=()=>{const n=S.hour>=19||S.hour<6;document.querySelectorAll('.scene').forEach(e=>e.classList.toggle('night',n));$('clock').textContent=hh(S.hour);$('hour').value=S.hour;
+ document.querySelectorAll('#modes button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.m===S.mode));
+ CAMS.forEach((c,i)=>{camEls[i].classList.toggle('off',!S.on[i]);feedEls[i].classList.toggle('off',!S.on[i]);feedEls[i].querySelector('.t').textContent=S.on[i]?hh(S.hour):'is off';$('cam'+i).textContent=S.on[i]?'Turn off':'Turn on';$('cam'+i).setAttribute('aria-label',`${c.n}: ${S.on[i]?'turn off':'turn on'}`)});
+ $('person').innerHTML=S.people.map((p,i)=>`<option value="${i}">${esc(p.n)}</option>`).join('');$('person').value=S.sel;$('cardno').value=S.no;$('exp').value=S.exp;$('hush').disabled=!S.alarm;
+ $('known').innerHTML=S.list.map((c,i)=>`<li><span><b>${esc(c.name)}</b><br>${c.no}, ${c.role}${c.block?', <span class="no">blocked</span>':''}</span><button data-b="${i}">${c.block?'Unblock':'Block'}</button></li>`).join('');spot()};
+const lock=b=>{busy=b;['send','left','right','person','cardno','exp','hour'].forEach(i=>$(i).disabled=b)};
+const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const walk=async(w,each)=>{for(let i=0;i<w.length;i++){const a=pos,b=w[i],ms=calm.matches?0:Math.hypot(b[0]-a[0],b[1]-a[1])*5;
+ if(!ms){for(let k=1;k<=20;k++){put([0,1].map(j=>a[j]+(b[j]-a[j])*k/20));if(each&&each())return true}await wait(200);continue}
+ const stop=await new Promise(r=>{let t0;const f=t=>{t0??=t;const k=Math.min(1,(t-t0)/ms);put([0,1].map(j=>a[j]+(b[j]-a[j])*k));if(each&&each())r(true);else if(k<1)requestAnimationFrame(f);else r(false)};requestAnimationFrame(f)});if(stop)return true}return false};
+const alarm=t=>{S.alarm=true;$('hush').disabled=false;say(t,'bad');log(t,'no')};
+
+$('send').onclick=async()=>{if(busy)return;lock(true);door(false);const v=visitor();cardView(false);put([500,625]);if(!S.alarm)say('Someone is walking to the door.');await walk([[500,440]]);
+ say('Checking the ID card and face.');await wait(calm.matches?0:900);const c=check(v,S);cardView(true);
+ if(c.ok){S.tries=0;door(true);say(`Welcome, ${c.o.name}. Door is open.`,'good');log(`${c.o.name} came in`,'yes');await walk([[500,320],[350,350]]);door(false)}
+ else{S.tries++;const why=c.r.find(x=>!x[1])[0],T={'Card is on the list':'card is not known','Card is not blocked':'card is blocked','Card is still in date':'card is out of date','Face matches the card':'face does not match the card','Allowed at this time':'not allowed at this time'}[why];
+  if(S.tries>=3)alarm(`Alarm! ${S.tries} wrong tries in a row. Last one: ${T}.`);else{say(`Door stays locked: ${T}.`,'bad');log(`Refused ${v.no||'no card'}: ${T}`,'no')}
+  await walk([[500,625]])}lock(false)};
+const sneak=side=>async()=>{if(busy)return;lock(true);door(false);$('wb').setAttribute('fill','#15161f');$('wh').setAttribute('fill','#15161f');const w=WAY[side];put(w[0]);say('Someone is climbing the wall.');let cam;
+ const hit=await walk(w.slice(1),()=>{cam=CAMS.find((c,i)=>S.on[i]&&sees(c,pos));return !!cam});
+ if(hit){alarm(`Alarm! ${cam.n} camera saw an intruder.`);await wait(700);await walk([w[0]])}
+ else if(S.mode!=='Home'){alarm('Alarm! A window sensor caught an intruder. The cameras missed them.');await walk([w[0]])}
+ else{say('The intruder got in. No camera saw them, and window sensors are off in Home mode.','bad');log('Missed: intruder got in by a window','no')}
+ lock(false)};
+$('left').onclick=sneak('left');$('right').onclick=sneak('right');
+$('hush').onclick=()=>{S.alarm=false;S.tries=0;$('hush').disabled=true;say('Alarm stopped. Door is locked.');log('Alarm stopped')};
+const flip=i=>{S.on[i]=!S.on[i];log(`${CAMS[i].n} camera turned ${S.on[i]?'on':'off'}`);draw()};
+camEls.forEach((e,i)=>e.onclick=()=>flip(i));CAMS.forEach((c,i)=>$('cam'+i).onclick=()=>flip(i));
+$('modes').onclick=e=>{const m=e.target.dataset.m;if(m){S.mode=m;log(`House set to ${m}`);draw()}};
+$('person').onchange=e=>{S.sel=+e.target.value;const p=S.people[S.sel];S.no=p.no;S.exp=p.exp;draw();cardView(false)};
+$('cardno').oninput=e=>{S.no=e.target.value;cardView(false)};$('exp').oninput=e=>{S.exp=e.target.value;cardView(false)};$('hour').oninput=e=>{S.hour=+e.target.value;draw()};
+$('known').onclick=e=>{const i=e.target.dataset.b;if(i!=null){const c=S.list[i];c.block=!c.block;log(`${c.name}'s card ${c.block?'blocked':'unblocked'}`);draw()}};
+$('add').onsubmit=e=>{e.preventDefault();const name=$('nn').value.trim();if(!name)return;const no='HM-'+(1001+S.list.length),f=S.list.length%2?3:5,role=$('nr').value;S.list.push({no,name,face:f,role});S.people.push({n:`${name}, ${role.toLowerCase()}`,face:f,no,exp:'2031-12-31'});$('nn').value='';log(`Card ${no} made for ${name}`);draw()};
+$('run').onclick=()=>{const L=LIST(),P=PEOPLE(),st=(mode,hour)=>({list:L,mode,hour}),T=[['Family card opens the door at 02:00',check(P[0],st('Night',2)).ok],['Guest card opens the door at 10:00',check(P[1],st('Home',10)).ok],['Guest is refused at 22:00',!check(P[1],st('Home',22)).ok],['Old card is refused',!check(P[2],st('Home',10)).ok],['Lost card is refused',!check(P[3],st('Home',10)).ok],['Thief with a real card is refused',!check(P[4],st('Home',10)).ok],['Unknown card is refused',!check(P[5],st('Home',10)).ok],...['left','right'].map(s=>[`A camera sees an intruder on the ${s} wall`,!!along(WAY[s],p=>CAMS.some((c,i)=>S.on[i]&&sees(c,p)))])];
+ const n=T.filter(t=>t[1]).length;$('score').textContent=n===T.length?`All ${n} tests passed`:`${n} of ${T.length} tests passed`;$('tests').innerHTML=T.map(([t,ok])=>`<li><span>${t}</span><span class="${ok?'yes':'no'}">${ok?'Pass':'Fail'}</span></li>`).join('')};
+const start=d=>{if(d?.list)S=d;draw();drawLog();cardView(false);if(S.alarm)say('Alarm is on.','bad');put([500,625]);$('run').click()};
+const hot=window.claude?.hot;hot?.snapshot?.(()=>S);hot?.ready?hot.ready(start):start(hot?.data??{});
+}</script></body></html>

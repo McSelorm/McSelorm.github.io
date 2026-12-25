@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber handbook</title>
+<meta name="claude:search" content="An interactive cyber course book you read chapter by chapter, like a textbook, with a game in every chapter. Enroll, turn the pages through rules, how a hack works, networking, recon with a practice terminal, web attacks, passwords, cryptography with a live Caesar and base64 decoder, and defence. Solve each chapter's game (quiz, type-a-flag, terminal or decoder) to complete it, track progress and earn a certificate. For beginners on Windows WSL and for teaching.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,800&family=Inter:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--pg:#f6f1e4;--pg2:#efe8d6;--ink:#2a2620;--soft:#6b6355;--line:#d8cfb8;--accent:#1f6f5c;--accent2:#9a3b2e;--gold:#b8892b;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}html,body{height:100%}
+body{margin:0;background:#2a2620;color:var(--ink);font:17px/1.65 "Inter",system-ui,sans-serif}
+h1,h2,h3,p{margin:0}
+.app{display:flex;flex-direction:column;height:100%}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px max(14px,4vw);background:#1c1813;color:#f0e9d8;flex-wrap:wrap}
+.bar .ttl{font-family:"Fraunces",serif;font-weight:800;font-size:18px}
+.bar .pr{font-family:var(--mono);font-size:13px;color:#d9b45a}
+.stage{flex:1;overflow-y:auto;display:flex;justify-content:center;padding:clamp(14px,3vw,30px)}
+.book{background:var(--pg);width:min(760px,100%);border-radius:6px;box-shadow:0 10px 40px rgba(0,0,0,.4);border-left:8px solid #c9b78e;padding:clamp(24px,5vw,54px);min-height:100%}
+.ch{font-family:var(--mono);color:var(--accent);font-size:13px;letter-spacing:.12em;text-transform:uppercase}
+h1.t{font-family:"Fraunces",serif;font-weight:800;font-size:clamp(28px,5vw,44px);line-height:1.08;margin-top:8px}
+h2.t{font-family:"Fraunces",serif;font-weight:800;font-size:clamp(24px,4vw,34px);line-height:1.12;margin-top:6px}
+.book p{color:var(--ink);margin:14px 0;max-width:62ch}.soft{color:var(--soft)}
+.book h3{font-family:"Fraunces",serif;font-size:21px;margin-top:22px}
+.drop::first-letter{font-family:"Fraunces",serif;font-weight:800;font-size:3.1em;float:left;line-height:.8;padding:6px 10px 0 0;color:var(--accent2)}
+.toc{list-style:none;padding:0;margin:18px 0}.toc li{border-bottom:1px dotted var(--line)}
+.toc button{width:100%;text-align:left;background:none;border:0;padding:12px 2px;display:flex;justify-content:space-between;gap:10px;align-items:center;cursor:pointer;color:var(--ink);font:inherit}
+.toc .n{font-family:var(--mono);color:var(--soft);font-size:14px}.toc .dn{color:var(--accent);font-weight:700}
+.phase{display:flex;gap:12px;padding:8px 0}.phase .n{font-family:"Fraunces",serif;font-weight:800;color:var(--accent2);font-size:22px;width:28px;flex:none}
+.cmd{background:#272019;color:#8ef0b0;border-radius:8px;padding:12px 14px;margin:12px 0;font-family:var(--mono);font-size:14px;white-space:pre-wrap;word-break:break-word}
+.game{background:var(--pg2);border:2px solid var(--gold);border-radius:12px;padding:18px;margin:22px 0}
+.game .lab{font-family:var(--mono);color:var(--gold);font-size:12px;font-weight:700;letter-spacing:.08em}
+.game h3{margin-top:4px}
+input{font:inherit;background:#fff;color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+button.b{font:inherit;font-weight:700;cursor:pointer;border-radius:8px;border:0;background:var(--accent);color:#fff;padding:10px 18px;min-height:44px}
+button.b.alt{background:#fff;color:var(--ink);border:1.5px solid var(--line)}
+button.b:disabled{opacity:.5;cursor:default}
+.row{display:flex;gap:10px;margin-top:12px;flex-wrap:wrap}.row input{flex:1;min-width:170px}
+.fb{font-weight:700;margin-top:10px}.fb.y{color:var(--accent)}.fb.n{color:var(--accent2)}
+.q{margin:12px 0}.q .qt{font-weight:700}.q label{display:flex;gap:10px;align-items:flex-start;padding:7px 0;cursor:pointer;color:var(--ink)}.q label input{width:18px;height:18px;flex:none;accent-color:var(--accent);margin-top:2px}
+.term{background:#1c1813;border-radius:10px;overflow:hidden;margin:12px 0}
+.term .btns{display:flex;gap:8px;padding:10px;flex-wrap:wrap;border-bottom:1px solid #3a3228}.term .btns button{background:#2a2219;color:#8ef0b0;border:1px solid #4a3f30;border-radius:6px;padding:6px 10px;font:13px var(--mono);cursor:pointer}
+#screen{margin:0;padding:14px;font-family:var(--mono);font-size:13px;color:#e9e0cf;height:180px;overflow:auto;white-space:pre-wrap;word-break:break-word}
+.term .in{display:flex;border-top:1px solid #3a3228;align-items:center}.term .in span{padding-left:12px;color:#8ef0b0;font-family:var(--mono)}.term .in input{background:transparent;border:0;color:#e9e0cf;font-family:var(--mono);padding:11px 12px}
+.cur{display:inline-block;width:7px;height:1em;background:#8ef0b0;vertical-align:-2px;animation:bl 1s steps(1) infinite}@keyframes bl{50%{opacity:0}}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:10px;background:#1c1813;color:#f0e9d8;padding:10px max(14px,4vw)}
+.nav .pg{font-family:var(--mono);font-size:13px;color:#cbbeA6;color:#c9bda3}
+.prog{height:7px;background:#3a3228;border-radius:5px;overflow:hidden;flex:1;max-width:220px}.prog i{display:block;height:100%;background:#4bbf8e;width:0}
+.cert{background:#fff;border:9px solid var(--gold);border-radius:6px;padding:clamp(20px,4vw,38px);text-align:center;margin:8px 0}
+.cert .seal{width:80px;height:80px;border-radius:50%;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:800;margin:10px auto;font-size:12px;text-align:center;line-height:1.2}
+.cert h2{font-family:"Fraunces",serif;color:var(--ink)}.cert .nm{font-family:"Fraunces",serif;font-size:clamp(24px,6vw,38px);font-weight:800;color:var(--accent);margin:10px 0;border-bottom:2px solid var(--line);display:inline-block;padding:0 16px 6px}
+.cert .sig{display:flex;justify-content:space-around;gap:16px;margin-top:20px;flex-wrap:wrap}.cert .sig div{border-top:1.5px solid var(--line);padding-top:6px;font-size:14px;min-width:150px;color:var(--soft)}
+.callout{background:#f0ece0;border-left:3px solid var(--accent2);border-radius:8px;padding:12px 14px;margin:14px 0}.callout b{color:var(--accent2)}
+.teach{background:#eaf1ee;border-left:3px solid var(--accent);border-radius:8px;padding:12px 14px;margin:14px 0}.teach b{color:var(--accent)}
+.game-flag{background:#f0ece0;border-radius:8px;padding:12px 14px;margin:14px 0}
+@media (prefers-reduced-motion:reduce){.cur{animation:none}}
+</style></head><body>
+<div class="app">
+<header class="bar"><div class="ttl">The Cyber Handbook</div><div class="pr" id="pr"></div></header>
+<div class="stage"><div class="book" id="page"></div></div>
+<footer class="nav"><button class="b alt" id="prev">&larr; Prev</button><div class="prog"><i id="fill"></i></div><div class="pg" id="pgn"></div><button class="b" id="next">Next &rarr;</button></footer>
+</div>
+<script>{
+const $=i=>document.getElementById(i);
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const norm=s=>s.trim().toLowerCase().replace(/\s+/g,' ');
+const flat=s=>norm(s).replace(/[^a-z0-9]/g,'');
+const caesar=(s,sh)=>s.replace(/[A-Z]/g,c=>String.fromCharCode((c.charCodeAt(0)-65+sh+26)%26+65));
+const CIPHER=caesar('FLAG{NET_MASTER}',1);      // shown encoded, answer FLAG{NET_MASTER}
+const B64=btoa('FLAG{CRYPTO_KING}');            // shown, answer FLAG{CRYPTO_KING}
+// ---- chapters ----
+const CH=[
+ {id:'rules',t:'The First Rule',body:`<p class="drop">Ethical hacking is breaking into systems with permission, so you can show the owner how to keep others out. Break the permission part and you are simply a criminal.</p><p>In Ghana, touching any computer, camera or Wi-Fi that is not yours, without the owner's written yes, is a crime under the Cybersecurity Act, 2020. Through this whole book you will only ever test three things: the practice games here, your own lab, or a system whose owner gave you written permission.</p>`,
+  game:{type:'quiz',qs:[{q:'Before testing a system that is not yours, you must have:',o:['Written permission','A fast laptop','Dark glasses','Nothing'],a:0}]}},
+ {id:'steps',t:'How a Hack Works',body:`<p class="drop">Every attack, from a child's prank to a national breach, follows five steps. A thief robbing a house follows the same ones.</p><div class="phase"><span class="n">1</span><div><b>Recon</b> \u2014 look around from outside.</div></div><div class="phase"><span class="n">2</span><div><b>Scan</b> \u2014 find the machine and its open doors (ports).</div></div><div class="phase"><span class="n">3</span><div><b>Get in</b> \u2014 try the weak spots.</div></div><div class="phase"><span class="n">4</span><div><b>Notes</b> \u2014 write down everything.</div></div><div class="phase"><span class="n">5</span><div><b>Report</b> \u2014 tell the owner how to fix it. This is the point of the whole job.</div></div>`,
+  game:{type:'quiz',qs:[{q:'Which step finds the open doors?',o:['Scan','Report','Notes','Recon'],a:0},{q:'The most important final step is:',o:['Report how to fix it','Keep it secret','Brag','Delete things'],a:0}]}},
+{id:'playbook',t:'The Attacker\u2019s Playbook',body:`<p class="drop">Real penetration testers follow five phases, always in order, each with real tools. This is the method behind every lesson in this book.</p><h3>1. Reconnaissance</h3><p>Gather public information and map the target before sending a single packet. Tools: OSINT searches, nmap.</p><h3>2. Scanning &amp; enumeration</h3><p>Find the services, their versions, and weak points. Tools: nmap -sV, Nikto for websites.</p><h3>3. Exploitation</h3><p>Use a weakness to get in \u2014 a default password, SQL injection, or a known bug (a CVE). Tools: Hydra, Burp Suite.</p><h3>4. Post-exploitation</h3><p>Check what access you gained and whether you can reach further (privilege escalation) \u2014 always inside the agreed scope.</p><h3>5. Reporting</h3><p>Write up every finding and how to fix it. The report is the paid product.</p>`,
+  game:{type:'quiz',qs:[{q:'Which phase comes right after reconnaissance?',o:['Scanning & enumeration','Reporting','Post-exploitation','Nothing'],a:0},{q:'Where may you legally run these on real machines?',o:['Targets you own or have written permission for','Any company online','A friend\u2019s phone','A bank'],a:0}]}},
+ {id:'net',t:'Networking Basics',body:`<p class="drop">Computers find each other using an IP address, like a home address: 192.168.1.5. They talk through numbered doors called ports. Port 80 is the normal web door; port 22 is remote login.</p><p>Data travels in small packets, each stamped with a from-address and a to-address, like letters in the post. Routers read the address and pass each one along.</p><div class="game-flag">The flag for this chapter is <b class="mono">FLAG{PORTS_ARE_DOORS}</b>. Capture it below.</div>`,
+  game:{type:'flag',flag:'FLAG{PORTS_ARE_DOORS}',hint:'It is written in the paragraph above.'}},
+ {id:'recon',t:'Recon & Scanning',body:`<p class="drop">The tool nmap knocks on every door of a machine and tells you which are open. Try it on the practice target below: type <b class="mono">help</b>, then <b class="mono">nmap 10.10.10.5</b>, then <b class="mono">hydra 10.10.10.5</b>. Hydra will reveal a flag when it finds the camera's password.</p>`,
+  term:true,game:{type:'flag',flag:'FLAG{ADMIN_ADMIN}',hint:'Run hydra and read its last line.'}},
+ {id:'web',t:'Web Attacks',body:`<p class="drop">Most hackers start with websites, because you practise safely in your browser. The free <a href="https://portswigger.net/web-security">PortSwigger Academy</a> and <a href="https://owasp.org/www-project-juice-shop/">OWASP Juice Shop</a> are full of holes to find.</p><p>A classic trick is typing <b class="mono">' OR 1=1--</b> into a login box. An unsafe site reads it as "let me in if anything is true", and opens.</p>`,
+  game:{type:'quiz',qs:[{q:'What is the name of that login trick?',o:['SQL injection','Phishing','Caesar cipher','Patching'],a:0}]}},
+ {id:'pass',t:'Passwords',body:`<p class="drop">A password hash is a scrambled fingerprint of a password. Tools like John try millions of guesses a second. A short password falls instantly; a long, strange one can take years.</p><div class="cmd">echo -n "password123" | md5sum\njohn --format=raw-md5 myhash.txt</div><p>This is why your security-home customers need long, strange passwords, and why cameras must not keep the password they came with.</p>`,
+  game:{type:'quiz',qs:[{q:'The strongest password is:',o:['Long and strange','Short and simple','Your name','password'],a:0},{q:'Most cameras get hacked because they keep the:',o:['Default password','Battery','Colour','Lens'],a:0}]}},
+ {id:'crypto',t:'Cryptography',body:`<p class="drop">Hackers hide and reveal secrets with codes. Two you meet in every CTF are the Caesar cipher and base64.</p><h3>Caesar cipher</h3><p>Every letter is shifted along the alphabet. To read it, shift back. With a shift of 1: B becomes A, H becomes G. Decode this and type the real flag:</p><div class="cmd" id="cip"></div><h3>base64</h3><p>Scrambled text like <span class="mono">RkxBR...</span>. Paste it into the decoder to read it. Decode the one below, then type the flag it reveals.</p><div class="cmd" id="b64"></div><div class="row"><input id="b64in" placeholder="paste base64 here to decode it"><button class="b" id="b64go">Decode</button></div><p class="mono" id="b64out" style="color:var(--accent)"></p>`,
+  game:{type:'flag2',flagA:'FLAG{NET_MASTER}',flagB:'FLAG{CRYPTO_KING}'}},
+ {id:'def',t:'Cyber Defence',body:`<p class="drop">The other half of the job is defence. You read logs \u2014 the diary a computer keeps. Many fast wrong logins then a success is a brute-force attack.</p><div class="cmd">09:01 admin wrong\n09:01 admin wrong\n09:01 admin wrong\n09:02 admin LOGIN OK</div><p>The best daily habit: update everything. Updates (patches, firmware) close the holes attackers use.</p>`,
+  game:{type:'quiz',qs:[{q:'That log shows:',o:['A brute-force attack that worked','A normal login','An update','Nothing'],a:0},{q:'Best daily defence habit:',o:['Update everything','Ignore alerts','Reuse passwords','Turn off logs'],a:0}]}}];
+// ---- state ----
+const REAL={
+ rules:'Professionals sign a scope and rules-of-engagement document before touching anything. Bug-bounty programs like HackerOne let hackers legally test big companies for a reward.',
+ steps:'Pros name these phases reconnaissance, scanning, exploitation, post-exploitation and reporting \u2014 the same order for a laptop or a bank.',
+ playbook:'This is the exact workflow used in real penetration tests and in CTF platforms like TryHackMe and Hack The Box.',
+ net:'Real recon mixes nmap (mapping ports) with OSINT \u2014 gathering public info such as staff emails and the technology a company uses \u2014 before any attack.',
+ recon:'Attackers enumerate: they find the version behind each port (nmap -sV) and look it up for known bugs (CVEs). Default passwords on cameras and routers are the number-one real-world IoT hack \u2014 the Mirai botnet used exactly this.',
+ web:'The OWASP Top 10 lists what pros test first: SQL injection, Cross-Site Scripting (XSS) and broken access control. Burp Suite is the standard web-hacking tool.',
+ pass:'Real techniques are brute force (try everything), dictionary attacks (common words) and credential stuffing (reuse leaked passwords). Tools: Hydra online, John and Hashcat offline. Defence: long passphrases, multi-factor login and rate limiting.',
+ crypto:'Base64 is only encoding \u2014 it hides in plain sight, it is not encryption. Real encryption (AES, RSA) protects data. CTFs hide flags in base64, hex and ciphers all the time.',
+ def:'Real defenders watch logs with a SIEM (such as Splunk), run firewalls and antivirus, and patch fast. The NIST framework names the job: Identify, Protect, Detect, Respond, Recover.'};
+const TEACH={
+ rules:'Role-play it. One learner is the client who signs a permission note; no one may test anything until that note is signed. It makes consent real.',
+ steps:'Use the house-robbery story. Have learners match each step to robbing a house, then to hacking a server.',
+ playbook:'Give teams a legal TryHackMe room and a five-row worksheet, one row per phase, to fill as they go.',
+ net:'Each learner writes their phone\u2019s IP and names two ports. Draw the post-office packet diagram on the board.',
+ recon:'Run the terminal together on a big screen. Pause after nmap and ask: which door looks weakest, and why?',
+ web:'On OWASP Juice Shop, let them log in live with the injection trick, then show the fix (prepared statements) so they learn attack and defence together.',
+ pass:'Crack a short password and a long passphrase in front of the class and time both. The gap teaches itself.',
+ crypto:'Give each pair a Caesar-coded word to hand another pair to decode, then repeat with base64 and the decoder.',
+ def:'Hand out a printed log. Each learner highlights the attack line and writes the one action they would take first.'};
+const KEY='cyberbook-v1';
+let S={name:'',done:{},quiz:{},page:0,notes:''};
+const PAGES=['cover','toc',...CH.map(c=>'ch:'+c.id),'cert'];
+const doneCount=()=>CH.filter(c=>S.done[c.id]).length;
+const allDone=()=>CH.every(c=>S.done[c.id]);
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+const header=()=>{$('pr').textContent=`${doneCount()}/${CH.length} chapters done`;$('fill').style.width=Math.round(doneCount()/CH.length*100)+'%';$('pgn').textContent=`Page ${S.page+1} / ${PAGES.length}`;$('prev').disabled=S.page===0;$('next').disabled=S.page===PAGES.length-1;};
+// ---- terminal (recon) ----
+let buf='',busy=false,tmr;const calm=matchMedia('(prefers-reduced-motion:reduce)');
+const REPLY=raw=>{const c=norm(raw);if(c==='clear'){buf='';return null}
+ if(c.startsWith('help'))return['Commands: nmap 10.10.10.5 , hydra 10.10.10.5 , clear'];
+ if(c.startsWith('nmap'))return['Nmap report for 10.10.10.5','22/tcp  open ssh','80/tcp  open http  Camera Web UI','554/tcp open rtsp Live video','# Try hydra next.'];
+ if(c.includes('hydra'))return['Hydra...','[80][http] admin:admin ... SUCCESS','# Default password! Flag: FLAG{ADMIN_ADMIN}'];
+ return['Unknown. Type help'];};
+const initTerm=()=>{const scr=$('screen'),tin=$('tin');if(!scr)return;buf=scr.textContent;busy=false;
+ const r=()=>{scr.innerHTML=esc(buf)+'<span class="cur"></span>';scr.scrollTop=scr.scrollHeight};r();
+ const out=o=>{if(o===null){r();busy=false;return}if(calm.matches){o.forEach(l=>buf+=l+'\n');buf+='\n';r();busy=false;return}let i=0;clearTimeout(tmr);const st=()=>{if(i<o.length){buf+=o[i++]+'\n';r();tmr=setTimeout(st,55)}else{buf+='\n';r();busy=false}};st()};
+ const send=x=>{buf+='$ '+x+'\n';r();out(REPLY(x))};
+ const type=(c,cb)=>{if(calm.matches){tin.value='';cb();return}let i=0;const t=()=>{if(i<=c.length){tin.value=c.slice(0,i++);tmr=setTimeout(t,38)}else{tin.value='';setTimeout(cb,140)}};t()};
+ document.querySelectorAll('.term .btns button').forEach(b=>b.onclick=()=>{if(!busy){busy=true;tin.focus();type(b.dataset.k,()=>send(b.dataset.k))}});
+ tin.onkeydown=e=>{if(e.key==='Enter'&&!busy){const v=e.target.value;tin.value='';if(v.trim()){busy=true;send(v)}}};
+};
+const termHTML=`<div class="term"><div class="btns"><button data-k="help">help</button><button data-k="nmap 10.10.10.5">nmap 10.10.10.5</button><button data-k="hydra 10.10.10.5">hydra 10.10.10.5</button></div><pre id="screen">Practice box. Target 10.10.10.5
+Type help to begin.
+
+</pre><div class="in"><span>$</span><input id="tin" autocomplete="off" spellcheck="false" placeholder="type here" style="flex:1"></div></div>`;
+// ---- game renderers ----
+const gameHTML=(c)=>{const g=c.game,done=S.done[c.id];
+ if(g.type==='quiz')return `<div class="game"><span class="lab">CHAPTER GAME \u2014 QUIZ</span><h3>Answer to complete the chapter</h3>${g.qs.map((Q,qi)=>`<div class="q" id="q${qi}"><p class="qt">${qi+1}. ${esc(Q.q)}</p>${Q.o.map((o,oi)=>`<label><input type="radio" name="q${qi}" value="${oi}" ${S.quiz[c.id+qi]==oi?'checked':''} ${done?'disabled':''}>${esc(o)}</label>`).join('')}<p class="fb" id="m${qi}"></p></div>`).join('')}<button class="b" id="sub" ${done?'disabled':''}>${done?'\u2713 Completed':'Submit'}</button><p class="fb ${done?'y':''}" id="fb">${done?'\u2713 Chapter complete.':''}</p></div>`;
+ if(g.type==='flag')return `<div class="game"><span class="lab">CHAPTER GAME \u2014 CAPTURE THE FLAG</span><h3>Type the flag to complete the chapter</h3><div class="row"><input id="ans" placeholder="FLAG{...}" ${done?'disabled':''}><button class="b" id="sub" ${done?'disabled':''}>Capture</button></div><p class="fb ${done?'y':''}" id="fb">${done?'\u2713 Captured.':''}</p></div>`;
+ if(g.type==='flag2')return `<div class="game"><span class="lab">CHAPTER GAME \u2014 TWO FLAGS</span><h3>Decode both, then type each flag</h3><div class="row"><input id="ansA" placeholder="Caesar flag" ${done?'disabled':''}></div><div class="row"><input id="ansB" placeholder="base64 flag" ${done?'disabled':''}><button class="b" id="sub" ${done?'disabled':''}>Capture both</button></div><p class="fb ${done?'y':''}" id="fb">${done?'\u2713 Both captured.':''}</p></div>`;
+ return'';};
+const wireGame=(c)=>{const g=c.game;if(S.done[c.id])return;
+ const complete=()=>{S.done[c.id]=true;save();header();const fb=$('fb');fb.className='fb y';fb.innerHTML='\u2713 Chapter complete! '+(S.page<PAGES.length-1?'<button class="b" id="cont" style="margin-left:8px">Next chapter \u2192</button>':'');const ct=$('cont');if(ct)ct.onclick=()=>{S.page++;render()};document.querySelectorAll('.game input,.game button.b').forEach(x=>{if(x.id!=='cont')x.disabled=true})};
+ if(g.type==='quiz'){$('page').addEventListener('change',e=>{if(e.target.name&&e.target.name[0]==='q')S.quiz[c.id+e.target.name.slice(1)]=+e.target.value});
+  $('sub').onclick=()=>{let all=true;g.qs.forEach((Q,qi)=>{const p=S.quiz[c.id+qi],ok=p==Q.a,m=$('m'+qi);if(p==null){all=false;m.className='fb n';m.textContent='Pick one.'}else if(ok){m.className='fb y';m.textContent='Correct.'}else{all=false;m.className='fb n';m.textContent='Answer: '+Q.o[Q.a]}});if(all)complete();else{$('fb').className='fb n';$('fb').textContent='Not all correct yet.'}};}
+ else if(g.type==='flag'){const s=()=>{const v=$('ans').value;if(!v.trim())return;if(flat(v)===flat(g.flag)){complete()}else{$('fb').className='fb n';$('fb').textContent='Not right. '+(g.hint||'')}};$('sub').onclick=s;$('ans').onkeydown=e=>{if(e.key==='Enter')s()};}
+ else if(g.type==='flag2'){$('sub').onclick=()=>{const a=flat($('ansA').value)===flat(g.flagA),b=flat($('ansB').value)===flat(g.flagB);if(a&&b)complete();else{$('fb').className='fb n';$('fb').textContent=(a?'':'Caesar flag wrong. ')+(b?'':'base64 flag wrong.')}};}
+};
+// ---- render ----
+const render=()=>{const key=PAGES[S.page];S.page=Math.max(0,Math.min(PAGES.length-1,S.page));save();header();const el=$('page');el.scrollTop=0;$('stage')&&($('stage').scrollTop=0);
+ if(key==='cover'){el.innerHTML=`<p class="ch">A hands-on course</p><h1 class="t">The Cyber Handbook</h1><p class="soft" style="margin-top:6px">Networking &middot; Programming &middot; Hacking &middot; Defence</p><p style="margin-top:20px">Read it like a book. Every chapter ends with a game you must win to turn the final page. By the end you will have captured flags, cracked codes, and earned a certificate.</p><div style="max-width:420px;margin-top:10px"><label style="font-weight:700">Your name</label><input id="nm" placeholder="e.g. Selorm Ahiabor" value="${esc(S.name)}" style="margin-top:6px"></div><p class="soft" style="margin-top:18px">Written by Selorm IT Help.</p>`;const nm=$('nm');nm.oninput=e=>{S.name=e.target.value;save()};return}
+ if(key==='toc'){el.innerHTML=`<p class="ch">Contents</p><h2 class="t">What you will learn</h2><ul class="toc">${CH.map((c,i)=>`<li><button data-go="${i+2}"><span><span class="n">Ch ${i+1}.</span> ${esc(c.t)}</span><span class="${S.done[c.id]?'dn':'n'}">${S.done[c.id]?'\u2713 done':'game'}</span></button></li>`).join('')}<li><button data-go="${PAGES.length-1}"><span><span class="n">\u2605</span> Your certificate</span><span class="n">${allDone()?'ready':'locked'}</span></button></li></ul>`;return}
+ if(key==='cert'){if(!allDone()){el.innerHTML=`<p class="ch">The end</p><h2 class="t">Certificate locked</h2><p>Finish every chapter's game to earn it. You have done ${doneCount()} of ${CH.length}. Turn back and win the rest.</p>`;return}const nm=(S.name||'').trim()||'(add your name on the cover)';const d=new Date();const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];el.innerHTML=`<div class="cert"><p style="letter-spacing:.2em;color:#9a8c6a;font-weight:700;font-size:13px">THE CYBER HANDBOOK</p><div class="seal">COURSE<br>COMPLETE</div><h2>Certificate of Completion</h2><p style="margin-top:8px">This certifies that</p><div class="nm">${esc(nm)}</div><p>has read all ${CH.length} chapters and won every game \u2014 networking, recon, web, passwords, cryptography and defence \u2014 learning to find weaknesses the safe, legal way and fix them.</p><div class="sig"><div>${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}<br>Date</div><div>Selorm IT Help<br>Instructor</div></div></div><p class="soft" style="text-align:center;margin-top:12px">To keep it, take a screenshot.</p>`;return}
+ // chapter
+ const c=CH[PAGES.indexOf(key)-2];
+ el.innerHTML=`<p class="ch">Chapter ${CH.indexOf(c)+1}</p><h2 class="t">${esc(c.t)}</h2>${c.body}${REAL[c.id]?'<div class="callout"><b>How it\u2019s really done:</b> '+REAL[c.id]+'</div>':''}${TEACH[c.id]?'<div class="teach"><b>Teach it:</b> '+TEACH[c.id]+'</div>':''}${c.term?termHTML:''}${gameHTML(c)}`;
+ if(c.id==='crypto'){$('cip').textContent=CIPHER;$('b64').textContent=B64;$('b64go').onclick=()=>{try{$('b64out').textContent='= '+atob($('b64in').value.trim())}catch(e){$('b64out').textContent='Could not decode that.'}};$('b64in').onkeydown=e=>{if(e.key==='Enter')$('b64go').click()};}
+ if(c.term)initTerm();
+ wireGame(c);
+};
+$('prev').onclick=()=>{if(S.page>0){S.page--;render()}};
+$('next').onclick=()=>{if(S.page<PAGES.length-1){S.page++;render()}};
+$('page').addEventListener('click',e=>{const g=e.target.closest('[data-go]');if(g){S.page=+g.dataset.go;render()}});
+const start=d=>{let o=d;if(!o||o.page===undefined)try{o=JSON.parse(localStorage.getItem(KEY))}catch(e){}if(o&&typeof o==='object')S={...S,...o,done:o.done||{},quiz:o.quiz||{}};render()};
+const h=window.claude?.hot;h?.snapshot?.(()=>S);h?.ready?h.ready(start):start(h?.data);
+}</script></body></html>
