@@ -24,39 +24,62 @@ table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;
 <div class="wrap">
 <p><a href="index.html">← Academy home</a></p>
 <h1>🛠️ Admin dashboard</h1>
-<div id="gate"><p style="margin-top:8px">Enter the admin passcode to view your students and certificates.</p><div class="row"><input id="pin" type="password" placeholder="admin passcode" autocomplete="off"><button class="go" id="enter">Enter</button></div><p class="fb" id="gfb"></p></div>
+<div id="gate"></div>
 <div id="app">
-<div class="row"><button id="refresh">↻ Refresh data</button><span id="status" class="mono" style="color:var(--dim);align-self:center"></span></div>
+<div class="row"><button id="refresh">↻ Refresh data</button><button id="logout" style="display:none">Log out</button><span id="status" class="mono" style="color:var(--dim);align-self:center"></span></div>
 <div class="tiles" id="tiles"></div>
 <h2>Classes</h2><div class="card scroll" id="classes"></div>
 <h2>Top students</h2><div class="card scroll" id="students"></div>
 <h2>Certificates issued</h2><div class="card scroll" id="certs"></div>
-<div class="note"><b style="color:var(--amber)">Note:</b> this passcode is a light gate on the page, not full security, and the academy data is readable with the public key. For true admin-only access we can add Supabase login (Auth) later. Change the passcode in this page's code (the <span class="mono">PIN</span> value near the top of the script).</div>
+<div class="note" id="secnote"></div>
 </div>
 </div>
 <script>{
-const $=i=>document.getElementById(i);const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=i=>document.getElementById(i);const esc=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const URL_='https://jxwxdibeyrdkkuqikmgj.supabase.co',KEY='sb_publishable_roZXn9Mp076MSzbOwrA9Hg_LNwJvpcR';
-// === change this passcode to your own ===
-const PIN='selorm2026';
+// ======= SET YOUR ADMIN EMAIL HERE to switch on secure login =======
+// Leave empty ('') to keep the simple passcode. Put your email to require a real Supabase login.
+const ADMIN_EMAIL='';
+const PIN='selorm2026';  // used only while ADMIN_EMAIL is empty — change it
+// ===================================================================
 let sb=null;try{sb=window.supabase.createClient(URL_,KEY)}catch(e){}
-const gate=()=>{const v=$('pin').value;if(v===PIN){try{sessionStorage.setItem('admin-ok','1')}catch(e){}$('gate').style.display='none';$('app').style.display='block';load()}else{$('gfb').textContent='Wrong passcode.'}};
-$('enter').onclick=gate;$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')gate()});
-try{if(sessionStorage.getItem('admin-ok')==='1'){$('gate').style.display='none';$('app').style.display='block'}}catch(e){}
-const esccell=t=>esc(t==null?'':t);
+const open_=()=>{$('gate').style.display='none';$('app').style.display='block';
+ $('secnote').innerHTML=ADMIN_EMAIL?'<b style="color:var(--green)">Secure login is on.</b> Only your Supabase account can open this page.':'<b style="color:var(--amber)">Note:</b> this passcode is a light gate, not full security. Set <span class="mono">ADMIN_EMAIL</span> in this page (and create that user in Supabase) to switch on real login.';
+ load()};
+// ---- secure (Supabase Auth) mode ----
+const authMode=async()=>{
+ $('logout').style.display='inline-block';$('logout').onclick=async()=>{await sb.auth.signOut();location.reload()};
+ const {data:{session}}=await sb.auth.getSession();
+ if(session&&session.user&&session.user.email&&session.user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()){open_();return}
+ if(session){await sb.auth.signOut()}
+ $('gate').innerHTML=`<p style="margin-top:8px">Log in with your admin account.</p><div class="row"><input id="em" type="email" placeholder="email" autocomplete="username"><input id="pw" type="password" placeholder="password" autocomplete="current-password"><button class="go" id="login">Log in</button></div><p class="fb" id="gfb"></p>`;
+ const go=async()=>{$('gfb').textContent='Checking…';const {data,error}=await sb.auth.signInWithPassword({email:$('em').value.trim(),password:$('pw').value});
+  if(error){$('gfb').textContent='Login failed: '+error.message;return}
+  if(data.user&&data.user.email&&data.user.email.toLowerCase()===ADMIN_EMAIL.toLowerCase()){open_()}else{await sb.auth.signOut();$('gfb').textContent='That account is not the admin.'}};
+ $('login').onclick=go;$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+};
+// ---- passcode mode ----
+const pinMode=()=>{
+ $('gate').innerHTML=`<p style="margin-top:8px">Enter the admin passcode.</p><div class="row"><input id="pin" type="password" placeholder="admin passcode" autocomplete="off"><button class="go" id="enter">Enter</button></div><p class="fb" id="gfb"></p>`;
+ const go=()=>{if($('pin').value===PIN){try{sessionStorage.setItem('admin-ok','1')}catch(e){}open_()}else{$('gfb').textContent='Wrong passcode.'}};
+ $('enter').onclick=go;$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')go()});
+ try{if(sessionStorage.getItem('admin-ok')==='1')open_()}catch(e){}
+};
+// ---- data ----
 const load=async()=>{if(!sb){$('status').textContent='offline';return}$('status').textContent='loading…';
  const sc=await sb.from('academy_scores').select('name,points,flags,class_code').order('points',{ascending:false}).limit(500);
  const ce=await sb.from('academy_certs').select('name,code,points,created_at').order('created_at',{ascending:false}).limit(500);
- if(sc.error){$('status').textContent='Could not load scores. Has the setup SQL been run?';return}
+ if(sc.error){$('status').textContent='Could not load. Has the setup SQL been run?';return}
  const scores=sc.data||[];const certs=(ce.error?[]:(ce.data||[]));
  const totalPts=scores.reduce((a,x)=>a+(x.points||0),0);
  const classes={};scores.forEach(x=>{const c=(x.class_code||'(no class)');classes[c]=classes[c]||{n:0,p:0};classes[c].n++;classes[c].p+=x.points||0});
  $('tiles').innerHTML=[['Students',scores.length],['Total points',totalPts],['Certificates',certs.length],['Classes',Object.keys(classes).filter(k=>k!=='(no class)').length]].map(t=>`<div class="tile"><b>${t[1]}</b><span>${t[0]}</span></div>`).join('');
- $('classes').innerHTML=Object.keys(classes).length?`<table><thead><tr><th>Class code</th><th>Students</th><th>Points</th></tr></thead><tbody>${Object.entries(classes).sort((a,b)=>b[1].p-a[1].p).map(([c,v])=>`<tr><td class="mono">${esccell(c)}</td><td>${v.n}</td><td>${v.p}</td></tr>`).join('')}</tbody></table>`:'<p>No scores yet.</p>';
- $('students').innerHTML=scores.length?`<table><thead><tr><th>#</th><th>Name</th><th>Class</th><th>Flags</th><th>Points</th></tr></thead><tbody>${scores.slice(0,100).map((x,i)=>`<tr><td class="rk">${i+1}</td><td>${esccell(x.name)}</td><td class="mono">${esccell(x.class_code)}</td><td>${x.flags||0}</td><td>${x.points||0}</td></tr>`).join('')}</tbody></table>`:'<p>No students yet.</p>';
- $('certs').innerHTML=certs.length?`<table><thead><tr><th>Name</th><th>Code</th><th>Points</th><th>Issued</th></tr></thead><tbody>${certs.map(c=>{const d=new Date(c.created_at);return `<tr><td>${esccell(c.name)}</td><td class="mono">${esccell(c.code)}</td><td>${c.points||0}</td><td>${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}</td></tr>`}).join('')}</tbody></table>`:'<p>No certificates issued yet.</p>';
+ $('classes').innerHTML=Object.keys(classes).length?`<table><thead><tr><th>Class code</th><th>Students</th><th>Points</th></tr></thead><tbody>${Object.entries(classes).sort((a,b)=>b[1].p-a[1].p).map(([c,v])=>`<tr><td class="mono">${esc(c)}</td><td>${v.n}</td><td>${v.p}</td></tr>`).join('')}</tbody></table>`:'<p>No scores yet.</p>';
+ $('students').innerHTML=scores.length?`<table><thead><tr><th>#</th><th>Name</th><th>Class</th><th>Flags</th><th>Points</th></tr></thead><tbody>${scores.slice(0,100).map((x,i)=>`<tr><td class="rk">${i+1}</td><td>${esc(x.name)}</td><td class="mono">${esc(x.class_code)}</td><td>${x.flags||0}</td><td>${x.points||0}</td></tr>`).join('')}</tbody></table>`:'<p>No students yet.</p>';
+ $('certs').innerHTML=certs.length?`<table><thead><tr><th>Name</th><th>Code</th><th>Points</th><th>Issued</th></tr></thead><tbody>${certs.map(c=>{const d=new Date(c.created_at);return `<tr><td>${esc(c.name)}</td><td class="mono">${esc(c.code)}</td><td>${c.points||0}</td><td>${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}</td></tr>`}).join('')}</tbody></table>`:'<p>No certificates issued yet.</p>';
  $('status').textContent='updated '+new Date().toLocaleTimeString();
 };
 $('refresh').onclick=load;
+if(ADMIN_EMAIL&&sb){authMode()}else{pinMode()}
 if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
 }</script></body></html>

@@ -39,9 +39,12 @@ if(saved.code){showCert(saved.name,saved.code,saved.points,saved.date);$('box').
 else if(points<200){$('box').innerHTML='<p>You have <b>'+points+'</b> points so far. Reach <b>200</b> to claim your certificate. Play the games on the home page to earn more.</p>';}
 else{$('box').innerHTML='<p>You qualify with <b>'+points+'</b> points! Enter the name for your certificate.</p><div class="row"><input id="nm" placeholder="Full name" value="'+esc(name0)+'" maxlength="40"><button class="go" id="claim">Claim certificate</button></div><p class="fb" id="fb"></p>';
  $('claim').onclick=async()=>{const nm=$('nm').value.trim();if(!nm){$('fb').className='fb n';$('fb').textContent='Type your name first.';return}
-  const code='SCA-'+Math.random().toString(36).slice(2,8).toUpperCase();const d=new Date();const date=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
+  let code='SCA-'+Math.random().toString(36).slice(2,8).toUpperCase();const d=new Date();const date=d.getDate()+'/'+(d.getMonth()+1)+'/'+d.getFullYear();
   $('claim').disabled=true;let registered=false;
-  if(sb){try{const{error}=await sb.from('academy_certs').insert({code,name:nm,points});if(!error)registered=true}catch(e){}}
+  if(sb){
+    try{const{data,error}=await sb.rpc('issue_cert',{p_name:nm,p_points:points});if(!error&&data){code=data;registered=true}}catch(e){}
+    if(!registered){try{const{error}=await sb.from('academy_certs').insert({code,name:nm,points});if(!error)registered=true}catch(e){}}
+  }
   try{localStorage.setItem('academy-cert',JSON.stringify({code,name:nm,points,date}))}catch(e){}
   showCert(nm,code,points,date);$('box').innerHTML='<p>'+(registered?'Your certificate is registered and can be verified by anyone with the code.':'Saved. (It could not be registered online yet, but your code still shows below.)')+'</p>';$('cert').scrollIntoView({behavior:'smooth'})};
 }
