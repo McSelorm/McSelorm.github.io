@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Admin · Cyber Academy</title>
+<meta name="robots" content="noindex">
+<link rel="manifest" href="manifest.webmanifest"><meta name="theme-color" content="#080c16"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;700&family=Inter:wght@400;600;800&display=swap">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{color-scheme:dark;--bg:#080c16;--panel:#111827;--panel2:#0b111f;--line:#263148;--ink:#e9eefb;--dim:#93a3c4;--green:#36e06a;--amber:#ffc24d;--red:#ff6b6b;--blue:#5aa9ff;--mono:"JetBrains Mono",ui-monospace,monospace}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Inter",system-ui,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:clamp(18px,4vw,36px) max(16px,4vw)}
+h1{font-size:clamp(26px,5vw,38px);font-weight:800;margin:0}h2{font-size:20px;font-weight:800;margin:26px 0 0}p{color:var(--dim)}a{color:var(--green)}.mono{font-family:var(--mono)}
+button,input{font:inherit;border-radius:9px;border:1.5px solid var(--line);background:var(--panel);color:var(--ink);min-height:44px;padding:11px 14px}button{font-weight:700;cursor:pointer}button.go{background:var(--green);color:#06230f;border-color:var(--green)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}.row input{flex:1;min-width:200px}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:12px;margin-top:14px}
+.tile{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;text-align:center}.tile b{display:block;font-size:30px;font-weight:800;color:var(--green)}.tile span{font-size:13px;color:var(--dim)}
+table{width:100%;border-collapse:collapse;margin-top:10px}th,td{text-align:left;padding:9px 12px;border-bottom:1px solid var(--line);font-size:14px}th{color:var(--dim);font-size:12px}
+.rk{font-family:var(--mono);color:var(--amber)}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:16px;margin-top:10px}
+.scroll{overflow-x:auto}.fb{font-weight:700;margin-top:10px;color:var(--amber)}
+.note{background:var(--panel);border-left:3px solid var(--amber);border-radius:8px;padding:12px 14px;margin-top:16px;font-size:14px;color:var(--dim)}
+#app{display:none}
+</style></head><body>
+<div class="wrap">
+<p><a href="index.html">← Academy home</a></p>
+<h1>🛠️ Admin dashboard</h1>
+<div id="gate"><p style="margin-top:8px">Enter the admin passcode to view your students and certificates.</p><div class="row"><input id="pin" type="password" placeholder="admin passcode" autocomplete="off"><button class="go" id="enter">Enter</button></div><p class="fb" id="gfb"></p></div>
+<div id="app">
+<div class="row"><button id="refresh">↻ Refresh data</button><span id="status" class="mono" style="color:var(--dim);align-self:center"></span></div>
+<div class="tiles" id="tiles"></div>
+<h2>Classes</h2><div class="card scroll" id="classes"></div>
+<h2>Top students</h2><div class="card scroll" id="students"></div>
+<h2>Certificates issued</h2><div class="card scroll" id="certs"></div>
+<div class="note"><b style="color:var(--amber)">Note:</b> this passcode is a light gate on the page, not full security, and the academy data is readable with the public key. For true admin-only access we can add Supabase login (Auth) later. Change the passcode in this page's code (the <span class="mono">PIN</span> value near the top of the script).</div>
+</div>
+</div>
+<script>{
+const $=i=>document.getElementById(i);const esc=t=>String(t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const URL_='https://jxwxdibeyrdkkuqikmgj.supabase.co',KEY='sb_publishable_roZXn9Mp076MSzbOwrA9Hg_LNwJvpcR';
+// === change this passcode to your own ===
+const PIN='selorm2026';
+let sb=null;try{sb=window.supabase.createClient(URL_,KEY)}catch(e){}
+const gate=()=>{const v=$('pin').value;if(v===PIN){try{sessionStorage.setItem('admin-ok','1')}catch(e){}$('gate').style.display='none';$('app').style.display='block';load()}else{$('gfb').textContent='Wrong passcode.'}};
+$('enter').onclick=gate;$('pin').addEventListener('keydown',e=>{if(e.key==='Enter')gate()});
+try{if(sessionStorage.getItem('admin-ok')==='1'){$('gate').style.display='none';$('app').style.display='block'}}catch(e){}
+const esccell=t=>esc(t==null?'':t);
+const load=async()=>{if(!sb){$('status').textContent='offline';return}$('status').textContent='loading…';
+ const sc=await sb.from('academy_scores').select('name,points,flags,class_code').order('points',{ascending:false}).limit(500);
+ const ce=await sb.from('academy_certs').select('name,code,points,created_at').order('created_at',{ascending:false}).limit(500);
+ if(sc.error){$('status').textContent='Could not load scores. Has the setup SQL been run?';return}
+ const scores=sc.data||[];const certs=(ce.error?[]:(ce.data||[]));
+ const totalPts=scores.reduce((a,x)=>a+(x.points||0),0);
+ const classes={};scores.forEach(x=>{const c=(x.class_code||'(no class)');classes[c]=classes[c]||{n:0,p:0};classes[c].n++;classes[c].p+=x.points||0});
+ $('tiles').innerHTML=[['Students',scores.length],['Total points',totalPts],['Certificates',certs.length],['Classes',Object.keys(classes).filter(k=>k!=='(no class)').length]].map(t=>`<div class="tile"><b>${t[1]}</b><span>${t[0]}</span></div>`).join('');
+ $('classes').innerHTML=Object.keys(classes).length?`<table><thead><tr><th>Class code</th><th>Students</th><th>Points</th></tr></thead><tbody>${Object.entries(classes).sort((a,b)=>b[1].p-a[1].p).map(([c,v])=>`<tr><td class="mono">${esccell(c)}</td><td>${v.n}</td><td>${v.p}</td></tr>`).join('')}</tbody></table>`:'<p>No scores yet.</p>';
+ $('students').innerHTML=scores.length?`<table><thead><tr><th>#</th><th>Name</th><th>Class</th><th>Flags</th><th>Points</th></tr></thead><tbody>${scores.slice(0,100).map((x,i)=>`<tr><td class="rk">${i+1}</td><td>${esccell(x.name)}</td><td class="mono">${esccell(x.class_code)}</td><td>${x.flags||0}</td><td>${x.points||0}</td></tr>`).join('')}</tbody></table>`:'<p>No students yet.</p>';
+ $('certs').innerHTML=certs.length?`<table><thead><tr><th>Name</th><th>Code</th><th>Points</th><th>Issued</th></tr></thead><tbody>${certs.map(c=>{const d=new Date(c.created_at);return `<tr><td>${esccell(c.name)}</td><td class="mono">${esccell(c.code)}</td><td>${c.points||0}</td><td>${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}</td></tr>`}).join('')}</tbody></table>`:'<p>No certificates issued yet.</p>';
+ $('status').textContent='updated '+new Date().toLocaleTimeString();
+};
+$('refresh').onclick=load;
+if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+}</script></body></html>
