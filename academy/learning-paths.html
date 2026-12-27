@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learning Paths · Cyber Academy</title>
+<meta name="theme-color" content="#0a0e16">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+:root{--bg:#0a0e16;--panel:#141a28;--panel2:#0d1320;--line:#232d42;--ink:#eef2fb;--dim:#9aa8c2;--green:#36e06a;--amber:#ffc24d;--blue:#5aa9ff;--pink:#e3176b}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+a{color:var(--green);text-decoration:none}
+.wrap{max-width:960px;margin:0 auto;padding:16px max(16px,4vw) 50px}
+nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;padding:6px 0 14px}nav a{color:var(--dim)}
+h1{font-size:clamp(26px,6vw,40px);font-weight:800;margin-top:6px}
+.sub{color:var(--dim);font-size:15px;margin:8px 0 18px;max-width:640px}
+.path{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:16px}
+.path .tag{display:inline-block;font-size:12px;font-weight:700;letter-spacing:.06em;padding:4px 10px;border-radius:20px;margin-bottom:8px}
+.t-beg{background:#12331f;color:#8ff0bc}.t-int{background:#13224a;color:#bcd2ff}.t-adv{background:#3a1430;color:#ffb0e0}
+.path h2{font-size:20px;font-weight:800}
+.path p.d{color:var(--dim);font-size:14px;margin:4px 0 12px}
+.step{display:flex;gap:11px;align-items:flex-start;padding:9px 0;border-top:1px solid var(--line)}
+.step .n{flex:0 0 26px;height:26px;border-radius:50%;background:var(--panel2);border:1px solid var(--line);text-align:center;line-height:25px;font-size:13px;font-weight:700;color:var(--amber)}
+.step .b{flex:1}
+.step .b a{font-weight:700}
+.step .b small{display:block;color:var(--dim);font-size:13px}
+.ext{background:var(--panel2);border:1px dashed var(--line);border-radius:14px;padding:16px;margin-top:4px}
+.ext h2{font-size:18px}.ext p{color:var(--dim);font-size:14px;margin:4px 0 10px}
+.ext a{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 12px;margin:4px 6px 0 0;font-size:14px;font-weight:600;color:var(--ink)}
+.ext a b{color:var(--green)}
+.law{font-size:13px;color:var(--dim);border:1px dashed var(--line);border-radius:12px;padding:12px;margin-top:16px}
+.foot{margin-top:20px;font-size:14px}
+</style></head>
+<body>
+<div class="wrap">
+ <nav><a href="index.html">← Academy</a><a href="getting-started.html">Getting Started</a><a href="handbook.html">Handbook</a><a href="cyber-range.html">Cyber Range</a><a href="hall-of-fame.html">Hall of Fame</a></nav>
+ <h1>🧭 Learning Paths</h1>
+ <p class="sub">Not sure where to start? Follow a path. Each one takes you step by step, from your first command to defending a company — then out to the real practice labs the pros use.</p>
+
+ <div class="path">
+  <span class="tag t-beg">BEGINNER</span>
+  <h2>1 · Cyber Foundations</h2>
+  <p class="d">Start here. Learn the words, the terminal, and your first flags.</p>
+  <div class="step"><span class="n">1</span><div class="b"><a href="getting-started.html">Getting Started guide</a><small>How the academy works and what to do first.</small></div></div>
+  <div class="step"><span class="n">2</span><div class="b"><a href="handbook.html">Cyber Handbook — chapters 1 to 4</a><small>The first rule, the CIA triad, how a hack works, networking.</small></div></div>
+  <div class="step"><span class="n">3</span><div class="b"><a href="linux-terminal.html">Linux Terminal game</a><small>Find a hidden flag using real Linux commands.</small></div></div>
+  <div class="step"><span class="n">4</span><div class="b"><a href="cyber-ctf-world.html">CTF World — Networking City</a><small>Your first capture-the-flag rooms.</small></div></div>
+ </div>
+
+ <div class="path">
+  <span class="tag t-int">INTERMEDIATE → ADVANCED</span>
+  <h2>2 · The Attacker's Path (Red Team)</h2>
+  <p class="d">Learn how attacks really work — the safe, legal way — so you can stop them.</p>
+  <div class="step"><span class="n">1</span><div class="b"><a href="handbook.html">Handbook — Playbook, Web, Passwords, Cryptography</a><small>The five phases of a real attack and the tricks behind them.</small></div></div>
+  <div class="step"><span class="n">2</span><div class="b"><a href="cyber-range.html">Cyber Range — try Challenge Mode</a><small>Scan a network, crack weak passwords, bypass a login. Beat the clock.</small></div></div>
+  <div class="step"><span class="n">3</span><div class="b"><a href="cyber-ctf-world.html">CTF World — Code Cave & Hacker Hideout</a><small>Harder flags: ciphers, decoding, recon.</small></div></div>
+  <div class="step"><span class="n">4</span><div class="b"><a href="#real">Level up on real practice labs ↓</a><small>When the games feel easy, move to the pro labs below.</small></div></div>
+ </div>
+
+ <div class="path">
+  <span class="tag t-adv">DEFENDER</span>
+  <h2>3 · The Defender's Path (Blue Team / SOC)</h2>
+  <p class="d">Watch, investigate and protect — the job most cyber jobs actually are.</p>
+  <div class="step"><span class="n">1</span><div class="b"><a href="handbook.html">Handbook — CIA Triad, Viruses, Attack &amp; Defend, Defence</a><small>What you protect and how.</small></div></div>
+  <div class="step"><span class="n">2</span><div class="b"><a href="cyber-facility.html">Cyber Facility drill</a><small>Walk the building and fix each emergency by hand.</small></div></div>
+  <div class="step"><span class="n">3</span><div class="b"><a href="cyber-range.html">Cyber Range — SOC missions &amp; the final Defend mission</a><small>Investigate alerts, logs and packets, then save the company.</small></div></div>
+  <div class="step"><span class="n">4</span><div class="b"><a href="certificate.html">Earn your Certificate</a><small>Finish strong and claim a verifiable certificate.</small></div></div>
+ </div>
+
+ <div class="ext" id="real">
+  <h2>🌍 Real-world practice labs (free &amp; legal)</h2>
+  <p>These are the same labs professionals train on. They are made for hacking practice, so you are allowed to attack them. Open them in a new tab.</p>
+  <a href="https://portswigger.net/web-security" target="_blank" rel="noopener">PortSwigger <b>Web Security Academy</b></a>
+  <a href="https://owasp.org/www-project-juice-shop/" target="_blank" rel="noopener">OWASP <b>Juice Shop</b></a>
+  <a href="https://tryhackme.com" target="_blank" rel="noopener"><b>TryHackMe</b></a>
+  <a href="https://www.hackthebox.com" target="_blank" rel="noopener"><b>Hack The Box</b></a>
+  <a href="http://scanme.nmap.org" target="_blank" rel="noopener"><b>scanme.nmap.org</b> (nmap test)</a>
+ </div>
+
+ <div class="law"><b>Golden rule:</b> only ever attack systems you own, your own lab (your WSL Ubuntu), or the free practice labs above. Attacking anyone else's system without written permission is a crime (in Ghana, the Cybersecurity Act, 2020).</div>
+
+ <p class="foot"><a href="index.html">← Back to the Academy</a> · <a href="hall-of-fame.html">See the Hall of Fame →</a></p>
+</div>
+<script>if('serviceWorker' in navigator){navigator.serviceWorker.register('sw.js').catch(function(){});}</script>
+</body></html>

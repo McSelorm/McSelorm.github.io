@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Hall of Fame · Cyber Academy</title>
+<meta name="theme-color" content="#0a0e16">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+:root{--bg:#0a0e16;--panel:#141a28;--panel2:#0d1320;--line:#232d42;--ink:#eef2fb;--dim:#9aa8c2;--green:#36e06a;--amber:#ffc24d;--blue:#5aa9ff;--gold:#ffd24d;--silver:#cfd8e8;--bronze:#e39b57}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;line-height:1.6}
+a{color:var(--green);text-decoration:none}
+.wrap{max-width:760px;margin:0 auto;padding:16px max(16px,4vw) 50px}
+nav{display:flex;gap:14px;flex-wrap:wrap;font-size:14px;font-weight:600;padding:6px 0 14px}nav a{color:var(--dim)}
+h1{font-size:clamp(26px,6vw,40px);font-weight:800;margin-top:6px;text-align:center}
+.sub{color:var(--dim);font-size:15px;margin:8px 0 18px;text-align:center}
+.podium{display:flex;justify-content:center;align-items:flex-end;gap:10px;margin:10px 0 22px}
+.col{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:12px 10px;text-align:center;width:31%}
+.col .medal{font-size:30px}.col .nm{font-weight:800;font-size:15px;margin-top:4px;word-break:break-word}.col .pt{font-family:ui-monospace,monospace;color:var(--amber);font-size:13px}
+.col.g{border-color:var(--gold);transform:translateY(-10px)}.col.s{border-color:var(--silver)}.col.b{border-color:var(--bronze)}
+table{width:100%;border-collapse:collapse;margin-top:6px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px}
+th{color:var(--dim);font-size:12px}
+.rk{font-family:ui-monospace,monospace;color:var(--amber);font-weight:700}
+.badge{font-size:11px;color:var(--dim)}
+.msg{text-align:center;color:var(--dim);padding:26px 10px;font-size:15px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:16px;text-align:center}
+.btn{display:inline-block;font-weight:800;padding:11px 16px;border-radius:10px;background:var(--green);color:#042012;margin-top:6px}
+.foot{margin-top:18px;font-size:14px;text-align:center}
+</style></head>
+<body>
+<div class="wrap">
+ <nav><a href="index.html">← Academy</a><a href="learning-paths.html">Learning Paths</a><a href="handbook.html">Handbook</a><a href="cyber-range.html">Cyber Range</a><a href="leaderboard.html">Leaderboard</a></nav>
+ <h1>🏆 Hall of Fame</h1>
+ <p class="sub">The top champions of Selorm Cyber Academy. Earn points in the games and climb your way up here.</p>
+
+ <div id="podium" class="podium"></div>
+ <div id="board"></div>
+
+ <div class="card">
+  <b>Want your name up here?</b>
+  <p style="color:var(--dim);font-size:14px;margin:6px 0">Play the games, save your score, and climb the board.</p>
+  <a class="btn" href="cyber-range.html">Earn points →</a>
+ </div>
+ <p class="foot"><a href="leaderboard.html">Open the full leaderboard →</a> · <a href="index.html">Back to Academy</a></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+ var $=function(s){return document.getElementById(s);};
+ var URL_='https://jxwxdibeyrdkkuqikmgj.supabase.co', KEY='sb_publishable_roZXn9Mp076MSzbOwrA9Hg_LNwJvpcR';
+ var esc=function(t){return String(t==null?'':t).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]);});};
+ function show(rows){
+  if(!rows||!rows.length){ $('board').innerHTML='<div class="msg">No champions yet — be the first! Play a game, save your score, and your name appears here.</div>'; return; }
+  // merge same names (keep best points)
+  var best={}; rows.forEach(function(r){ var n=(r.name||'Anon').trim()||'Anon'; if(!best[n]||r.points>best[n]) best[n]=r.points||0; });
+  var list=Object.keys(best).map(function(n){return {name:n,points:best[n]};}).sort(function(a,b){return b.points-a.points;}).slice(0,15);
+  var top3=list.slice(0,3), med=['🥇','🥈','🥉'], cls=['g','s','b'];
+  // podium order: 2nd, 1st, 3rd
+  var order=[1,0,2];
+  $('podium').innerHTML=order.map(function(i){ var p=top3[i]; if(!p)return ''; return '<div class="col '+cls[i]+'"><div class="medal">'+med[i]+'</div><div class="nm">'+esc(p.name)+'</div><div class="pt">'+p.points+' pts</div></div>'; }).join('');
+  var rest=list.slice(3);
+  var html='<table><thead><tr><th>#</th><th>Champion</th><th>Points</th></tr></thead><tbody>';
+  list.forEach(function(p,i){ html+='<tr><td class="rk">'+(i+1)+'</td><td>'+esc(p.name)+'</td><td class="rk">'+p.points+'</td></tr>'; });
+  html+='</tbody></table>';
+  $('board').innerHTML=html;
+ }
+ if(!window.supabase){ $('board').innerHTML='<div class="msg">You are offline — connect to the internet to see the champions.</div>'; return; }
+ var sb; try{ sb=window.supabase.createClient(URL_,KEY); }catch(e){ $('board').innerHTML='<div class="msg">Could not connect right now. Try again later.</div>'; return; }
+ $('board').innerHTML='<div class="msg">Loading champions…</div>';
+ sb.from('academy_scores').select('name,points').order('points',{ascending:false}).limit(300).then(function(r){
+  if(r.error){ $('board').innerHTML='<div class="msg">Could not load the board. If this is the first time, run the leaderboard setup in Supabase.</div>'; return; }
+  show(r.data||[]);
+ });
+ if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+</body></html>
