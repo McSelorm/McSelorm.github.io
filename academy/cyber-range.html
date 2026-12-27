@@ -186,7 +186,23 @@ var MISSIONS=[
      {id:'find_c2', label:'Report the hidden C2 domain ( submit evil-update-cdn.net )'},
      {id:'isolate_pc', label:'Isolate Ama\u2019s PC ( isolate workstation )'}
    ]},
- { id:'m6', level:'Advanced', name:'Mission 6 · Defend Akofa (Final)',
+ { id:'m7', level:'Intermediate', name:'Mission 6 · Crack the Hashes',
+   brief:'We recovered a password file from web01. Weak passwords can be cracked in seconds. Look at the hashes, run the cracker, and report the weak password you recover.',
+   hint:'Run: cat hashes.txt  to see them. Then: john hashes.txt  to crack. Report the weak one with: submit password123',
+   objectives:[
+     {id:'read_hashes', label:'Open the password file ( cat hashes.txt )'},
+     {id:'crack', label:'Run the cracker ( john hashes.txt )'},
+     {id:'answer_pw', label:'Report the weak password ( submit password123 )'}
+   ]},
+ { id:'m8', level:'Advanced', name:'Mission 7 · Web Login Bypass',
+   brief:'The Akofa web login does not clean what users type. Attackers abuse this with SQL injection to log in without a password. Open the login page, try the classic injection, then name the attack.',
+   hint:'Open it: browse web01/login . Try: inject \' OR \'1\'=\'1 . Then name it: submit sql injection',
+   objectives:[
+     {id:'open_login', label:'Open the login page ( browse web01/login )'},
+     {id:'do_inject', label:'Try the injection ( inject \' OR \'1\'=\'1 )'},
+     {id:'name_attack', label:'Name the attack ( submit sql injection )'}
+   ]},
+ { id:'m6', level:'Advanced', name:'Mission 8 · Defend Akofa (Final)',
    brief:'A live attack is hitting Akofa right now. The attacker is brute-forcing, spreading malware, and trying to steal the database. Respond to all three in the Terminal to save the company.',
    hint:'Do all three: firewall block 45.77.13.9  ·  disable account ama  ·  patch db01',
    objectives:[
@@ -202,6 +218,8 @@ var ACH=[
  {id:'incident', name:'Incident Responder', when:function(S){return S.obj.m3 && S.obj.m3.block_ip;}},
  {id:'packet', name:'Packet Detective', when:function(S){return S.obj.m4 && S.obj.m4.find_proto;}},
  {id:'malware', name:'Malware Hunter', when:function(S){return S.obj.m5 && S.obj.m5.isolate_pc;}},
+ {id:'cracker', name:'Hash Cracker', when:function(S){return S.obj.m7 && S.obj.m7.answer_pw;}},
+ {id:'websec', name:'Web Breaker', when:function(S){return S.obj.m8 && S.obj.m8.name_attack;}},
  {id:'guardian', name:'Cyber Guardian', when:function(S){return S.obj.m6 && S.obj.m6.def_patch;}}
 ];
 var RANKS=[[0,'Recruit'],[60,'Analyst'],[150,'Responder'],[280,'Specialist'],[420,'Cyber Guardian']];
@@ -211,7 +229,8 @@ var FILES={
  'welcome.txt':'AKOFA TECHNOLOGIES — SOC HANDBOOK\n\nYou are a security analyst. Your job: watch the network, investigate alerts,\nand stop attackers. Type  missions  to see your current task, and  help  for commands.\n\nStay sharp. Defend Akofa.',
  'notes.txt':'TODO: review web01 open ports. Finance PC (Ama) has been slow lately.',
  '/var/log/auth.log':'Nov 24 09:01:02 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:03 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:05 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:07 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:09 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:11 web01 sshd: ACCEPTED password for admin from 45.77.13.9\nNov 24 09:02:00 web01 sshd: ACCEPTED password for ama from 10.10.10.23\n\n# Hint: one IP failed many times, then got in. That is a brute-force attack.',
- 'invoice.exe':'(binary file — use: strings invoice.exe )'
+ 'invoice.exe':'(binary file — use: strings invoice.exe )',
+ 'hashes.txt':'admin:5f4dcc3b5aa765d61d8327deb882cf99\nama:482c811da5d5b4bc6d497ffa98491e38\nkojo:$2y$10$9a8b7c...(strong bcrypt, not cracked)\n\n# Hint: run  john hashes.txt  to try cracking these.'
 };
 var STRINGS_OUT='MZ......!This program cannot be run in DOS mode.\nGetProcAddress\nWinExec\nhttp://evil-update-cdn.net/beacon\nSOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\nPOST /upload?data= HTTP/1.1\n# Suspicious: it calls home to evil-update-cdn.net (the C2 server).';
 var PCAP=[
@@ -342,9 +361,17 @@ function run(raw){
 
  if(cmd==='patch'){ var ph=parts[1]||''; if(ph==='db01'||ph==='10.10.10.12'){ pr('db01 patched. The database hole is closed.','ok'); markObj('m6','def_patch'); } else if(ph){ pr(ph+' patched.','ok'); } else pr('usage: patch <host>','er'); return; }
 
+ if(cmd==='john'||cmd==='hashcat'){ var hf=parts[1]||''; if(hf==='hashes.txt'){ pr('Loaded 3 password hashes. Cracking...','dm'); pr('  admin : password123   (cracked in 0.2s — very weak!)','ok'); pr('  ama   : qwerty        (cracked in 0.3s — very weak!)','ok'); pr('  kojo  : (bcrypt, strong — not cracked)','dm'); pr('2 of 3 passwords were weak. Report one:  submit password123','wn'); markObj('m7','crack'); return; } pr('usage: john hashes.txt','er'); return; }
+
+ if(cmd==='browse'||cmd==='curl'){ var url=(parts[1]||''); if(url.indexOf('web01')>=0 && url.indexOf('login')>=0){ prLines(['Akofa Staff Login — http://web01/login','  +--------------------------------+','  | Username: [            ]       |','  | Password: [            ]       |','  |            [ Log in ]          |','  +--------------------------------+','  (server note: input is placed straight into the SQL query — unsafe!)']); pr("Try an injection:  inject ' OR '1'='1",'wn'); markObj('m8','open_login'); return; } if(url){ pr('Could not open '+url,'er'); return; } pr('usage: browse web01/login','er'); return; }
+
+ if(cmd==='inject'){ var payload=line.slice(line.toLowerCase().indexOf('inject')+6).trim(); var pl=payload.toLowerCase().replace(/\s/g,''); if(pl.indexOf("or'1'='1")>=0 || pl.indexOf('or1=1')>=0 || pl.indexOf('or\'1\'=\'1')>=0){ pr('Sending: username = '+payload,'dm'); pr('Query became: SELECT * FROM users WHERE name=\'\' OR \'1\'=\'1\';','dm'); pr('Logged in as admin — password bypassed!','ok'); pr('That trick is called SQL injection. Name it:  submit sql injection','wn'); markObj('m8','do_inject'); return; } if(payload){ pr("Login failed. Try the classic:  inject ' OR '1'='1",'er'); return; } pr('usage: inject <payload>  (open the page first with  browse web01/login )','er'); return; }
+
  if(cmd==='submit'){ var ans=line.split(/\s+/).slice(1).join(' ').trim().toLowerCase();
    if(!ans){ pr('submit what? e.g. submit web01','er'); return; }
    if(ans==='web01'||ans==='10.10.10.5'){ if(markObj('m2','answer_web')) {} else pr('Already reported.','dm'); return; }
+   if(ans==='password123'||ans==='qwerty'){ if(!markObj('m7','answer_pw')) pr('Already reported.','dm'); return; }
+   if(ans==='sql injection'||ans==='sqli'||ans==='sql'){ if(!markObj('m8','name_attack')) pr('Already reported.','dm'); return; }
    if(ans==='45.77.13.9'){ if(!markObj('m3','find_ip')) pr('Already reported.','dm'); return; }
    if(ans==='ftp'){ if(!markObj('m4','find_proto')) pr('Already reported.','dm'); return; }
    if(ans==='evil-update-cdn.net'||ans==='http://evil-update-cdn.net'){ if(!markObj('m5','find_c2')) pr('Already reported.','dm'); return; }
@@ -394,6 +421,8 @@ function buildChips(){
    m3:['cat /var/log/auth.log','submit 45.77.13.9','firewall block 45.77.13.9'],
    m4:['wireshark','submit ftp'],
    m5:['strings invoice.exe','submit evil-update-cdn.net','isolate workstation'],
+   m7:['cat hashes.txt','john hashes.txt','submit password123'],
+   m8:['browse web01/login','inject \' OR \'1\'=\'1','submit sql injection'],
    m6:['firewall block 45.77.13.9','disable account ama','patch db01'] };
  var list=(map[curMission().id]||[]).concat(['missions','hint','clear']);
  var box=$('chips'); box.innerHTML='';
