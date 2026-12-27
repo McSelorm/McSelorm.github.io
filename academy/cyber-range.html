@@ -61,6 +61,8 @@ th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}th{col
   <div style="display:flex;gap:8px">
    <span class="stat">Score <b id="score">0</b></span>
    <span class="stat">Rank <b id="rank">Recruit</b></span>
+   <span class="stat" id="timerwrap" style="display:none">⏱ <b id="timer">0:00</b></span>
+   <button class="btn sec" id="modebtn" style="padding:6px 10px;font-size:13px">🎓 Learn</button>
   </div>
  </div>
  <div style="font-size:13px;color:var(--dim);margin-bottom:4px">Fictional training range for <b style="color:var(--ink)">Akofa Technologies</b>. Everything here is simulated — no real systems are ever touched.</div>
@@ -155,7 +157,7 @@ var LESSONS={
  submit:['submit <answer> — hands in your answer for the current mission.','Where it is used: after you have found the answer an objective is asking for.']
 };
 var taught={};
-function teach(id,msg){ if(taught[id])return; taught[id]=true; pr('  \u2139 '+msg,'dm'); }
+function teach(id,msg){ if(S.mode==='challenge')return; if(taught[id])return; taught[id]=true; pr('  \u2139 '+msg,'dm'); }
 
 
 /* ---------------- game data ---------------- */
@@ -268,7 +270,7 @@ var PCAP=[
 ];
 
 /* ---------------- state ---------------- */
-var S={level:'Beginner', mi:0, score:0, obj:{}, ach:[]};
+var S={level:'Beginner', mi:0, score:0, obj:{}, ach:[], mode:'learn', hints:0, t0:0, elapsed:0};
 MISSIONS.forEach(function(m){S.obj[m.id]={};});
 
 function load(){ try{var o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.obj){S=Object.assign(S,o); MISSIONS.forEach(function(m){S.obj[m.id]=S.obj[m.id]||{};});}}catch(e){} }
@@ -276,6 +278,18 @@ function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
 
 function curMission(){ return MISSIONS[S.mi]; }
 function rankFor(p){ var r='Recruit'; RANKS.forEach(function(x){ if(p>=x[0]) r=x[1]; }); return r; }
+var tmr=null;
+function fmt(sec){ var m=Math.floor(sec/60),s=sec%60; return m+':'+(s<10?'0':'')+s; }
+function startTimer(){ stopTimer(); tmr=setInterval(function(){ if(S.mode!=='challenge'||!S.t0)return; var el=document.getElementById('timer'); if(el)el.textContent=fmt(Math.floor((Date.now()-S.t0)/1000)); },1000); }
+function stopTimer(){ if(tmr){clearInterval(tmr);tmr=null;} if(S.t0){ S.elapsed=Math.floor((Date.now()-S.t0)/1000); } }
+function setMode(m){ S.mode=m; save();
+ var mb=document.getElementById('modebtn'); mb.textContent=m==='challenge'?'🔥 Challenge':'🎓 Learn'; mb.style.background=m==='challenge'?'#3a1414':'#13224a';
+ document.getElementById('timerwrap').style.display=m==='challenge'?'inline-block':'none';
+ if(m==='challenge'){ if(!S.t0){S.t0=Date.now()-((S.elapsed||0)*1000);} startTimer(); pr('','dm'); pr('🔥 CHALLENGE MODE ON. No answer chips. Hints cost 15 points. The clock is running. Type the commands yourself!','wn'); }
+ else { stopTimer(); pr('🎓 Learn mode on. Chips, free hints and teaching notes are back.','ok'); }
+ buildChips();
+}
+
 
 /* ---------------- terminal ---------------- */
 var scr=$('screen');
@@ -298,7 +312,7 @@ function markObj(mid,oid){
   S.score+=30;
   pr('  ===== '+m.name+' COMPLETE!  (+30 bonus) =====','ok');
   if(S.mi<MISSIONS.length-1) pr('  Type  next  (or use the Mission tab) to continue.','wn');
-  else pr('  You have finished every mission. Akofa is safe. Save your score in the Progress tab!','ok');
+  else { pr('  You have finished every mission. Akofa is safe. Save your score in the Progress tab!','ok'); if(S.mode==='challenge'){ stopTimer(); var sec=S.elapsed||0; var bonus=Math.max(0,360-sec); S.score+=bonus; pr('  ⏱ Time: '+fmt(sec)+'   Speed bonus: +'+bonus+'   Hints used: '+(S.hints||0),'wn'); refresh(); save(); } }
   refresh();save();
  }
  return true;
@@ -339,7 +353,7 @@ function run(raw){
  if(cmd==='man'||cmd==='learn'||cmd==='explain'){ var mt=parts[1]||''; if(!mt){ pr('Usage: man <command> — learn what it means and where it is used. Try: man nmap','wn'); pr('You can learn: '+Object.keys(LESSONS).join(', '),'dm'); return; } var L=LESSONS[mt]; if(L){ pr(L[0]); pr(L[1],'dm'); } else { pr('No manual for "'+mt+'". Try one of: '+Object.keys(LESSONS).join(', '),'er'); } return; }
  if(cmd==='clear'){ scr.innerHTML=''; return; }
  if(cmd==='missions'){ var m=curMission(); pr(m.name,'wn'); pr(m.brief,'dm'); return; }
- if(cmd==='hint'){ pr(curMission().hint,'wn'); return; }
+ if(cmd==='hint'){ if(S.mode==='challenge'){ S.score=Math.max(0,S.score-15); S.hints=(S.hints||0)+1; pr('(Challenge) Hint used: -15 points.','er'); refresh(); save(); } pr(curMission().hint,'wn'); return; }
  if(cmd==='next'){ if(missionDone(curMission()) && S.mi<MISSIONS.length-1){ gotoMission(S.mi+1); pr('Loaded: '+curMission().name,'ok'); } else if(S.mi>=MISSIONS.length-1){ pr('No more missions — you finished them all!','ok'); } else { pr('Finish the current mission first. Type  missions  to see what is left.','er'); } return; }
  if(cmd==='whoami'){ pr('analyst'); markObj('m1','whoami'); return; }
 
@@ -441,6 +455,7 @@ function gotoMission(i){ S.mi=i; save(); refresh();
 
 /* chips = tap-to-run quick commands for the current mission */
 function buildChips(){
+ if(S.mode==='challenge'){ var cb=document.getElementById('chips'); cb.innerHTML=''; ['help','missions','clear'].forEach(function(c){ var b=document.createElement('button'); b.textContent=c; b.onclick=function(){ document.getElementById('cmd').value=c; submitCmd(); }; cb.appendChild(b); }); return; }
  var map={ m1:['help','whoami','ls','cat welcome.txt'],
    m2:['nmap 10.10.10.0/24','nmap 10.10.10.5','submit web01'],
    m3:['cat /var/log/auth.log','submit 45.77.13.9','firewall block 45.77.13.9'],
@@ -485,7 +500,7 @@ Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(
 function submitCmd(){ var v=$('cmd').value; $('cmd').value=''; run(v); }
 $('cmd').addEventListener('keydown',function(e){ if(e.key==='Enter'){ submitCmd(); } });
 $('m-next').onclick=function(){ if(S.mi<MISSIONS.length-1){ gotoMission(S.mi+1); buildLevels(); showTab('term'); } };
-$('m-hint').onclick=function(){ var h=$('m-hinttext'); h.style.display='block'; h.textContent='💡 '+curMission().hint; };
+$('m-hint').onclick=function(){ if(S.mode==='challenge'){ S.score=Math.max(0,S.score-15); S.hints=(S.hints||0)+1; refresh(); save(); } var h=$('m-hinttext'); h.style.display='block'; h.textContent='💡 '+curMission().hint; };
 
 /* save score */
 $('psave').onclick=function(){ var n=($('pname').value||'').trim();
@@ -504,6 +519,9 @@ $('psave').onclick=function(){ var n=($('pname').value||'').trim();
 load();
 try{ var sn=localStorage.getItem('academy-name'); if(sn)$('pname').value=sn; }catch(e){}
 buildLevels(); buildNet(); buildSoc(); buildChips(); refresh();
+document.getElementById('modebtn').textContent=S.mode==='challenge'?'🔥 Challenge':'🎓 Learn';
+if(S.mode==='challenge'){ document.getElementById('modebtn').style.background='#3a1414'; document.getElementById('timerwrap').style.display='inline-block'; if(S.t0){S.t0=Date.now()-((S.elapsed||0)*1000);}else{S.t0=Date.now();} startTimer(); }
+document.getElementById('modebtn').onclick=function(){ setMode(S.mode==='challenge'?'learn':'challenge'); };
 pr('AKOFA TECHNOLOGIES — CYBER RANGE','wn');
 pr('Training simulator. All systems here are fake and safe to practise on.','dm');
 pr('Type  help  for commands, or  man <command>  to learn what one does (try: man nmap).','dm'); pr('Type  missions  to see your task, or tap a chip below to start.','dm');
