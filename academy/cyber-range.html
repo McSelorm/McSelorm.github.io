@@ -134,6 +134,29 @@ th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}th{col
 var $=function(s){return document.getElementById(s);};
 var SUP_URL='https://jxwxdibeyrdkkuqikmgj.supabase.co', SUP_KEY='sb_publishable_roZXn9Mp076MSzbOwrA9Hg_LNwJvpcR';
 var KEY='cyberrange-v1';
+var LESSONS={
+ ls:['ls — lists the files in the folder you are in.','Where it is used: at the very start, to see what files are around before you open anything.'],
+ cd:['cd — changes folder (moves you into another directory).','Where it is used: to go into a folder, like opening a folder on your phone. Example: cd /var/log'],
+ cat:['cat — shows what is inside a text file.','Where it is used: to read notes, logs and settings. Example: cat welcome.txt'],
+ grep:['grep — searches for a word inside a file.','Where it is used: to find one line in a huge log. Example: grep FAILED /var/log/auth.log'],
+ pwd:['pwd — shows which folder you are standing in right now.','Where it is used: when you are lost and want to know your location.'],
+ whoami:['whoami — shows which user you are logged in as.','Where it is used: to confirm who you are before doing admin work.'],
+ nmap:['nmap — a scanner. It knocks on a computer\'s doors (called ports) and says which are open.','Where it is used: the FIRST step of any security check. You must know what is on the network before you can defend it. Example: nmap 10.10.10.5'],
+ ping:['ping — checks if a computer is switched on and reachable.','Where it is used: to test if a host is alive before scanning it. Example: ping 10.10.10.5'],
+ strings:['strings — pulls the readable words out of a program file.','Where it is used: in malware checks, to spot hidden web addresses or clues inside a bad file. Example: strings invoice.exe'],
+ wireshark:['wireshark — shows the traffic moving on the network, one packet at a time.','Where it is used: to catch data leaving the network or passwords sent in plain text.'],
+ firewall:['firewall block <ip> — tells the network gate to drop everything coming from a bad address.','Where it is used: to stop an attacker once you know their IP. Example: firewall block 45.77.13.9'],
+ isolate:['isolate <host> — cuts one computer off the network.','Where it is used: when a PC has malware, so it cannot spread to other machines. Example: isolate workstation'],
+ disable:['disable account <user> — freezes a user account.','Where it is used: when a login has been stolen, so the attacker cannot use it. Example: disable account ama'],
+ patch:['patch <host> — installs the fix that closes a known hole in a server.','Where it is used: un-patched software is how most attackers get in, so you patch to shut the door. Example: patch db01'],
+ john:['john <file> — a password cracker. It guesses many passwords to show which are too weak.','Where it is used: defenders run it to find weak passwords BEFORE attackers do. Example: john hashes.txt'],
+ browse:['browse <url> — opens a web page so you can test it.','Where it is used: to reach a login or form you want to check. Example: browse web01/login'],
+ inject:['inject <text> — types a trick into a web form to test it.','Where it is used: to check if a website is open to SQL injection, a very common web attack. Example: inject \' OR \'1\'=\'1'],
+ submit:['submit <answer> — hands in your answer for the current mission.','Where it is used: after you have found the answer an objective is asking for.']
+};
+var taught={};
+function teach(id,msg){ if(taught[id])return; taught[id]=true; pr('  \u2139 '+msg,'dm'); }
+
 
 /* ---------------- game data ---------------- */
 var NETWORK=[
@@ -309,9 +332,11 @@ function run(raw){
    '  disable account <u>  freeze a user account',
    '  patch <host>         fix a server weakness',
    '  submit <answer>      hand in a mission answer',
+   '  man <command>        LEARN what a command means and where it is used',
    '  hint                 get a hint      clear   wipe the screen'
   ],'dm'); markObj('m1','help'); return; }
 
+ if(cmd==='man'||cmd==='learn'||cmd==='explain'){ var mt=parts[1]||''; if(!mt){ pr('Usage: man <command> — learn what it means and where it is used. Try: man nmap','wn'); pr('You can learn: '+Object.keys(LESSONS).join(', '),'dm'); return; } var L=LESSONS[mt]; if(L){ pr(L[0]); pr(L[1],'dm'); } else { pr('No manual for "'+mt+'". Try one of: '+Object.keys(LESSONS).join(', '),'er'); } return; }
  if(cmd==='clear'){ scr.innerHTML=''; return; }
  if(cmd==='missions'){ var m=curMission(); pr(m.name,'wn'); pr(m.brief,'dm'); return; }
  if(cmd==='hint'){ pr(curMission().hint,'wn'); return; }
@@ -323,7 +348,7 @@ function run(raw){
  if(cmd==='cat'){ var f=line.split(/\s+/).slice(1).join(' ').trim();
    if(!f){ pr('cat: which file? e.g. cat welcome.txt','er'); return; }
    var key=Object.keys(FILES).filter(function(k){return k.toLowerCase()===f.toLowerCase();})[0];
-   if(key){ pr(FILES[key]); if(key==='welcome.txt')markObj('m1','read_welcome'); if(key==='/var/log/auth.log')markObj('m3','read_auth'); }
+   if(key){ pr(FILES[key]); if(key==='welcome.txt')markObj('m1','read_welcome'); if(key==='/var/log/auth.log'){ teach('log','A log is the diary a computer keeps. Many FAILED logins then one ACCEPTED from the same IP means a brute-force break-in.'); markObj('m3','read_auth'); } if(key==='hashes.txt'){ teach('hashes','A hash is a scrambled password. Weak ones can be cracked fast. Run: john hashes.txt'); markObj('m7','read_hashes'); } }
    else pr('cat: '+f+': No such file','er');
    return; }
 
@@ -336,8 +361,8 @@ function run(raw){
    return; }
 
  if(cmd==='nmap'){ var tgt=parts[1]||'';
-   if(tgt.indexOf('/24')>=0 || tgt==='10.10.10.0'){ pr('Starting Nmap scan of 10.10.10.0/24 ...','dm'); NETWORK.forEach(function(n){ pr('  Host up: '+n.ip+'  ('+n.h+')  — '+n.role); }); pr('5 hosts up.','ok'); markObj('m2','scan_net'); return; }
-   if(tgt==='10.10.10.5'||tgt==='web01'){ prLines(['Nmap scan report for web01 (10.10.10.5)','  PORT     STATE  SERVICE','  22/tcp   open   ssh','  80/tcp   open   http','  443/tcp  open   https','  3306/tcp open   mysql   <-- database port open to the internet! risky','']); pr('web01 is the exposed server. Report it:  submit web01','wn'); markObj('m2','scan_web'); return; }
+   if(tgt.indexOf('/24')>=0 || tgt==='10.10.10.0'){ pr('Starting Nmap scan of 10.10.10.0/24 ...','dm'); NETWORK.forEach(function(n){ pr('  Host up: '+n.ip+'  ('+n.h+')  — '+n.role); }); pr('5 hosts up.','ok'); teach('nmap','nmap scanning shows which computers exist and which doors (ports) are open. Open ports are possible ways in.'); markObj('m2','scan_net'); return; }
+   if(tgt==='10.10.10.5'||tgt==='web01'){ prLines(['Nmap scan report for web01 (10.10.10.5)','  PORT     STATE  SERVICE','  22/tcp   open   ssh','  80/tcp   open   http','  443/tcp  open   https','  3306/tcp open   mysql   <-- database port open to the internet! risky','']); pr('web01 is the exposed server. Report it:  submit web01','wn'); teach('ports','An open port is like an unlocked door. Port 3306 (the database) open to the internet is dangerous.'); markObj('m2','scan_web'); return; }
    var kn=NETWORK.filter(function(n){return n.ip===tgt||n.h===tgt;})[0];
    if(kn){ pr('Nmap scan report for '+kn.h+' ('+kn.ip+')'); pr('  22/tcp open ssh'); pr('  (looks normal)'); return; }
    if(!tgt){ pr('usage: nmap <ip or network>  e.g. nmap 10.10.10.0/24','er'); return; }
@@ -348,24 +373,24 @@ function run(raw){
    else pr('ping: '+(ip||'?')+': host unreachable','er'); return; }
 
  if(cmd==='strings'){ var sf=parts[1]||'';
-   if(sf==='invoice.exe'){ pr(STRINGS_OUT); markObj('m5','inspect_file'); return; }
+   if(sf==='invoice.exe'){ pr(STRINGS_OUT); teach('strings','strings reveals readable text hidden inside a program — here, the web address the malware secretly calls (its C2 server).'); markObj('m5','inspect_file'); return; }
    pr('strings: '+(sf||'?')+': not a program here. Try: strings invoice.exe','er'); return; }
 
- if(cmd==='wireshark'){ pr('Opening capture akofa_traffic.pcap ...','dm'); prLines(PCAP); markObj('m4','open_pcap'); return; }
+ if(cmd==='wireshark'){ pr('Opening capture akofa_traffic.pcap ...','dm'); prLines(PCAP); teach('pcap','Each line is one packet of network traffic. FTP sends the password in plain text, so anyone watching the network could read it.'); markObj('m4','open_pcap'); return; }
 
- if(cmd==='firewall'){ if(parts[1]==='block'){ var bip=parts[2]||''; if(bip==='45.77.13.9'){ pr('Firewall rule added: DROP all from 45.77.13.9','ok'); pr('Attacker blocked.','ok'); markObj('m3','block_ip'); markObj('m6','def_block'); } else if(bip){ pr('Firewall rule added: DROP all from '+bip,'ok'); pr('(That IP is not the attacker in this mission.)','wn'); } else pr('usage: firewall block <ip>','er'); return; } pr('usage: firewall block <ip>','er'); return; }
+ if(cmd==='firewall'){ if(parts[1]==='block'){ var bip=parts[2]||''; if(bip==='45.77.13.9'){ pr('Firewall rule added: DROP all from 45.77.13.9','ok'); pr('Attacker blocked.','ok'); teach('fw','Blocking the attacker\'s IP at the firewall stops them from reaching any of your systems.'); markObj('m3','block_ip'); markObj('m6','def_block'); } else if(bip){ pr('Firewall rule added: DROP all from '+bip,'ok'); pr('(That IP is not the attacker in this mission.)','wn'); } else pr('usage: firewall block <ip>','er'); return; } pr('usage: firewall block <ip>','er'); return; }
 
- if(cmd==='isolate'){ var hh=parts[1]||''; if(hh==='workstation'||hh==='10.10.10.23'){ pr('workstation (Ama\u2019s PC) isolated from the network.','ok'); markObj('m5','isolate_pc'); } else if(hh){ pr(hh+' isolated.','ok'); } else pr('usage: isolate <host>','er'); return; }
+ if(cmd==='isolate'){ var hh=parts[1]||''; if(hh==='workstation'||hh==='10.10.10.23'){ pr('workstation (Ama\u2019s PC) isolated from the network.','ok'); teach('iso','Isolating a sick PC stops malware on it from spreading to the rest of the network.'); markObj('m5','isolate_pc'); } else if(hh){ pr(hh+' isolated.','ok'); } else pr('usage: isolate <host>','er'); return; }
 
  if(cmd==='disable'){ if(parts[1]==='account'){ var u=parts[2]||''; if(u==='ama'){ pr('Account ama frozen. Attacker can no longer use it.','ok'); markObj('m6','def_disable'); } else if(u){ pr('Account '+u+' frozen.','ok'); } else pr('usage: disable account <user>','er'); return; } pr('usage: disable account <user>','er'); return; }
 
- if(cmd==='patch'){ var ph=parts[1]||''; if(ph==='db01'||ph==='10.10.10.12'){ pr('db01 patched. The database hole is closed.','ok'); markObj('m6','def_patch'); } else if(ph){ pr(ph+' patched.','ok'); } else pr('usage: patch <host>','er'); return; }
+ if(cmd==='patch'){ var ph=parts[1]||''; if(ph==='db01'||ph==='10.10.10.12'){ pr('db01 patched. The database hole is closed.','ok'); teach('patch','Patching installs the fix that closes the hole attackers used. Un-patched software is how most breaches happen.'); markObj('m6','def_patch'); } else if(ph){ pr(ph+' patched.','ok'); } else pr('usage: patch <host>','er'); return; }
 
- if(cmd==='john'||cmd==='hashcat'){ var hf=parts[1]||''; if(hf==='hashes.txt'){ pr('Loaded 3 password hashes. Cracking...','dm'); pr('  admin : password123   (cracked in 0.2s — very weak!)','ok'); pr('  ama   : qwerty        (cracked in 0.3s — very weak!)','ok'); pr('  kojo  : (bcrypt, strong — not cracked)','dm'); pr('2 of 3 passwords were weak. Report one:  submit password123','wn'); markObj('m7','crack'); return; } pr('usage: john hashes.txt','er'); return; }
+ if(cmd==='john'||cmd==='hashcat'){ var hf=parts[1]||''; if(hf==='hashes.txt'){ pr('Loaded 3 password hashes. Cracking...','dm'); pr('  admin : password123   (cracked in 0.2s — very weak!)','ok'); pr('  ama   : qwerty        (cracked in 0.3s — very weak!)','ok'); pr('  kojo  : (bcrypt, strong — not cracked)','dm'); pr('2 of 3 passwords were weak. Report one:  submit password123','wn'); teach('crack','Weak passwords crack in seconds; long, strange ones take far longer. That is why password length matters.'); markObj('m7','crack'); return; } pr('usage: john hashes.txt','er'); return; }
 
  if(cmd==='browse'||cmd==='curl'){ var url=(parts[1]||''); if(url.indexOf('web01')>=0 && url.indexOf('login')>=0){ prLines(['Akofa Staff Login — http://web01/login','  +--------------------------------+','  | Username: [            ]       |','  | Password: [            ]       |','  |            [ Log in ]          |','  +--------------------------------+','  (server note: input is placed straight into the SQL query — unsafe!)']); pr("Try an injection:  inject ' OR '1'='1",'wn'); markObj('m8','open_login'); return; } if(url){ pr('Could not open '+url,'er'); return; } pr('usage: browse web01/login','er'); return; }
 
- if(cmd==='inject'){ var payload=line.slice(line.toLowerCase().indexOf('inject')+6).trim(); var pl=payload.toLowerCase().replace(/\s/g,''); if(pl.indexOf("or'1'='1")>=0 || pl.indexOf('or1=1')>=0 || pl.indexOf('or\'1\'=\'1')>=0){ pr('Sending: username = '+payload,'dm'); pr('Query became: SELECT * FROM users WHERE name=\'\' OR \'1\'=\'1\';','dm'); pr('Logged in as admin — password bypassed!','ok'); pr('That trick is called SQL injection. Name it:  submit sql injection','wn'); markObj('m8','do_inject'); return; } if(payload){ pr("Login failed. Try the classic:  inject ' OR '1'='1",'er'); return; } pr('usage: inject <payload>  (open the page first with  browse web01/login )','er'); return; }
+ if(cmd==='inject'){ var payload=line.slice(line.toLowerCase().indexOf('inject')+6).trim(); var pl=payload.toLowerCase().replace(/\s/g,''); if(pl.indexOf("or'1'='1")>=0 || pl.indexOf('or1=1')>=0 || pl.indexOf('or\'1\'=\'1')>=0){ pr('Sending: username = '+payload,'dm'); pr('Query became: SELECT * FROM users WHERE name=\'\' OR \'1\'=\'1\';','dm'); pr('Logged in as admin — password bypassed!','ok'); teach('sqli','The trick made the database always answer "true", so it let us in with no password. Cleaning user input stops this.'); pr('That trick is called SQL injection. Name it:  submit sql injection','wn'); markObj('m8','do_inject'); return; } if(payload){ pr("Login failed. Try the classic:  inject ' OR '1'='1",'er'); return; } pr('usage: inject <payload>  (open the page first with  browse web01/login )','er'); return; }
 
  if(cmd==='submit'){ var ans=line.split(/\s+/).slice(1).join(' ').trim().toLowerCase();
    if(!ans){ pr('submit what? e.g. submit web01','er'); return; }
@@ -379,7 +404,7 @@ function run(raw){
 
  if(cmd==='sudo'){ pr('analyst is not in the sudoers file. (You do not need sudo here.)','wn'); return; }
 
- pr(cmd+': command not found. Type  help  to see commands.','er');
+ pr(cmd+': command not found. Type  help  to see commands, or  man '+cmd+'  to learn one.','er');
 }
 
 function missionDone(m){ return m.objectives.every(function(o){return S.obj[m.id] && S.obj[m.id][o.id];}); }
@@ -424,7 +449,8 @@ function buildChips(){
    m7:['cat hashes.txt','john hashes.txt','submit password123'],
    m8:['browse web01/login','inject \' OR \'1\'=\'1','submit sql injection'],
    m6:['firewall block 45.77.13.9','disable account ama','patch db01'] };
- var list=(map[curMission().id]||[]).concat(['missions','hint','clear']);
+ var manOf={m1:'man ls',m2:'man nmap',m3:'man firewall',m4:'man wireshark',m5:'man strings',m7:'man john',m8:'man inject',m6:'man patch'};
+ var list=(map[curMission().id]||[]).concat([manOf[curMission().id]||'man help','missions','hint','clear']);
  var box=$('chips'); box.innerHTML='';
  list.forEach(function(c){ var b=document.createElement('button'); b.textContent=c; b.onclick=function(){ $('cmd').value=c; submitCmd(); }; box.appendChild(b); });
 }
@@ -480,7 +506,7 @@ try{ var sn=localStorage.getItem('academy-name'); if(sn)$('pname').value=sn; }ca
 buildLevels(); buildNet(); buildSoc(); buildChips(); refresh();
 pr('AKOFA TECHNOLOGIES — CYBER RANGE','wn');
 pr('Training simulator. All systems here are fake and safe to practise on.','dm');
-pr('Type  help  to see commands, or  missions  to see your task. Tap a chip below to start.','dm');
+pr('Type  help  for commands, or  man <command>  to learn what one does (try: man nmap).','dm'); pr('Type  missions  to see your task, or tap a chip below to start.','dm');
 pr('','dm');
 var m0=curMission(); pr('Current: '+m0.name+' ('+m0.level+')','ok');
 if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }

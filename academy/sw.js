@@ -1,4 +1,4 @@
-const C='academy-v13';
+const C='academy-v14';
 const A=['./','index.html','handbook.html','cyber-ctf-world.html',
   'cyber-lab-3d.html',
   'cyber-range.html','hacking-levels.html','network-room.html','cyber-facility.html','smart-door.html','demo.html','leaderboard.html','linux-terminal.html','certificate.html','verify.html','teacher.html','getting-started.html','admin.html','preview.png'];
