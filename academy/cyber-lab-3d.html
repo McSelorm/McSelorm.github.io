@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>3D Cyber Lab · Cyber Academy</title>
+<meta name="theme-color" content="#05070e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden;background:#05070e;color:#e9eefb;font-family:system-ui,-apple-system,"Segoe UI",sans-serif;touch-action:none}
+#c{position:fixed;inset:0;display:block}
+.hud{position:fixed;left:0;right:0;pointer-events:none;z-index:5}
+#top{top:0;padding:10px 12px;display:flex;justify-content:space-between;align-items:center;gap:10px;background:linear-gradient(#05070ecc,transparent)}
+#top a{pointer-events:auto;color:#36e06a;text-decoration:none;font-weight:700;font-size:14px;background:#0c1322cc;border:1px solid #233;padding:7px 11px;border-radius:9px}
+#score{font-family:ui-monospace,monospace;font-weight:700;background:#0c1322cc;border:1px solid #233;padding:7px 11px;border-radius:9px;font-size:14px}
+#hint{position:fixed;top:56px;left:0;right:0;text-align:center;font-size:14px;color:#9fb0d0;z-index:5;pointer-events:none;text-shadow:0 1px 4px #000}
+/* challenge card */
+#card{position:fixed;left:50%;bottom:120px;transform:translateX(-50%);width:min(92vw,440px);background:#0c1322f2;border:1.5px solid #2a3b5e;border-radius:16px;padding:16px;z-index:8;display:none;box-shadow:0 10px 40px #000a}
+#card h3{font-size:17px;margin-bottom:4px}#card p{font-size:14px;color:#aeb9d4;margin-bottom:10px}
+#card input{width:100%;font:inherit;padding:11px;border-radius:10px;border:1.5px solid #2a3b5e;background:#07101e;color:#e9eefb;margin-bottom:8px}
+#card .opt{display:block;width:100%;text-align:left;font:inherit;padding:10px 12px;border-radius:10px;border:1.5px solid #2a3b5e;background:#0a1526;color:#e9eefb;margin-bottom:7px;cursor:pointer}
+#card .opt:active{background:#14223b}
+#card .go{width:100%;font:inherit;font-weight:800;padding:12px;border-radius:10px;border:0;background:#36e06a;color:#06230f;cursor:pointer}
+#card .fb{font-size:13px;font-weight:700;margin-top:8px;min-height:16px}.fb.y{color:#36e06a}.fb.n{color:#ff7a7a}
+/* controls */
+#move{position:fixed;right:14px;bottom:18px;z-index:7;display:grid;grid-template-columns:repeat(3,52px);grid-template-rows:repeat(2,52px);gap:6px}
+#move button{pointer-events:auto;width:52px;height:52px;border-radius:12px;border:1.5px solid #2a3b5e;background:#0c1322cc;color:#e9eefb;font-size:22px;font-weight:800}
+#move button:active{background:#17558a}
+#lookhint{position:fixed;left:14px;bottom:24px;z-index:6;font-size:12px;color:#7f8db0;max-width:150px;pointer-events:none}
+#overlay{position:fixed;inset:0;z-index:20;background:#05070e;display:flex;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
+#overlay h1{font-size:26px;margin-bottom:8px}#overlay p{color:#9fb0d0;max-width:340px;margin-bottom:16px;font-size:15px}
+#overlay button{font:inherit;font-weight:800;padding:13px 22px;border-radius:12px;border:0;background:#36e06a;color:#06230f;font-size:16px}
+#win{position:fixed;inset:0;z-index:25;background:#05070eF2;display:none;align-items:center;justify-content:center;flex-direction:column;text-align:center;padding:24px}
+#win h1{font-size:30px;color:#36e06a;margin-bottom:10px}#win p{color:#cdd7ee;max-width:360px;margin-bottom:14px}
+#win .flag{font-family:ui-monospace,monospace;background:#0c1322;border:1px solid #2a3b5e;padding:10px 14px;border-radius:10px;color:#ffd24d;margin-bottom:16px}
+#win input{font:inherit;padding:11px;border-radius:10px;border:1.5px solid #2a3b5e;background:#07101e;color:#e9eefb;width:min(80vw,280px);margin-bottom:8px}
+#win button{font:inherit;font-weight:800;padding:12px 18px;border-radius:10px;border:0;background:#36e06a;color:#06230f}
+#win .sv{font-size:13px;color:#9fb0d0;margin-top:8px;min-height:16px}
+.small{font-size:12px;color:#7f8db0;margin-top:10px}
+</style></head>
+<body>
+<canvas id="c"></canvas>
+<div class="hud" id="top"><a href="index.html">← Academy</a><span id="score">Stations 0 / 3</span></div>
+<div id="hint">Walk up to a glowing station to start a challenge</div>
+<div id="move" class="hud">
+ <button data-k="ql">⟲</button><button data-k="f">▲</button><button data-k="qr">⟳</button>
+ <button data-k="sl">◀</button><button data-k="b">▼</button><button data-k="sr">▶</button>
+</div>
+<div id="lookhint">Drag the screen to look around</div>
+
+<div id="card">
+ <h3 id="cq"></h3><p id="cd"></p>
+ <div id="cbody"></div>
+ <div class="fb" id="cfb"></div>
+</div>
+
+<div id="overlay">
+ <h1>🧪 3D Cyber Lab</h1>
+ <p>Explore the lab in 3D. Visit all three glowing stations and solve each challenge to secure the lab and earn your flag.</p>
+ <button id="startbtn">Enter the lab</button>
+ <p class="small">Drag to look · buttons (or W A S D) to move</p>
+ <p class="small" id="loaderr" style="color:#ff7a7a"></p>
+</div>
+
+<div id="win">
+ <h1>🏆 Lab Secured!</h1>
+ <p>You explored the lab in 3D and solved every station. Great work, defender.</p>
+ <div class="flag">FLAG{LAB_SECURED}</div>
+ <div style="margin-bottom:6px">Save your score so your teacher can see it:</div>
+ <input id="wname" placeholder="Your name"><br>
+ <button id="wsave">Save my score</button>
+ <div class="sv" id="wsv"></div>
+ <p class="small"><a href="index.html" style="color:#36e06a">Back to the Academy →</a></p>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
+<script>
+(function(){
+"use strict";
+var $=function(id){return document.getElementById(id);};
+var SUP_URL='https://jxwxdibeyrdkkuqikmgj.supabase.co', SUP_KEY='sb_publishable_roZXn9Mp076MSzbOwrA9Hg_LNwJvpcR';
+
+// ---- challenge data (child-simple) ----
+var STATIONS=[
+ {name:'Firewall', color:0x36e06a, pos:[-7,0,-6],
+  q:'Firewall Station', d:'A firewall protects a network. What does it do?',
+  type:'quiz', opts:['Closes doors (ports) you do not need','Makes the screen brighter','Charges the battery','Plays music'], a:0},
+ {name:'Vault', color:0x5aa9ff, pos:[7,0,-6],
+  q:'Password Vault', d:'Type a STRONG password: 12+ letters and at least one number.',
+  type:'pass'},
+ {name:'Decoder', color:0xe3176b, pos:[0,0,7],
+  q:'Hidden Flag', d:'A secret flag is written on a wall of this lab. Look around, find it, and type it here.',
+  type:'flag', flag:'FLAG{3D_EXPLORER}'}
+];
+
+var done=[false,false,false];
+var started=false;
+
+// ---- try to start three.js ----
+function boot(){
+ if(!window.THREE){ $('loaderr').textContent='Could not load 3D (check your internet) — tap to retry.'; return; }
+ $('startbtn').disabled=false;
+}
+// if script tag failed, THREE is undefined
+window.addEventListener('load',function(){ if(!window.THREE){ $('loaderr').textContent='Could not load the 3D engine. Check your internet connection and reload.'; } });
+
+var scene,camera,renderer,clock,podiums=[],raycaster;
+var yaw=0,pitch=0,px=0,pz=12,EYE=1.6,ROOM=13;
+var keys={};
+
+function makeLabel(text,bg){
+ var cv=document.createElement('canvas');cv.width=256;cv.height=128;var x=cv.getContext('2d');
+ x.fillStyle=bg||'#0c1322';x.fillRect(0,0,256,128);
+ x.fillStyle='#ffffff';x.font='bold 30px system-ui';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(text,128,64);
+ var t=new THREE.CanvasTexture(cv);t.anisotropy=4;return t;
+}
+function wallFlag(text){
+ var cv=document.createElement('canvas');cv.width=512;cv.height=128;var x=cv.getContext('2d');
+ x.fillStyle='#0a0f1c';x.fillRect(0,0,512,128);
+ x.fillStyle='#ffd24d';x.font='bold 40px ui-monospace,monospace';x.textAlign='center';x.textBaseline='middle';
+ x.fillText(text,256,64);
+ var t=new THREE.CanvasTexture(cv);return t;
+}
+
+function initScene(){
+ scene=new THREE.Scene();
+ scene.background=new THREE.Color(0x05070e);
+ scene.fog=new THREE.Fog(0x05070e,8,34);
+ camera=new THREE.PerspectiveCamera(70,innerWidth/innerHeight,0.1,100);
+ renderer=new THREE.WebGLRenderer({canvas:$('c'),antialias:true});
+ renderer.setPixelRatio(Math.min(devicePixelRatio||1,1.5));
+ renderer.setSize(innerWidth,innerHeight);
+ clock=new THREE.Clock();
+ raycaster=new THREE.Raycaster();
+
+ scene.add(new THREE.AmbientLight(0x6688cc,0.6));
+ var pl=new THREE.PointLight(0xffffff,0.9,80);pl.position.set(0,10,0);scene.add(pl);
+ var pl2=new THREE.PointLight(0x36e06a,0.5,40);pl2.position.set(0,4,-10);scene.add(pl2);
+
+ // floor
+ var floor=new THREE.Mesh(new THREE.PlaneGeometry(ROOM*2,ROOM*2),new THREE.MeshStandardMaterial({color:0x0a1222,metalness:0.2,roughness:0.8}));
+ floor.rotation.x=-Math.PI/2;scene.add(floor);
+ var grid=new THREE.GridHelper(ROOM*2,26,0x1f6feb,0x14325c);grid.position.y=0.02;scene.add(grid);
+
+ // room walls (inside of a box)
+ var wallMat=new THREE.MeshStandardMaterial({color:0x0b1426,side:THREE.BackSide,metalness:0.1,roughness:0.9});
+ var room=new THREE.Mesh(new THREE.BoxGeometry(ROOM*2,8,ROOM*2),wallMat);
+ room.position.y=4;scene.add(room);
+ // ceiling glow strip
+ var ceil=new THREE.Mesh(new THREE.PlaneGeometry(ROOM*2,ROOM*2),new THREE.MeshBasicMaterial({color:0x0e1b33}));
+ ceil.rotation.x=Math.PI/2;ceil.position.y=7.98;scene.add(ceil);
+
+ // hidden flag on the north wall
+ var fg=new THREE.Mesh(new THREE.PlaneGeometry(6,1.5),new THREE.MeshBasicMaterial({map:wallFlag('FLAG{3D_EXPLORER}')}));
+ fg.position.set(0,2.4,-ROOM+0.05);scene.add(fg);
+ // a couple of decor pillars
+ for(var i=0;i<4;i++){
+  var pil=new THREE.Mesh(new THREE.BoxGeometry(0.6,8,0.6),new THREE.MeshStandardMaterial({color:0x12213b}));
+  var sx=(i<2?-1:1)*(ROOM-1), sz=(i%2===0?-1:1)*(ROOM-1);
+  pil.position.set(sx,4,sz);scene.add(pil);
+ }
+
+ // stations
+ for(var s=0;s<STATIONS.length;s++){
+  var st=STATIONS[s];
+  var g=new THREE.Group();
+  var base=new THREE.Mesh(new THREE.CylinderGeometry(1.1,1.3,0.5,24),new THREE.MeshStandardMaterial({color:0x1a2740,metalness:0.4,roughness:0.5}));
+  base.position.y=0.25;g.add(base);
+  var orb=new THREE.Mesh(new THREE.IcosahedronGeometry(0.7,0),new THREE.MeshStandardMaterial({color:st.color,emissive:st.color,emissiveIntensity:0.8,metalness:0.3,roughness:0.3}));
+  orb.position.y=1.6;g.add(orb);
+  var light=new THREE.PointLight(st.color,0.8,10);light.position.y=1.8;g.add(light);
+  var lab=new THREE.Mesh(new THREE.PlaneGeometry(2,1),new THREE.MeshBasicMaterial({map:makeLabel(st.name),transparent:true}));
+  lab.position.y=3;g.add(lab);
+  g.position.set(st.pos[0],0,st.pos[2]);
+  g.userData={orb:orb,light:light,lab:lab,idx:s};
+  scene.add(g);podiums.push(g);
+ }
+ onResize();
+}
+
+function onResize(){ if(!renderer)return; camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight); }
+window.addEventListener('resize',onResize);
+
+// ---- look (drag) ----
+var dragging=false,lx=0,ly=0;
+var cv=$('c');
+function pStart(x,y){dragging=true;lx=x;ly=y;}
+function pMove(x,y){ if(!dragging)return; yaw-=(x-lx)*0.004; pitch-=(y-ly)*0.004; pitch=Math.max(-1.1,Math.min(1.1,pitch)); lx=x;ly=y; }
+function pEnd(){dragging=false;}
+cv.addEventListener('mousedown',function(e){pStart(e.clientX,e.clientY);});
+window.addEventListener('mousemove',function(e){pMove(e.clientX,e.clientY);});
+window.addEventListener('mouseup',pEnd);
+cv.addEventListener('touchstart',function(e){var t=e.touches[0];pStart(t.clientX,t.clientY);},{passive:true});
+cv.addEventListener('touchmove',function(e){var t=e.touches[0];pMove(t.clientX,t.clientY);},{passive:true});
+cv.addEventListener('touchend',pEnd);
+
+// ---- move buttons ----
+var held={};
+function bindBtn(b){
+ var k=b.getAttribute('data-k');
+ var on=function(e){e.preventDefault();held[k]=true;};
+ var off=function(e){e.preventDefault();held[k]=false;};
+ b.addEventListener('mousedown',on);b.addEventListener('mouseup',off);b.addEventListener('mouseleave',off);
+ b.addEventListener('touchstart',on,{passive:false});b.addEventListener('touchend',off);b.addEventListener('touchcancel',off);
+}
+Array.prototype.forEach.call(document.querySelectorAll('#move button'),bindBtn);
+window.addEventListener('keydown',function(e){keys[e.key.toLowerCase()]=true;});
+window.addEventListener('keyup',function(e){keys[e.key.toLowerCase()]=false;});
+
+function movement(dt){
+ var fwd=0,strafe=0,turn=0;
+ if(held.f||keys.w||keys.arrowup)fwd+=1;
+ if(held.b||keys.s||keys.arrowdown)fwd-=1;
+ if(held.sl||keys.q)strafe-=1;
+ if(held.sr||keys.e)strafe+=1;
+ if(held.ql||keys.a||keys.arrowleft)turn+=1;
+ if(held.qr||keys.d||keys.arrowright)turn-=1;
+ yaw+=turn*1.6*dt;
+ var spd=4.2*dt;
+ var sinY=Math.sin(yaw),cosY=Math.cos(yaw);
+ // forward is -z in camera space
+ px+= (-sinY*fwd + cosY*strafe)*spd;
+ pz+= (-cosY*fwd - sinY*strafe)*spd;
+ var lim=ROOM-1.2;
+ px=Math.max(-lim,Math.min(lim,px));
+ pz=Math.max(-lim,Math.min(lim,pz));
+}
+
+// ---- challenge card ----
+var activeIdx=-1;
+function openCard(i){
+ if(activeIdx===i)return;
+ activeIdx=i;var st=STATIONS[i];
+ $('cq').textContent=st.q;$('cd').textContent=st.d;$('cfb').textContent='';$('cfb').className='fb';
+ var body=$('cbody');body.innerHTML='';
+ if(st.type==='quiz'){
+  st.opts.forEach(function(o,oi){
+   var btn=document.createElement('button');btn.className='opt';btn.textContent=o;
+   btn.onclick=function(){ if(oi===st.a){solve(i);} else {fb(false,'Not quite — try another.');} };
+   body.appendChild(btn);
+  });
+ } else if(st.type==='pass'){
+  var inp=document.createElement('input');inp.placeholder='Type a strong password';inp.id='cin';body.appendChild(inp);
+  var go=document.createElement('button');go.className='go';go.textContent='Check';
+  go.onclick=function(){ var v=inp.value||''; if(v.length>=12 && /[0-9]/.test(v)){solve(i);} else {fb(false,'Needs 12+ letters and a number.');} };
+  body.appendChild(go);
+ } else {
+  var inp2=document.createElement('input');inp2.placeholder='FLAG{...}';inp2.id='cin';body.appendChild(inp2);
+  var go2=document.createElement('button');go2.className='go';go2.textContent='Submit flag';
+  go2.onclick=function(){ var v=(inp2.value||'').trim().toUpperCase().replace(/\s/g,''); if(v===st.flag.toUpperCase()){solve(i);} else {fb(false,'Not the right flag. Keep looking on the walls.');} };
+  body.appendChild(go2);
+ }
+ $('card').style.display='block';
+}
+function closeCard(){ activeIdx=-1; $('card').style.display='none'; }
+function fb(ok,msg){ var f=$('cfb');f.className='fb '+(ok?'y':'n');f.textContent=msg; }
+function solve(i){
+ if(done[i])return;
+ done[i]=true;
+ fb(true,'✓ Solved! Station secured.');
+ // turn the orb gold
+ var orb=podiums[i].userData.orb;orb.material.color.set(0xffd24d);orb.material.emissive.set(0xffd24d);
+ podiums[i].userData.light.color.set(0xffd24d);
+ var n=done.filter(Boolean).length;
+ $('score').textContent='Stations '+n+' / 3';
+ setTimeout(function(){ closeCard(); if(n>=3) winGame(); },800);
+}
+
+function proximity(){
+ if(activeIdx>=0){ var a=STATIONS[activeIdx]; var ddx=a.pos[0]-px, ddz=a.pos[2]-pz; if(Math.sqrt(ddx*ddx+ddz*ddz)>3.4) closeCard(); return; }
+ var near=-1,best=2.6;
+ for(var i=0;i<podiums.length;i++){
+  if(done[i])continue;
+  var dx=podiums[i].position.x-px, dz=podiums[i].position.z-pz;
+  var dist=Math.sqrt(dx*dx+dz*dz);
+  if(dist<best){best=dist;near=i;}
+ }
+ if(near>=0) openCard(near);
+}
+
+// ---- loop ----
+function animate(){
+ requestAnimationFrame(animate);
+ if(!renderer)return;
+ var dt=Math.min(clock.getDelta(),0.05);
+ if(started){ movement(dt); proximity(); }
+ camera.position.set(px,EYE,pz);
+ var dir=new THREE.Vector3(Math.sin(yaw)*Math.cos(pitch)*-1, Math.sin(pitch), Math.cos(yaw)*Math.cos(pitch)*-1);
+ camera.lookAt(camera.position.x+dir.x, camera.position.y+dir.y, camera.position.z+dir.z);
+ var t=clock.getElapsedTime();
+ for(var i=0;i<podiums.length;i++){ var o=podiums[i].userData.orb; o.rotation.y=t*0.8; o.position.y=1.6+Math.sin(t*2+i)*0.12; podiums[i].userData.lab.lookAt(camera.position); }
+ renderer.render(scene,camera);
+}
+
+// ---- start ----
+$('startbtn').disabled=true;
+boot();
+$('startbtn').onclick=function(){
+ if(!window.THREE){ $('loaderr').textContent='Still loading 3D… check internet and reload.'; return; }
+ if(!scene){ initScene(); animate(); }
+ started=true;
+ $('overlay').style.display='none';
+};
+
+// ---- win + save ----
+function winGame(){
+ $('win').style.display='flex';
+ try{ var saved=localStorage.getItem('academy-name'); if(saved) $('wname').value=saved; }catch(e){}
+}
+$('wsave').onclick=function(){
+ var n=($('wname').value||'').trim();
+ if(!n){ $('wsv').textContent='Please type your name first.'; return; }
+ try{ localStorage.setItem('academy-name',n); }catch(e){}
+ if(!window.supabase){ $('wsv').textContent='You are offline — score kept on this device.'; return; }
+ var sb; try{ sb=window.supabase.createClient(SUP_URL,SUP_KEY); }catch(e){ $('wsv').textContent='Could not connect.'; return; }
+ $('wsave').disabled=true;$('wsv').textContent='Saving…';
+ sb.from('academy_scores').insert({name:n,points:60,flags:1,class_code:'lab3d'}).then(function(r){
+  if(r.error){ $('wsv').textContent='Could not save. Try again.'; $('wsave').disabled=false; }
+  else { $('wsv').textContent='✓ Saved! Your teacher can now see your score.'; }
+ });
+};
+
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+</body></html>
