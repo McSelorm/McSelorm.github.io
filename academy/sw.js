@@ -1,6 +1,7 @@
-const C='academy-v11';
+const C='academy-v12';
 const A=['./','index.html','handbook.html','cyber-ctf-world.html',
-  'cyber-lab-3d.html','hacking-levels.html','network-room.html','cyber-facility.html','smart-door.html','demo.html','leaderboard.html','linux-terminal.html','certificate.html','verify.html','teacher.html','getting-started.html','admin.html','preview.png'];
+  'cyber-lab-3d.html',
+  'cyber-range.html','hacking-levels.html','network-room.html','cyber-facility.html','smart-door.html','demo.html','leaderboard.html','linux-terminal.html','certificate.html','verify.html','teacher.html','getting-started.html','admin.html','preview.png'];
 self.addEventListener('install',e=>{e.waitUntil(caches.open(C).then(c=>c.addAll(A)).then(()=>self.skipWaiting()).catch(()=>{}))});
 self.addEventListener('activate',e=>{e.waitUntil(caches.keys().then(k=>Promise.all(k.filter(x=>x!==C&&x.startsWith('academy-')).map(x=>caches.delete(x)))).then(()=>self.clients.claim()))});
 self.addEventListener('fetch',e=>{

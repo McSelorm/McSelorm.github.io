@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Cyber Range: The Hacker's Challenge</title>
+<meta name="theme-color" content="#05070e">
+<link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<style>
+:root{--bg:#05070e;--panel:#0b1120;--panel2:#0a0f1c;--line:#1e2b45;--ink:#e6edfb;--dim:#8fa0c4;--green:#39e079;--amber:#ffc24d;--red:#ff6b6b;--blue:#5aa9ff;--mono:ui-monospace,"SFMono-Regular",Menlo,Consolas,monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.wrap{max-width:1000px;margin:0 auto;padding:10px 12px 40px}
+a{color:var(--green)}
+.bar{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:8px 0}
+.bar .ttl{font-weight:800;font-size:clamp(17px,4vw,22px);letter-spacing:.5px}
+.bar .ttl b{color:var(--green)}
+.stat{font-family:var(--mono);font-size:13px;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:6px 10px}
+.stat b{color:var(--amber)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0}
+.tabs button{font:inherit;font-size:13px;font-weight:700;padding:8px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--dim);cursor:pointer}
+.tabs button.on{background:#13224a;color:#fff;border-color:#2f4e8f}
+.view{display:none}.view.on{display:block}
+/* terminal */
+.term{background:#02040a;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.term .top{background:#0c1322;padding:7px 12px;font-size:12px;color:var(--dim);border-bottom:1px solid var(--line);display:flex;gap:6px;align-items:center}
+.dot{width:10px;height:10px;border-radius:50%}
+#screen{height:46vh;min-height:280px;overflow-y:auto;padding:12px;font-family:var(--mono);font-size:13.5px;line-height:1.5;white-space:pre-wrap;word-break:break-word}
+#screen .u{color:var(--blue)}#screen .ok{color:var(--green)}#screen .er{color:var(--red)}#screen .wn{color:var(--amber)}#screen .dm{color:var(--dim)}
+.inrow{display:flex;align-items:center;gap:8px;border-top:1px solid var(--line);padding:8px 10px;background:#060a14}
+.inrow .ps{color:var(--green);font-family:var(--mono);font-size:13.5px}
+#cmd{flex:1;background:transparent;border:0;outline:0;color:var(--ink);font-family:var(--mono);font-size:13.5px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.chips button{font-family:var(--mono);font-size:12px;background:var(--panel);border:1px solid var(--line);color:var(--ink);padding:6px 9px;border-radius:7px;cursor:pointer}
+.chips button:active{background:#13224a}
+/* cards */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:10px}
+.card h3{font-size:16px;margin-bottom:6px}.card p{color:var(--dim);font-size:14px;line-height:1.55}
+.obj{display:flex;gap:8px;align-items:flex-start;padding:6px 0;font-size:14px}
+.obj .bx{width:18px;height:18px;border-radius:5px;border:1.5px solid var(--line);flex:0 0 auto;margin-top:2px;text-align:center;line-height:16px;font-size:12px}
+.obj.done .bx{background:var(--green);color:#042;border-color:var(--green)}
+.obj.done span{color:var(--dim);text-decoration:line-through}
+.badge{display:inline-block;background:#13224a;border:1px solid #2f4e8f;color:#cfe0ff;font-size:12px;padding:4px 9px;border-radius:20px;margin:3px 4px 0 0}
+.btn{font:inherit;font-weight:800;padding:11px 16px;border-radius:10px;border:0;background:var(--green);color:#042012;cursor:pointer}
+.btn.sec{background:#13224a;color:#cfe0ff}
+.btn:disabled{opacity:.5}
+.lvl{display:flex;gap:8px;flex-wrap:wrap;margin:6px 0 2px}
+.lvl button{font:inherit;font-size:13px;font-weight:700;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:var(--panel);color:var(--ink);cursor:pointer}
+.lvl button.on{background:var(--green);color:#042012;border-color:var(--green)}
+table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+th,td{text-align:left;padding:7px 9px;border-bottom:1px solid var(--line)}th{color:var(--dim);font-size:12px}
+.mono{font-family:var(--mono)}
+.alert{border-left:3px solid var(--red);background:#140b0b}
+.sev{font-family:var(--mono);font-size:11px;padding:2px 7px;border-radius:5px;font-weight:700}
+.sev.hi{background:#3a1414;color:#ff9a9a}.sev.md{background:#3a2d14;color:#ffd98a}.sev.lo{background:#14321f;color:#9af0bd}
+.save input{font:inherit;padding:10px;border-radius:9px;border:1px solid var(--line);background:#07101e;color:var(--ink);width:min(70vw,260px)}
+.sv{font-size:13px;color:var(--dim);margin-top:8px;min-height:16px}
+.law{font-size:12px;color:var(--dim);border:1px dashed var(--line);border-radius:10px;padding:10px;margin-top:12px}
+</style></head>
+<body>
+<div class="wrap">
+ <div class="bar">
+  <div class="ttl">CYBER <b>RANGE</b> · The Hacker's Challenge</div>
+  <div style="display:flex;gap:8px">
+   <span class="stat">Score <b id="score">0</b></span>
+   <span class="stat">Rank <b id="rank">Recruit</b></span>
+  </div>
+ </div>
+ <div style="font-size:13px;color:var(--dim);margin-bottom:4px">Fictional training range for <b style="color:var(--ink)">Akofa Technologies</b>. Everything here is simulated — no real systems are ever touched.</div>
+
+ <div class="tabs">
+  <button data-tab="term" class="on">⌨️ Terminal</button>
+  <button data-tab="mission">🎯 Mission</button>
+  <button data-tab="soc">🚨 SOC Alerts</button>
+  <button data-tab="net">🖧 Network</button>
+  <button data-tab="prog">🏅 Progress</button>
+ </div>
+
+ <!-- TERMINAL -->
+ <div class="view term on" id="v-term">
+  <div class="term">
+   <div class="top"><span class="dot" style="background:#ff5f56"></span><span class="dot" style="background:#ffbd2e"></span><span class="dot" style="background:#27c93f"></span>&nbsp; analyst@akofa-range:~</div>
+   <div id="screen"></div>
+   <div class="inrow"><span class="ps" id="ps">$</span><input id="cmd" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="type a command, or tap one below"></div>
+  </div>
+  <div class="chips" id="chips"></div>
+ </div>
+
+ <!-- MISSION -->
+ <div class="view" id="v-mission">
+  <div class="lvl" id="lvlrow"></div>
+  <div class="card">
+   <h3 id="m-name"></h3>
+   <p id="m-brief"></p>
+   <div id="m-obj" style="margin-top:8px"></div>
+   <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap">
+    <button class="btn" id="m-next" disabled>Next mission →</button>
+    <button class="btn sec" id="m-hint">💡 Hint</button>
+   </div>
+   <p id="m-hinttext" style="margin-top:8px;color:var(--amber);display:none"></p>
+  </div>
+  <div class="law"><b>Rules of engagement:</b> Everything in this range is fake and made for learning. In real life, only ever test systems you own or have written permission to test. Attacking others is a crime (in Ghana, the Cybersecurity Act, 2020).</div>
+ </div>
+
+ <!-- SOC -->
+ <div class="view" id="v-soc">
+  <div class="card"><h3>🚨 SOC Alert Console</h3><p>Suspicious activity from the Akofa network. Investigate each alert in the Terminal, then act on it.</p>
+   <div id="soc-list"></div>
+  </div>
+ </div>
+
+ <!-- NETWORK -->
+ <div class="view" id="v-net">
+  <div class="card"><h3>🖧 Akofa Network Map</h3><p>Known hosts on the 10.10.10.0/24 range. Scan them in the Terminal with <span class="mono">nmap</span>.</p>
+   <table id="net-tbl"><thead><tr><th>Host</th><th>IP</th><th>Role</th><th>Status</th></tr></thead><tbody></tbody></table>
+  </div>
+ </div>
+
+ <!-- PROGRESS -->
+ <div class="view" id="v-prog">
+  <div class="card"><h3>🏅 Your Progress</h3>
+   <p>Score <b id="p-score" style="color:var(--amber)">0</b> · Rank <b id="p-rank" style="color:var(--green)">Recruit</b> · Missions done <b id="p-missions">0</b> / <span id="p-total">0</span></p>
+   <div style="margin-top:10px"><b style="font-size:14px">Achievements</b><div id="p-ach" style="margin-top:6px"><span style="color:var(--dim);font-size:13px">None yet — complete objectives to earn them.</span></div></div>
+  </div>
+  <div class="card save"><h3>🏆 Save to leaderboard</h3><p style="margin-bottom:8px">Send your score so your teacher can see it and you climb the ranking.</p>
+   <input id="pname" placeholder="Your name"> <button class="btn" id="psave" style="margin-top:8px">Save score</button>
+   <div class="sv" id="psv"></div>
+   <p style="margin-top:8px;font-size:13px"><a href="leaderboard.html">Open the global leaderboard →</a> · <a href="index.html">Back to Academy</a></p>
+  </div>
+ </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+(function(){
+"use strict";
+var $=function(s){return document.getElementById(s);};
+var SUP_URL='https://jxwxdibeyrdkkuqikmgj.supabase.co', SUP_KEY='sb_publishable_roZXn9Mp076MSzbOwrA9Hg_LNwJvpcR';
+var KEY='cyberrange-v1';
+
+/* ---------------- game data ---------------- */
+var NETWORK=[
+ {h:'gateway',   ip:'10.10.10.1',  role:'Router / firewall'},
+ {h:'web01',     ip:'10.10.10.5',  role:'Public web server'},
+ {h:'fileserver',ip:'10.10.10.8',  role:'Internal file server'},
+ {h:'db01',      ip:'10.10.10.12', role:'Customer database'},
+ {h:'workstation',ip:'10.10.10.23',role:'Staff PC (Ama, finance)'}
+];
+
+// missions: each has level, objectives, brief, hint
+var MISSIONS=[
+ { id:'m1', level:'Beginner', name:'Mission 1 · First Day at the SOC',
+   brief:'Welcome to the Security Operations Centre at Akofa Technologies. Learn your tools. Type the commands below in the Terminal to finish your training.',
+   hint:'Try these in order: help · whoami · ls · cat welcome.txt',
+   objectives:[
+     {id:'help', label:'Open the command list ( help )'},
+     {id:'whoami', label:'Check who you are logged in as ( whoami )'},
+     {id:'ls', label:'List the files in your folder ( ls )'},
+     {id:'read_welcome', label:'Read the welcome note ( cat welcome.txt )'}
+   ]},
+ { id:'m2', level:'Beginner', name:'Mission 2 · Map the Network',
+   brief:'Before you can defend Akofa, you must know what is on the network. Use nmap to discover the hosts and find which server is exposed to the internet with a risky open port.',
+   hint:'Run: nmap 10.10.10.0/24  to see all hosts. Then nmap 10.10.10.5 to scan the web server. Report the risky server with: submit web01',
+   objectives:[
+     {id:'scan_net', label:'Scan the whole network ( nmap 10.10.10.0/24 )'},
+     {id:'scan_web', label:'Scan the web server ( nmap 10.10.10.5 )'},
+     {id:'answer_web', label:'Report the exposed server ( submit web01 )'}
+   ]},
+ { id:'m3', level:'Intermediate', name:'Mission 3 · The Break-In',
+   brief:'SOC Alert: many failed logins on web01, then one success. Someone may have guessed a password. Read the login log, find the attacker IP, and lock them out.',
+   hint:'Look at the log: cat /var/log/auth.log  — count the FAILED lines from one IP, then the SUCCESS. Block it with: firewall block 45.77.13.9',
+   objectives:[
+     {id:'read_auth', label:'Open the login log ( cat /var/log/auth.log )'},
+     {id:'find_ip', label:'Report the attacker IP ( submit 45.77.13.9 )'},
+     {id:'block_ip', label:'Block the attacker ( firewall block 45.77.13.9 )'}
+   ]},
+ { id:'m4', level:'Intermediate', name:'Mission 4 · Packet Hunt',
+   brief:'Something is leaving the network. Open the captured traffic in Wireshark, find the packet where a password was sent in plain text, and name the unsafe protocol.',
+   hint:'Type: wireshark  to open the capture. Look for the FTP line with USER/PASS. The unsafe protocol is FTP. Report it with: submit ftp',
+   objectives:[
+     {id:'open_pcap', label:'Open the packet capture ( wireshark )'},
+     {id:'find_proto', label:'Name the unsafe plain-text protocol ( submit ftp )'}
+   ]},
+ { id:'m5', level:'Advanced', name:'Mission 5 · Malware Triage',
+   brief:'Ama in finance opened a bad attachment. A suspicious file sits on her PC. Inspect it, pull out the hidden web address it talks to (the C2 server), and report that domain.',
+   hint:'Look at the file: strings invoice.exe  — find the odd web address. Report it with: submit evil-update-cdn.net',
+   objectives:[
+     {id:'inspect_file', label:'Inspect the malware ( strings invoice.exe )'},
+     {id:'find_c2', label:'Report the hidden C2 domain ( submit evil-update-cdn.net )'},
+     {id:'isolate_pc', label:'Isolate Ama\u2019s PC ( isolate workstation )'}
+   ]},
+ { id:'m6', level:'Advanced', name:'Mission 6 · Defend Akofa (Final)',
+   brief:'A live attack is hitting Akofa right now. The attacker is brute-forcing, spreading malware, and trying to steal the database. Respond to all three in the Terminal to save the company.',
+   hint:'Do all three: firewall block 45.77.13.9  ·  disable account ama  ·  patch db01',
+   objectives:[
+     {id:'def_block', label:'Stop the brute-force ( firewall block 45.77.13.9 )'},
+     {id:'def_disable', label:'Freeze the stolen account ( disable account ama )'},
+     {id:'def_patch', label:'Close the database hole ( patch db01 )'}
+   ]}
+];
+
+var ACH=[
+ {id:'first_steps', name:'First Steps', when:function(S){return S.obj.m1 && S.obj.m1.read_welcome;}},
+ {id:'recon', name:'Recon Expert', when:function(S){return S.obj.m2 && S.obj.m2.answer_web;}},
+ {id:'incident', name:'Incident Responder', when:function(S){return S.obj.m3 && S.obj.m3.block_ip;}},
+ {id:'packet', name:'Packet Detective', when:function(S){return S.obj.m4 && S.obj.m4.find_proto;}},
+ {id:'malware', name:'Malware Hunter', when:function(S){return S.obj.m5 && S.obj.m5.isolate_pc;}},
+ {id:'guardian', name:'Cyber Guardian', when:function(S){return S.obj.m6 && S.obj.m6.def_patch;}}
+];
+var RANKS=[[0,'Recruit'],[60,'Analyst'],[150,'Responder'],[280,'Specialist'],[420,'Cyber Guardian']];
+
+/* filesystem per terminal (mission-aware pieces) */
+var FILES={
+ 'welcome.txt':'AKOFA TECHNOLOGIES — SOC HANDBOOK\n\nYou are a security analyst. Your job: watch the network, investigate alerts,\nand stop attackers. Type  missions  to see your current task, and  help  for commands.\n\nStay sharp. Defend Akofa.',
+ 'notes.txt':'TODO: review web01 open ports. Finance PC (Ama) has been slow lately.',
+ '/var/log/auth.log':'Nov 24 09:01:02 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:03 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:05 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:07 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:09 web01 sshd: FAILED password for admin from 45.77.13.9\nNov 24 09:01:11 web01 sshd: ACCEPTED password for admin from 45.77.13.9\nNov 24 09:02:00 web01 sshd: ACCEPTED password for ama from 10.10.10.23\n\n# Hint: one IP failed many times, then got in. That is a brute-force attack.',
+ 'invoice.exe':'(binary file — use: strings invoice.exe )'
+};
+var STRINGS_OUT='MZ......!This program cannot be run in DOS mode.\nGetProcAddress\nWinExec\nhttp://evil-update-cdn.net/beacon\nSOFTWARE\\Microsoft\\Windows\\CurrentVersion\\Run\nPOST /upload?data= HTTP/1.1\n# Suspicious: it calls home to evil-update-cdn.net (the C2 server).';
+var PCAP=[
+ '  No.  Time   Source         Destination    Proto  Info',
+ '  1    0.001  10.10.10.23    10.10.10.8     TCP    SYN  49512 -> 21',
+ '  2    0.004  10.10.10.8     10.10.10.23    TCP    SYN,ACK',
+ '  3    0.020  10.10.10.23    10.10.10.8     FTP    Request: USER ama',
+ '  4    0.044  10.10.10.23    10.10.10.8     FTP    Request: PASS Akofa2024!   <-- password in plain text!',
+ '  5    0.090  10.10.10.23    45.77.13.9     HTTP   POST /upload?data=customers.csv',
+ '',
+ '# FTP sends passwords in PLAIN TEXT. Anyone sniffing can read them. Use SFTP/FTPS instead.'
+];
+
+/* ---------------- state ---------------- */
+var S={level:'Beginner', mi:0, score:0, obj:{}, ach:[]};
+MISSIONS.forEach(function(m){S.obj[m.id]={};});
+
+function load(){ try{var o=JSON.parse(localStorage.getItem(KEY)); if(o&&o.obj){S=Object.assign(S,o); MISSIONS.forEach(function(m){S.obj[m.id]=S.obj[m.id]||{};});}}catch(e){} }
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+
+function curMission(){ return MISSIONS[S.mi]; }
+function rankFor(p){ var r='Recruit'; RANKS.forEach(function(x){ if(p>=x[0]) r=x[1]; }); return r; }
+
+/* ---------------- terminal ---------------- */
+var scr=$('screen');
+function pr(text,cls){ var d=document.createElement('div'); if(cls)d.className=cls; d.textContent=text; scr.appendChild(d); scr.scrollTop=scr.scrollHeight; }
+function prLines(arr,cls){ arr.forEach(function(l){pr(l,cls);}); }
+
+function markObj(mid,oid){
+ if(!S.obj[mid]) S.obj[mid]={};
+ if(S.obj[mid][oid]) return false;
+ S.obj[mid][oid]=true;
+ var m=MISSIONS.filter(function(x){return x.id===mid;})[0];
+ var o=m.objectives.filter(function(x){return x.id===oid;})[0];
+ S.score+=20;
+ pr('  [+] Objective complete: '+(o?o.label:oid)+'  (+20)','ok');
+ checkAch();
+ refresh();
+ save();
+ // mission finished?
+ if(m.objectives.every(function(x){return S.obj[mid][x.id];})){
+  S.score+=30;
+  pr('  ===== '+m.name+' COMPLETE!  (+30 bonus) =====','ok');
+  if(S.mi<MISSIONS.length-1) pr('  Type  next  (or use the Mission tab) to continue.','wn');
+  else pr('  You have finished every mission. Akofa is safe. Save your score in the Progress tab!','ok');
+  refresh();save();
+ }
+ return true;
+}
+function checkAch(){ ACH.forEach(function(a){ if(a.when(S) && S.ach.indexOf(a.id)<0){ S.ach.push(a.id); pr('  \u2605 Achievement unlocked: '+a.name,'wn'); } }); }
+
+function run(raw){
+ var line=(raw||'').trim();
+ pr('$ '+line,'u');
+ if(!line) return;
+ var low=line.toLowerCase();
+ var parts=low.split(/\s+/);
+ var cmd=parts[0];
+ var mid=curMission().id;
+
+ if(cmd==='help'){ prLines([
+   'Commands you can use:',
+   '  help                 show this list',
+   '  missions             show your current mission',
+   '  next                 go to the next mission',
+   '  whoami               show your user',
+   '  ls                   list files here',
+   '  cat <file>           read a file (try: cat welcome.txt)',
+   '  grep <word> <file>   search inside a file',
+   '  nmap <target>        scan a host or network',
+   '  ping <ip>            check if a host is up',
+   '  strings <file>       show readable text inside a program',
+   '  wireshark            open the captured network traffic',
+   '  firewall block <ip>  block an attacker IP',
+   '  isolate <host>       cut a host off the network',
+   '  disable account <u>  freeze a user account',
+   '  patch <host>         fix a server weakness',
+   '  submit <answer>      hand in a mission answer',
+   '  hint                 get a hint      clear   wipe the screen'
+  ],'dm'); markObj('m1','help'); return; }
+
+ if(cmd==='clear'){ scr.innerHTML=''; return; }
+ if(cmd==='missions'){ var m=curMission(); pr(m.name,'wn'); pr(m.brief,'dm'); return; }
+ if(cmd==='hint'){ pr(curMission().hint,'wn'); return; }
+ if(cmd==='next'){ if(missionDone(curMission()) && S.mi<MISSIONS.length-1){ gotoMission(S.mi+1); pr('Loaded: '+curMission().name,'ok'); } else if(S.mi>=MISSIONS.length-1){ pr('No more missions — you finished them all!','ok'); } else { pr('Finish the current mission first. Type  missions  to see what is left.','er'); } return; }
+ if(cmd==='whoami'){ pr('analyst'); markObj('m1','whoami'); return; }
+
+ if(cmd==='ls'){ pr('welcome.txt   notes.txt   invoice.exe   /var/log/'); markObj('m1','ls'); return; }
+
+ if(cmd==='cat'){ var f=line.split(/\s+/).slice(1).join(' ').trim();
+   if(!f){ pr('cat: which file? e.g. cat welcome.txt','er'); return; }
+   var key=Object.keys(FILES).filter(function(k){return k.toLowerCase()===f.toLowerCase();})[0];
+   if(key){ pr(FILES[key]); if(key==='welcome.txt')markObj('m1','read_welcome'); if(key==='/var/log/auth.log')markObj('m3','read_auth'); }
+   else pr('cat: '+f+': No such file','er');
+   return; }
+
+ if(cmd==='grep'){ var w=parts[1], fn=line.split(/\s+/).slice(2).join(' ');
+   var key2=Object.keys(FILES).filter(function(k){return k.toLowerCase()===(fn||'').toLowerCase();})[0];
+   if(!w||!key2){ pr('usage: grep <word> <file>','er'); return; }
+   var hits=FILES[key2].split('\n').filter(function(l){return l.toLowerCase().indexOf(w)>=0;});
+   if(hits.length) prLines(hits); else pr('(no matches)','dm');
+   if(key2==='/var/log/auth.log')markObj('m3','read_auth');
+   return; }
+
+ if(cmd==='nmap'){ var tgt=parts[1]||'';
+   if(tgt.indexOf('/24')>=0 || tgt==='10.10.10.0'){ pr('Starting Nmap scan of 10.10.10.0/24 ...','dm'); NETWORK.forEach(function(n){ pr('  Host up: '+n.ip+'  ('+n.h+')  — '+n.role); }); pr('5 hosts up.','ok'); markObj('m2','scan_net'); return; }
+   if(tgt==='10.10.10.5'||tgt==='web01'){ prLines(['Nmap scan report for web01 (10.10.10.5)','  PORT     STATE  SERVICE','  22/tcp   open   ssh','  80/tcp   open   http','  443/tcp  open   https','  3306/tcp open   mysql   <-- database port open to the internet! risky','']); pr('web01 is the exposed server. Report it:  submit web01','wn'); markObj('m2','scan_web'); return; }
+   var kn=NETWORK.filter(function(n){return n.ip===tgt||n.h===tgt;})[0];
+   if(kn){ pr('Nmap scan report for '+kn.h+' ('+kn.ip+')'); pr('  22/tcp open ssh'); pr('  (looks normal)'); return; }
+   if(!tgt){ pr('usage: nmap <ip or network>  e.g. nmap 10.10.10.0/24','er'); return; }
+   pr('nmap: host '+tgt+' not found on this range','er'); return; }
+
+ if(cmd==='ping'){ var ip=parts[1]; var kn2=NETWORK.filter(function(n){return n.ip===ip||n.h===ip;})[0];
+   if(kn2){ pr('64 bytes from '+kn2.ip+': time=1.2 ms'); pr('64 bytes from '+kn2.ip+': time=1.1 ms'); pr(kn2.h+' is up.','ok'); }
+   else pr('ping: '+(ip||'?')+': host unreachable','er'); return; }
+
+ if(cmd==='strings'){ var sf=parts[1]||'';
+   if(sf==='invoice.exe'){ pr(STRINGS_OUT); markObj('m5','inspect_file'); return; }
+   pr('strings: '+(sf||'?')+': not a program here. Try: strings invoice.exe','er'); return; }
+
+ if(cmd==='wireshark'){ pr('Opening capture akofa_traffic.pcap ...','dm'); prLines(PCAP); markObj('m4','open_pcap'); return; }
+
+ if(cmd==='firewall'){ if(parts[1]==='block'){ var bip=parts[2]||''; if(bip==='45.77.13.9'){ pr('Firewall rule added: DROP all from 45.77.13.9','ok'); pr('Attacker blocked.','ok'); markObj('m3','block_ip'); markObj('m6','def_block'); } else if(bip){ pr('Firewall rule added: DROP all from '+bip,'ok'); pr('(That IP is not the attacker in this mission.)','wn'); } else pr('usage: firewall block <ip>','er'); return; } pr('usage: firewall block <ip>','er'); return; }
+
+ if(cmd==='isolate'){ var hh=parts[1]||''; if(hh==='workstation'||hh==='10.10.10.23'){ pr('workstation (Ama\u2019s PC) isolated from the network.','ok'); markObj('m5','isolate_pc'); } else if(hh){ pr(hh+' isolated.','ok'); } else pr('usage: isolate <host>','er'); return; }
+
+ if(cmd==='disable'){ if(parts[1]==='account'){ var u=parts[2]||''; if(u==='ama'){ pr('Account ama frozen. Attacker can no longer use it.','ok'); markObj('m6','def_disable'); } else if(u){ pr('Account '+u+' frozen.','ok'); } else pr('usage: disable account <user>','er'); return; } pr('usage: disable account <user>','er'); return; }
+
+ if(cmd==='patch'){ var ph=parts[1]||''; if(ph==='db01'||ph==='10.10.10.12'){ pr('db01 patched. The database hole is closed.','ok'); markObj('m6','def_patch'); } else if(ph){ pr(ph+' patched.','ok'); } else pr('usage: patch <host>','er'); return; }
+
+ if(cmd==='submit'){ var ans=line.split(/\s+/).slice(1).join(' ').trim().toLowerCase();
+   if(!ans){ pr('submit what? e.g. submit web01','er'); return; }
+   if(ans==='web01'||ans==='10.10.10.5'){ if(markObj('m2','answer_web')) {} else pr('Already reported.','dm'); return; }
+   if(ans==='45.77.13.9'){ if(!markObj('m3','find_ip')) pr('Already reported.','dm'); return; }
+   if(ans==='ftp'){ if(!markObj('m4','find_proto')) pr('Already reported.','dm'); return; }
+   if(ans==='evil-update-cdn.net'||ans==='http://evil-update-cdn.net'){ if(!markObj('m5','find_c2')) pr('Already reported.','dm'); return; }
+   pr('"'+ans+'" is not correct for this mission. Type  hint  for help.','er'); return; }
+
+ if(cmd==='sudo'){ pr('analyst is not in the sudoers file. (You do not need sudo here.)','wn'); return; }
+
+ pr(cmd+': command not found. Type  help  to see commands.','er');
+}
+
+function missionDone(m){ return m.objectives.every(function(o){return S.obj[m.id] && S.obj[m.id][o.id];}); }
+
+/* ---------------- UI render ---------------- */
+function refresh(){
+ $('score').textContent=S.score; $('p-score').textContent=S.score;
+ var rk=rankFor(S.score); $('rank').textContent=rk; $('p-rank').textContent=rk;
+ var dn=MISSIONS.filter(missionDone).length;
+ $('p-missions').textContent=dn; $('p-total').textContent=MISSIONS.length;
+ // mission tab
+ var m=curMission();
+ $('m-name').textContent=m.name+'  ·  '+m.level;
+ $('m-brief').textContent=m.brief;
+ var ob=$('m-obj'); ob.innerHTML='';
+ m.objectives.forEach(function(o){
+  var done=S.obj[m.id]&&S.obj[m.id][o.id];
+  var row=document.createElement('div'); row.className='obj'+(done?' done':'');
+  row.innerHTML='<span class="bx">'+(done?'\u2713':'')+'</span><span>'+o.label+'</span>';
+  ob.appendChild(row);
+ });
+ $('m-next').disabled=!(missionDone(m)&&S.mi<MISSIONS.length-1);
+ // achievements
+ var pa=$('p-ach');
+ if(S.ach.length){ pa.innerHTML=S.ach.map(function(id){var a=ACH.filter(function(x){return x.id===id;})[0];return '<span class="badge">\u2605 '+(a?a.name:id)+'</span>';}).join(''); }
+ else pa.innerHTML='<span style="color:var(--dim);font-size:13px">None yet — complete objectives to earn them.</span>';
+}
+
+function gotoMission(i){ S.mi=i; save(); refresh();
+ var m=curMission();
+ pr('','dm'); pr('── '+m.name+' ('+m.level+') ──','wn'); pr(m.brief,'dm'); pr('Type  missions  anytime, or  hint  if stuck.','dm');
+ buildChips();
+}
+
+/* chips = tap-to-run quick commands for the current mission */
+function buildChips(){
+ var map={ m1:['help','whoami','ls','cat welcome.txt'],
+   m2:['nmap 10.10.10.0/24','nmap 10.10.10.5','submit web01'],
+   m3:['cat /var/log/auth.log','submit 45.77.13.9','firewall block 45.77.13.9'],
+   m4:['wireshark','submit ftp'],
+   m5:['strings invoice.exe','submit evil-update-cdn.net','isolate workstation'],
+   m6:['firewall block 45.77.13.9','disable account ama','patch db01'] };
+ var list=(map[curMission().id]||[]).concat(['missions','hint','clear']);
+ var box=$('chips'); box.innerHTML='';
+ list.forEach(function(c){ var b=document.createElement('button'); b.textContent=c; b.onclick=function(){ $('cmd').value=c; submitCmd(); }; box.appendChild(b); });
+}
+
+/* level picker jumps to that level's first mission */
+function buildLevels(){
+ var row=$('lvlrow'); row.innerHTML='';
+ ['Beginner','Intermediate','Advanced'].forEach(function(lv){
+  var b=document.createElement('button'); b.textContent=lv; if(curMission().level===lv)b.className='on';
+  b.onclick=function(){ var idx=MISSIONS.map(function(m){return m.level;}).indexOf(lv); if(idx>=0){ gotoMission(idx); buildLevels(); showTab('term'); } };
+  row.appendChild(b);
+ });
+}
+
+function buildNet(){ var tb=$('net-tbl').querySelector('tbody'); tb.innerHTML=NETWORK.map(function(n){return '<tr><td class="mono">'+n.h+'</td><td class="mono">'+n.ip+'</td><td>'+n.role+'</td><td style="color:var(--green)">up</td></tr>';}).join(''); }
+function buildSoc(){ var al=[
+   {s:'hi',t:'Brute-force on web01',d:'Many failed SSH logins from one IP, then a success. → Mission 3'},
+   {s:'hi',t:'Malware on finance PC',d:'invoice.exe flagged on Ama\u2019s workstation. → Mission 5'},
+   {s:'md',t:'Plain-text password seen',d:'A password crossed the network unencrypted. → Mission 4'},
+   {s:'md',t:'Exposed database port',d:'web01 has 3306/mysql open to the internet. → Mission 2'}
+ ]; $('soc-list').innerHTML=al.map(function(a){return '<div class="card alert" style="margin-top:8px"><span class="sev '+a.s+'">'+(a.s==='hi'?'HIGH':a.s==='md'?'MEDIUM':'LOW')+'</span> <b>'+a.t+'</b><p style="margin-top:4px">'+a.d+'</p></div>';}).join(''); }
+
+/* tabs */
+function showTab(t){
+ ['term','mission','soc','net','prog'].forEach(function(x){ $('v-'+x).classList.toggle('on',x===t); });
+ Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){ b.classList.toggle('on',b.getAttribute('data-tab')===t); });
+ if(t==='term') $('cmd').focus();
+}
+Array.prototype.forEach.call(document.querySelectorAll('.tabs button'),function(b){ b.onclick=function(){ showTab(b.getAttribute('data-tab')); }; });
+
+/* input */
+function submitCmd(){ var v=$('cmd').value; $('cmd').value=''; run(v); }
+$('cmd').addEventListener('keydown',function(e){ if(e.key==='Enter'){ submitCmd(); } });
+$('m-next').onclick=function(){ if(S.mi<MISSIONS.length-1){ gotoMission(S.mi+1); buildLevels(); showTab('term'); } };
+$('m-hint').onclick=function(){ var h=$('m-hinttext'); h.style.display='block'; h.textContent='💡 '+curMission().hint; };
+
+/* save score */
+$('psave').onclick=function(){ var n=($('pname').value||'').trim();
+ if(!n){ $('psv').textContent='Please type your name first.'; return; }
+ try{ localStorage.setItem('academy-name',n); }catch(e){}
+ if(!window.supabase){ $('psv').textContent='You are offline — score kept on this device.'; return; }
+ var sb; try{ sb=window.supabase.createClient(SUP_URL,SUP_KEY); }catch(e){ $('psv').textContent='Could not connect.'; return; }
+ $('psave').disabled=true; $('psv').textContent='Saving…';
+ sb.from('academy_scores').insert({name:n,points:S.score,flags:S.ach.length,class_code:'range'}).then(function(r){
+  if(r.error){ $('psv').textContent='Could not save. Try again.'; $('psave').disabled=false; }
+  else { $('psv').textContent='\u2713 Saved! Your teacher can now see your score.'; }
+ });
+};
+
+/* boot */
+load();
+try{ var sn=localStorage.getItem('academy-name'); if(sn)$('pname').value=sn; }catch(e){}
+buildLevels(); buildNet(); buildSoc(); buildChips(); refresh();
+pr('AKOFA TECHNOLOGIES — CYBER RANGE','wn');
+pr('Training simulator. All systems here are fake and safe to practise on.','dm');
+pr('Type  help  to see commands, or  missions  to see your task. Tap a chip below to start.','dm');
+pr('','dm');
+var m0=curMission(); pr('Current: '+m0.name+' ('+m0.level+')','ok');
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+</body></html>
