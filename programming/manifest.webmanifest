@@ -1,0 +1,41 @@
+{
+  "name": "Learn programming by doing it",
+  "short_name": "Programming",
+  "description": "Free beginner programming lessons in very simple words. Type and run JavaScript, play with flowcharts, watch code run line by line, and take a quiz. No sign-up.",
+  "id": "/programming/",
+  "start_url": "/programming/",
+  "scope": "/programming/",
+  "display": "standalone",
+  "background_color": "#17649a",
+  "theme_color": "#0e4870",
+  "lang": "en",
+  "categories": [
+    "education"
+  ],
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "maskable"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "maskable"
+    }
+  ]
+}

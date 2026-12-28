@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Learn programming by doing it</title>
+<meta name="description" content="Free beginner programming lessons in very simple words. Type and run JavaScript, play with flowcharts, watch code run line by line, and take a quiz. No sign-up.">
+<meta property="og:title" content="Learn programming by doing it">
+<meta property="og:description" content="Free beginner programming lessons in very simple words. Type and run JavaScript, play with flowcharts, watch code run line by line, and take a quiz. No sign-up.">
+<meta property="og:url" content="https://mcselorm.github.io/programming/">
+<meta property="og:image" content="https://mcselorm.github.io/programming/preview.png">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="canonical" href="https://mcselorm.github.io/programming/">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0e4870">
+<link rel="icon" href="icon-192.png"><link rel="apple-touch-icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600&family=Nunito+Sans:wght@400;700&family=Young+Serif&display=swap" media="print" onload="this.media='all'">
+<style>
+:root{color-scheme:light;--blue:#17649a;--deep:#0e4870;--lemon:#eef23a;--peach:#ffe0c2;--paper:#fffdf6;--ink:#14212b;--code:#20242c;--ok:#0b6b3a;--bad:#a8261c}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--blue);color:#fff;font:17px/1.5 "Nunito Sans",system-ui,sans-serif;display:grid;grid-template-rows:auto 1fr auto;overflow:hidden}
+h1,h2{font-family:"Young Serif",Georgia,serif;font-weight:400;line-height:1.08;margin:0 0 14px;text-wrap:balance}
+h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(29px,3.6vw,42px)}
+h3{margin:0 0 6px;font-size:19px;line-height:1.3}
+p{margin:0 0 12px;max-width:62ch}ul,ol{margin:0 0 12px;padding-left:22px}li{margin:5px 0}
+b{color:var(--lemon)}.panel b{color:inherit}
+button,input,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:8px;padding:8px 16px;cursor:pointer;font-weight:700;background:var(--deep);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+:focus-visible{outline:3px solid var(--lemon);outline-offset:2px}.panel :focus-visible{outline-color:#c2470a}
+.main{background:var(--lemon);color:var(--ink)}.quiet{background:#e3e8ea;color:var(--ink)}
+nav{display:flex;gap:4px;overflow-x:auto;padding:8px 16px;background:var(--deep)}
+nav button{flex:none;background:none;padding:6px 12px}nav button[aria-current=true]{background:var(--lemon);color:var(--ink)}
+footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 16px;background:var(--deep)}
+footer button{background:var(--blue)}footer .main{background:var(--lemon)}
+#deck{display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scrollbar-width:none}#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;height:100%;overflow-y:auto;scroll-snap-align:start;scroll-snap-stop:always;padding:clamp(20px,3.5vw,48px) max(16px,calc(50% - 620px))}
+.two{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,6fr);gap:clamp(20px,3.5vw,52px);align-items:start}
+.from{color:var(--peach);margin:0 0 8px}
+.panel{background:var(--paper);color:var(--ink);border-radius:12px;padding:clamp(16px,2vw,24px)}
+.task{font-weight:700;font-size:18px}
+.msg{min-height:26px;margin:12px 0 0;font-weight:700}.good{color:var(--ok)}.wrong{color:var(--bad)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+textarea{display:block;width:100%;background:var(--code);color:#f3f4f1;border:0;border-radius:8px;padding:14px;font:16px/1.5 "JetBrains Mono",monospace;resize:vertical;white-space:pre;overflow:auto;tab-size:2}
+pre{background:var(--code);color:#f3f4f1;border-radius:8px;padding:14px;margin:0 0 12px;overflow-x:auto;font:15px/1.5 "JetBrains Mono",monospace}
+pre i{font-style:normal;color:#a9b4bd}code{font-family:"JetBrains Mono",monospace;font-size:.92em}
+.out{min-height:52px;white-space:pre-wrap;overflow-wrap:anywhere}
+.checks{list-style:none;padding:0}
+.pool{display:grid;gap:8px}.pool button{text-align:left;background:#dbe9f2;color:var(--ink);font-weight:400}
+.done{padding:0;list-style:none;counter-reset:n}.done li{counter-increment:n;background:#dff0e4;border-radius:8px;padding:8px 12px}.done li::before{content:counter(n) ". ";font-weight:700}
+table{width:100%;border-collapse:collapse}td,th{text-align:left;padding:7px 8px;border-bottom:1px solid #cdd5d8}
+tr.now{background:var(--lemon)}
+.big{display:flex;gap:24px;margin:12px 0}.big span{font:400 34px/1 "Young Serif",serif;display:block}
+label{display:block;font-weight:700;margin-bottom:10px}input{display:block;width:100%;min-height:44px;border:2px solid #7c8d97;border-radius:8px;padding:6px 10px;background:#fff;color:var(--ink)}
+.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.bars{display:flex;gap:8px;align-items:flex-end;height:190px;margin:10px 0}.bars div{flex:1;background:#7fb3d3;border-radius:6px 6px 0 0;text-align:center;font-weight:700;padding-top:4px}.bars .cmp{background:var(--lemon)}
+svg{display:block;width:100%;max-width:400px;margin:auto}svg text{font:15px "Nunito Sans",sans-serif;text-anchor:middle;fill:var(--ink)}
+.n{fill:#fff;stroke:#14212b;stroke-width:2}.on .n{fill:var(--lemon)}.w{stroke:#14212b;stroke-width:2;fill:none}.on.w{stroke:#c2470a;stroke-width:5}
+.lit{color:var(--lemon)}
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:12px 0;margin:28px 0;padding:0;list-style:none}
+.flow li{display:flex;align-items:center;margin:0}.flow li+li::before{content:"";width:22px;height:3px;background:#fff}
+.flow button{min-height:84px;width:150px;background:#fff;color:var(--ink);border-radius:4px;text-align:left;line-height:1.25}
+.flow .oval{border-radius:50px;width:100px;min-height:56px;text-align:center;background:var(--peach)}.flow small{display:block;font-weight:400;font-size:14px}.flow .full{background:var(--lemon)}
+.note{background:#fff3b8;color:var(--ink);border-radius:4px;padding:18px 22px;margin-top:8px}.note h3{margin-top:18px}.note h3:first-child{margin-top:0}.note p{margin:0}.note .ex{margin-bottom:16px}.keep{background:var(--lemon);color:var(--ink);font-weight:700;padding:10px 14px;border-radius:6px;margin:18px 0}
+.two>div:first-child>:is(p,ul):not(.from,.keep){font-size:19px}
+summary{cursor:pointer;font-weight:700;background:var(--deep);border-radius:8px;padding:10px 16px;min-height:44px;margin-top:10px}
+dl{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1.5fr);margin:0}dt,dd{margin:0;padding:6px 0;border-bottom:1px solid #d9c878}dt{font:600 14.5px/1.6 "JetBrains Mono",monospace;padding-right:16px;overflow-wrap:anywhere}
+.demo{background:var(--deep);border-radius:12px;padding:16px 18px;margin-top:8px}.demo pre{margin:8px 0;font-size:14px}.demo u{display:inline-block;width:2px;height:1.15em;background:var(--lemon);vertical-align:text-bottom}.demo .cap{font-size:18px;min-height:81px;margin:8px 0}.demo .row{margin:10px 0 0}.demo .row button:not(.main){background:var(--blue)}.out2{min-height:28px;font:600 16px/28px "JetBrains Mono",monospace;color:var(--lemon)}progress{appearance:none;display:block;width:100%;height:8px;border:0;border-radius:4px;overflow:hidden;background:var(--blue)}progress::-webkit-progress-bar{background:var(--blue)}progress::-webkit-progress-value{background:var(--lemon)}progress::-moz-progress-bar{background:var(--lemon)}
+.jump{display:none}#inst{margin-top:20px}#inst button{font-size:18px;padding:12px 22px}
+.tr span{display:block;padding:0 6px;border-radius:4px;min-width:max-content}.tr .run{background:var(--lemon);color:var(--ink)}.tr{font-size:14px;padding:10px 8px}.say{min-height:52px;margin:0}
+.vars{display:flex;flex-wrap:wrap;gap:8px;min-height:78px;margin-bottom:12px}.vars div{border:2px solid #7c8d97;border-radius:8px;padding:6px 14px;min-width:84px}.vars .new{background:var(--lemon);border-color:var(--ink)}.vars span{display:block;font:600 21px/1.4 "JetBrains Mono",monospace}
+.pool button:disabled{opacity:1}.pool .yes{background:#bfe5ca;font-weight:700}.pool .no{background:#f6cfc9}
+.bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:15px;margin:5px 0}.bar i{height:12px;background:var(--deep);border-radius:6px;overflow:hidden}.bar em{display:block;height:100%;background:var(--lemon)}
+@media(min-width:1000px){.flow{gap:26px 0}.flow button{width:214px;min-height:132px;font-size:21px;padding:14px 20px}.flow small{font-size:16px;margin-top:6px}.flow .oval{width:150px;min-height:84px}.flow li+li::before{width:40px}}
+@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}.flow button{width:138px}}
+@media(max-width:480px){.three{grid-template-columns:minmax(0,1fr)}footer button{padding:8px 12px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<nav id="nav" aria-label="Lessons"></nav>
+<main id="deck"></main>
+<footer><button id="prev">Back</button><span id="where" aria-live="polite"></span><button id="next" class="main">Next</button></footer>
+<script>{
+const $=(s,r=document)=>r.querySelector(s), esc=s=>String(s).replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}}, save=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const done=new Set(load('ppsDone',[])), drafts=load('ppsCode',{});
+const names=['Start','What is programming','Solving problems','The 5 steps','Algorithms','Flowcharts','Pseudocode','JavaScript','Quiz','Next'];
+
+/* ---------- SLIDES. To add a lesson: add its name above and its slides here. ---------- */
+const S=[
+{id:'start',l:0},
+
+/* Lesson 1 */
+{id:'first-program',l:1,h:'Programming is giving a computer instructions',
+ t:`<p>You tell the computer what to do. It does exactly that.</p><pre>console.log("Hi");   <i>// shows Hi</i></pre>`,
+ code:{task:'Change the words so the computer says hello to you. Then press Run.',src:`console.log("Hello, World!");`,
+ tests:[['__out.length > 0','Something was shown on the screen'],['__out.length > 0 && __out[0] !== "Hello, World!"','You changed the words']],
+ hint:'Only change what is between the two quote marks. Keep both quote marks.',ans:`console.log("Hello, Ama!");`}},
+{id:'history',l:1,h:'How programming grew up',
+ t:`<p>New needs made new languages.</p><ul><li><b>Before 1940s:</b> Ada Lovelace</li><li><b>1950s, 60s:</b> Fortran, Lisp, COBOL</li><li><b>1970s:</b> structured programs</li><li><b>1980s:</b> object-oriented</li><li><b>1990s:</b> the web, JavaScript</li></ul>`,
+ order:{task:'Tap them from oldest to newest.',items:['Ada Lovelace and the Analytical Engine','Fortran, Lisp and COBOL','Structured programming','Object-oriented programming takes over','JavaScript and the web']}},
+
+/* Lesson 2 */
+{id:'problem-steps',l:2,h:'A problem is a gap',
+ t:`<p>A problem is the gap between <b>what you have</b> and <b>what you want</b>.</p><p>Phone at 5%. You want 100%. Charging closes the gap.</p>`,
+ order:{task:'There are 7 steps for solving a problem. Tap them in order.',items:['Identify the problem','Gather information','Generate alternatives (many ideas)','Evaluate the options (good and bad sides)','Choose a solution','Implement it (do it)','Review and reflect (did it work?)']}},
+{id:'two-thinkings',l:2,h:'Two ways of thinking',
+ t:`<p><b>Creative:</b> make ideas. “What can we try?”</p><p><b>Critical:</b> check ideas. “Will it work?”</p>`,
+ pick:{task:'Creative or critical?',opts:['Creative','Critical'],items:[
+ ['Brainstorming: listing ideas without judging them',0,'Making ideas is creative.'],['Evaluation: checking if information can be trusted',1,'Checking is critical.'],['Mind mapping: drawing how ideas connect',0,'It helps new ideas come.'],['Analysis: breaking a hard thing into small parts',1,'You are studying it carefully.'],['Reverse thinking: starting from the opposite side',0,'It is a new way of looking.'],['Inference: using facts to reach a conclusion',1,'You reason from the facts.']]}},
+
+/* Lesson 3 */
+{id:'five-steps',l:3,h:'The 5 steps of making a program',
+ t:`<p>Like building a house:</p><ul><li><b>Define:</b> what do we need?</li><li><b>Plan:</b> draw it</li><li><b>Code:</b> build it</li><li><b>Test:</b> does it work?</li><li><b>Document:</b> explain it</li></ul>`,
+ pick:{task:'Which step is this?',opts:['Define','Plan','Code','Test','Document'],items:[
+ ['“We need the average age of men who are 18 or older.”',0,'You are saying what the problem is.'],['Drawing a flowchart with Start and End',1,'You draw before you code.'],['Typing the program in JavaScript',2,'Now the plan becomes code.'],['Trying a list with no men in it, to see what happens',3,'You are checking a strange case.'],['Writing a comment: // skip children under 18',4,'Comments explain the code to people.']]}},
+{id:'machine',l:3,h:'A function is a small machine',
+ t:`<p>Like a blender: fruit goes in, juice comes out.</p><p>Here, <b>numbers go in</b> and <b>one answer comes out</b>.</p>`,fn:'machine'},
+{id:'cart',l:3,h:'Fix the machine, then test it',
+ t:`<p>The machine is broken. It always gives 0.</p><p>Fix <b>line 2</b> only. Then press Run.</p>`,
+ code:{task:'On line 2, change 0 to: price times quantity.',src:`function calculateTotal(price, quantity) {\n  return 0; // fix this line\n}\n\nconsole.log("Total Cost: " + calculateTotal(20, 3));`,
+ tests:[['calculateTotal(20, 3) === 60','Price 20, quantity 3 gives 60'],['calculateTotal(0, 5) === 0','Price 0 gives 0 (edge case)'],['calculateTotal(12.5, 2) === 25','Price 12.5, quantity 2 gives 25']],
+ hint:'Delete only the 0. In its place write: price * quantity     Keep the word return in front and the ; at the end.',ans:`function calculateTotal(price, quantity) {\n  return price * quantity;\n}\n\nconsole.log("Total Cost: " + calculateTotal(20, 3));`}},
+
+/* Lesson 4 */
+{id:'algorithm',l:4,h:'An algorithm is a list of clear steps',
+ t:`<p>An algorithm is a list of clear steps, like a recipe.</p><p>The order matters. You cannot pour the tea before you boil the water.</p>`,
+ order:{task:'Build this algorithm: find the average age of the grown men in a church. Tap the steps in order.',items:['Start with sum = 0 and count = 0','Take the next person from the list','If he is a man and 18 or older, add his age to sum and 1 to count','When the list is finished, check if count is 0','If count is 0, say “no grown up men”. If not, divide sum by count','Show the answer']}},
+{id:'walk',l:4,h:'Walk through it, one person at a time',
+ t:`<p>For each person, ask: <b>a man AND 18 or older?</b></p><p>Yes: add his age. No: skip.</p>`,fn:'walk'},
+{id:'search',l:4,h:'Two ways to find something',
+ t:`<p>Looking for a word in a dictionary?</p><p><b>Linear:</b> read every page.</p><p><b>Binary:</b> open the middle, throw away half, repeat.</p>`,fn:'search'},
+{id:'sorting',l:4,h:'Putting things in order',
+ t:`<p>Look at two neighbours. Is the left one bigger? <b>Swap them.</b></p><p>Keep going until nothing needs a swap. This is <b>bubble sort</b>.</p>`,fn:'sorting'},
+
+/* Lesson 5 */
+{id:'symbols',l:5,h:'A flowchart is a picture of the steps',
+ t:`<p>A flowchart is a drawing of the steps.</p><ul><li><b>Oval:</b> Start, End</li><li><b>Parallelogram:</b> in or out</li><li><b>Rectangle:</b> do something</li><li><b>Diamond:</b> a question</li><li><b>Arrow:</b> go next</li></ul>`,
+ pick:{task:'Which shape do you need?',opts:['Oval','Rectangle','Diamond','Parallelogram','Arrow'],items:[
+ ['Start or End',0,'Ovals open and close the chart.'],['Read length and width',3,'Reading is input.'],['area = length × width',1,'A calculation is a process.'],['Is the number even? Yes or no',2,'Questions go in diamonds.'],['Print the area',3,'Printing is output.'],['Show which step comes next',4,'Arrows show the way.']]}},
+{id:'flow-even',l:5,h:'Watch a number move through',
+ t:`<p><code>%</code> means: what is left after sharing?</p><p>7 sweets, 2 children: each gets 3, and <b>1 is left</b>.</p><pre>7 % 2   <i>// 1, so 7 is odd</i></pre>`,fn:'even'},
+
+/* Lesson 6 */
+{id:'pseudo',l:6,h:'Pseudocode is half English, half code',
+ t:`<p>A plan in half English, half code.</p><ul><li><b>Sequence:</b> one step after another</li><li><b>Selection:</b> IF, choose a path</li><li><b>Iteration:</b> FOR or WHILE, repeat</li><li><b>Input/Output:</b> goes in, comes out</li></ul>`,
+ pick:{task:'Which kind of pseudocode is it?',opts:['Sequence','Selection','Iteration','Input/Output'],items:[
+ ['IF mark >= 50 THEN … ELSE … END IF',1,'It selects one path.'],['FOR each person in the list … END FOR',2,'It repeats. Iteration means a loop.'],['BEGIN, Step 1, Step 2, Step 3, END',0,'One step after another.'],['INPUT price',3,'Something goes in.'],['WHILE the phone is not full … keep charging … END WHILE',2,'It repeats until it is full.'],['OUTPUT total',3,'Something comes out.']]}},
+{id:'salary',l:6,h:'The salary example, alive',
+ t:`<p>Change the numbers. The yellow lines are the ones that run.</p><pre id="sal"></pre>`,fn:'salary'},
+
+/* Lesson 7 */
+{id:'variables',l:7,h:'A variable is a box with a name',
+ t:`<p>A variable is a box with a name.</p><pre>let age = 20;\nage = age + 1;   <i>// now 21</i></pre><p><b>const:</b> locked. <b>let:</b> can change.</p>`,
+ code:{task:'You finished one more lesson. Add a line that makes lessons go up by 1.',src:`const name = "Ama";\nlet lessons = 6;\n// write your line here\n\nconsole.log(name + " finished " + lessons + " lessons");`,
+ tests:[['lessons === 7','lessons is now 7']],hint:'Look at the age example on this slide. Do the same with lessons.',ans:`const name = "Ama";\nlet lessons = 6;\nlessons = lessons + 1;\n\nconsole.log(name + " finished " + lessons + " lessons");`}},
+{id:'types',l:7,h:'Kinds of data',
+ t:`<ul><li><b>Number:</b> 25</li><li><b>String:</b> "25" (words)</li><li><b>Boolean:</b> true or false</li><li><b>Undefined:</b> nothing in yet</li><li><b>Null:</b> empty on purpose</li></ul>`,
+ code:{task:'isPassed should be a boolean, but it is a string. Fix it.',src:`let age = 25;\nlet firstName = "John";\nlet isPassed = "true"; // fix this line\nlet empty;\n\nconsole.log(typeof age);\nconsole.log(typeof firstName);\nconsole.log(typeof isPassed);\nconsole.log(typeof empty);`,
+ tests:[['typeof isPassed === "boolean"','isPassed is a boolean'],['typeof age === "number"','age is still a number']],hint:'true and false do not need quote marks.',ans:`let age = 25;\nlet firstName = "John";\nlet isPassed = true;\nlet empty;\n\nconsole.log(typeof age);\nconsole.log(typeof firstName);\nconsole.log(typeof isPassed);\nconsole.log(typeof empty);`}},
+{id:'scope',l:7,h:'Scope: where a box can be seen',
+ t:`<p><code>{ }</code> is a room. A box made with <code>let</code> in the room <b>stays in the room</b>.</p><p>Outside, nobody can see it.</p>`,
+ code:{task:'It shows “outside”. Make it show “inside” by changing one word in the if part.',src:`let message = "outside";\n\nif (true) {\n  let message = "inside";\n}\n\nconsole.log(message);`,
+ tests:[['message === "inside"','The outside box now holds “inside”']],hint:'Do not make a new box. Delete one word in front of the second message.',ans:`let message = "outside";\n\nif (true) {\n  message = "inside";\n}\n\nconsole.log(message);`}},
+{id:'operators',l:7,h:'Operators: signs that do work',
+ t:`<ul><li><code>%</code> what is left, <code>**</code> power</li><li><code>==</code> same value?</li><li><code>===</code> same value and same kind?</li><li><code>&amp;&amp;</code> both true</li><li><code>||</code> one true is enough</li><li><code>!</code> the opposite</li></ul>`,
+ pick:{task:'What will the computer say?',items:[
+ ['10 % 3',1,'3 goes into 10 three times. 1 is left.',['0','1','3']],['2 ** 3',2,'2 × 2 × 2 = 8.',['5','6','8']],['5 == "5"',0,'== looks at the value only.',['true','false']],['5 === "5"',1,'One is a number, the other is a string.',['true','false']],['true && false',1,'AND needs both to be true.',['true','false']],['true || false',0,'OR needs only one.',['true','false']],['!true',1,'NOT turns it around.',['true','false']]]}},
+{id:'if-else',l:7,h:'Making choices',
+ t:`<p>Ask a question. Choose one path.</p><pre>if (age >= 18) {\n  console.log("Adult");\n} else {\n  console.log("Minor");\n}</pre>`,
+ code:{task:'80 or more is “A”. 50 to 79 is “Pass”. Anything lower is “Fail”. Add the “Pass” part.',src:`function grade(mark) {\n  if (mark >= 80) {\n    return "A";\n  } else {\n    return "Fail";\n  }\n}\n\nconsole.log(grade(65));`,
+ tests:[['grade(80) === "A"','80 gives A'],['grade(65) === "Pass"','65 gives Pass'],['grade(50) === "Pass"','50 gives Pass (edge case)'],['grade(49) === "Fail"','49 gives Fail']],hint:'Put an else if between the two parts: } else if (mark >= 50) {',ans:`function grade(mark) {\n  if (mark >= 80) {\n    return "A";\n  } else if (mark >= 50) {\n    return "Pass";\n  } else {\n    return "Fail";\n  }\n}\n\nconsole.log(grade(65));`}},
+{id:'calculator',l:7,h:'Practice task: a calculator',
+ t:`<p><code>switch</code> is like a TV remote. Each button does one thing.</p><pre>case "+":\n  return a + b;</pre>`,
+ code:{task:'Plus works. Add minus, times and divide.',src:`function calculate(a, sign, b) {\n  switch (sign) {\n    case "+":\n      return a + b;\n    // add "-", "*" and "/" here\n\n    default:\n      return "I do not know that sign";\n  }\n}\n\nconsole.log(calculate(10, "+", 3));\nconsole.log(calculate(10, "-", 3));`,
+ tests:[['calculate(10, "+", 3) === 13','10 + 3 = 13'],['calculate(10, "-", 3) === 7','10 - 3 = 7'],['calculate(10, "*", 3) === 30','10 * 3 = 30'],['calculate(10, "/", 4) === 2.5','10 / 4 = 2.5'],['calculate(10, "/", 0) === "Cannot divide by 0"','10 / 0 gives “Cannot divide by 0”']],
+ hint:'Copy the two "+" lines and change the sign. For "/", first write: if (b === 0) return "Cannot divide by 0";',ans:`function calculate(a, sign, b) {\n  switch (sign) {\n    case "+":\n      return a + b;\n    case "-":\n      return a - b;\n    case "*":\n      return a * b;\n    case "/":\n      if (b === 0) return "Cannot divide by 0";\n      return a / b;\n    default:\n      return "I do not know that sign";\n  }\n}\n\nconsole.log(calculate(10, "+", 3));\nconsole.log(calculate(10, "-", 3));`}},
+{id:'church',l:7,h:'The big one: the church program',
+ t:`<p>The church algorithm from lesson 4, now in code. Two jobs:</p><ul><li>Change <code>false</code> to: a man AND 18 or older.</li><li>If count is 0, return "no grown up men".</li></ul>`,
+ code:{task:'Finish the program. The answer should be 40.',src:`const church = [\n  { name: "Kofi",  gender: "man",   age: 40 },\n  { name: "Ama",   gender: "woman", age: 35 },\n  { name: "Yao",   gender: "man",   age: 30 },\n  { name: "Kwame", gender: "man",   age: 12 },\n  { name: "Kojo",  gender: "man",   age: 50 }\n];\n\nfunction averageAge(people) {\n  let sum = 0;\n  let count = 0;\n  for (const p of people) {\n    if (false) {            // 1. change false\n      sum = sum + p.age;\n      count = count + 1;\n    }\n  }\n  // 2. what if count is 0?\n\n  return sum / count;\n}\n\nconsole.log(averageAge(church));`,
+ tests:[['averageAge(church) === 40','The church list gives 40'],['averageAge([{gender:"man",age:18}]) === 18','A man who is exactly 18 counts'],['averageAge([{gender:"woman",age:35},{gender:"man",age:12}]) === "no grown up men"','No grown men: it says “no grown up men”'],['averageAge([]) === "no grown up men"','Empty list: it says “no grown up men”']],
+ hint:'1: p.gender === "man" && p.age >= 18     2: if (count === 0) return "no grown up men";',ans:`const church = [\n  { name: "Kofi",  gender: "man",   age: 40 },\n  { name: "Ama",   gender: "woman", age: 35 },\n  { name: "Yao",   gender: "man",   age: 30 },\n  { name: "Kwame", gender: "man",   age: 12 },\n  { name: "Kojo",  gender: "man",   age: 50 }\n];\n\nfunction averageAge(people) {\n  let sum = 0;\n  let count = 0;\n  for (const p of people) {\n    if (p.gender === "man" && p.age >= 18) {\n      sum = sum + p.age;\n      count = count + 1;\n    }\n  }\n  if (count === 0) return "no grown up men";\n  return sum / count;\n}\n\nconsole.log(averageAge(church));`}},
+
+{id:'trace',l:7,h:'Watch the code run',
+ t:`<p>The computer runs one line at a time. <b>Yellow</b> is the line that just ran.</p><p>Guess what will change. Then press Next line.</p>`,fn:'trace'},
+
+/* Quiz: questions are in the Q list below */
+{id:'quiz',l:8,h:'Mixed quiz: what do you remember?',
+ t:`<p>10 mixed questions. One try each.</p><div id="qstat"></div>`,fn:'quiz'},
+{id:'coming',l:9}
+];
+
+/* ---------- NOTES: p = piece by piece, e = example, w = common mistake, k (remember) is in K below ---------- */
+const N={
+'first-program':{p:[['console','the place where the computer talks to you'],['.log','show this'],['( )','what you want to show goes between these'],['"Hello"','words, always inside quote marks'],[';','the end of one instruction, like a full stop']],
+ e:'console.log("Good morning"); shows Good morning. The quote marks do not show.',w:'Forgetting one quote mark, or writing Console with a big C. JavaScript cares about big and small letters.'},
+'history':{p:[['Ada Lovelace','wrote steps for a machine long before modern computers'],['John Backus','Fortran, for science'],['John McCarthy','Lisp, for AI'],['Grace Hopper','COBOL, for business'],['1970s','information hiding: each part of a program keeps its inside details private'],['1980s','OO: we group data and actions together as objects']],
+ e:'By language: “I will learn Python well.” By concept: “I will learn what a loop is, then use it in any language.”',w:'Thinking Java and JavaScript are the same. They are two different languages.'},
+'problem-steps':{p:[['1. Identify','what is wrong, and why?'],['2. Gather','find facts and limits, such as money and time'],['3. Generate','list many ideas'],['4. Evaluate','good and bad side of each idea'],['5. Choose','pick the best one and plan it'],['6. Implement','do it, and watch how it goes'],['7. Review','did it work? What did you learn?']],
+ e:'The Wi-Fi is slow (identify). It is slow only at night (gather). Move the router, change the channel, or pay for more speed (generate). Moving is free (evaluate), so choose it, do it, then test the speed at night (review).',w:'Jumping to step 6. If you skip step 1, you may fix the wrong thing.'},
+'two-thinkings':{p:[['Brainstorming','list ideas, judge none yet'],['Mind mapping','draw ideas and join them with lines'],['Reverse thinking','start from the opposite side'],['Analysis','break it into small parts'],['Evaluation','can I trust this? Is it useful here?'],['Inference','what do the facts tell me?']],
+ e:'Reverse thinking: do not ask “How do I make a strong password?” Ask “How would someone guess my password?” Then avoid those things.',w:'Judging too early. If you say “that is silly” at the start, good ideas stop coming.'},
+'five-steps':{p:[['Define','what goes in, what comes out, who needs it?'],['Plan','write the steps before the code'],['Code','change the plan into a language'],['Test','unit test: one part alone. Integration test: parts working together'],['Document','comments and a guide for people']],
+ e:'Church program. Define: input is a list of people, output is the average age. Plan: your algorithm. Code: JavaScript. Test: a list with no men. Document: // skip children under 18.',w:'Starting to type code before you know the input and the output.'},
+'machine':{p:[['function','I am building a machine'],['calculateTotal','the name of the machine. You choose it'],['(price, quantity)','two empty places. They wait for numbers'],['{ }','the inside of the machine'],['return','send this answer out'],['*','times']],
+ e:'You write calculateTotal(20, 3). The 20 goes to the first place, so price is 20. The 3 goes to the second place, so quantity is 3. Then 20 * 3 is 60, and 60 comes out.',w:'Building the machine but never using it. The machine does nothing until you write its name with ( ) and numbers.'},
+'cart':{p:[['line 1','names the machine and its two places. Leave it'],['line 2','return 0; means “always answer 0”. This is the broken part'],['line 3','} closes the machine. Leave it'],['line 5','uses the machine with 20 and 3, and shows the answer'],['"Total Cost: " +','joins the words and the number together'],['// fix this line','a comment. The computer skips it']],
+ e:'What the tests do: 20 and 3 must give 60. 0 and 5 must give 0. 12.5 and 2 must give 25. The 0 test is an edge case, which means a strange value.',w:'Writing return 60. That passes the first test only. Use the names price and quantity, so it works for every order.'},
+'algorithm':{p:[['Input','the list of people'],['sum = 0','an empty money box, before you add anything'],['count = 0','nobody counted yet'],['Repeat','do the same check for each person'],['Output','the average']],
+ e:'Making tea: boil water, put the tea bag in the cup, pour the water, wait 3 minutes, take the bag out. If you pour before you boil, the order is wrong and the tea is bad.',w:'Dividing before checking count. If there are no men, count is 0, and you cannot divide by 0.'},
+'walk':{p:[['Kofi','man, 40: both true. sum 40, count 1'],['Ama','not a man: skip'],['Yao','man, 30: both true. sum 70, count 2'],['Kwame','man, but 12: skip'],['Kojo','man, 50: both true. sum 120, count 3']],
+ e:'120 ÷ 3 = 40.',w:'Dividing by 5 because there are 5 people. Divide only by the ones you counted.'},
+'search':{p:[['Linear','works on any list, in any order'],['Binary','works only on a sorted list'],['100 items','linear may need 100 looks, binary needs 7 at most']],
+ e:'Find 73. Try 50: too low, so throw away 1 to 50. Try 75: too high, so throw away 75 to 100. Each try removes about half.',w:'Using binary search on a mixed-up list. It may throw away the half that holds your answer.'},
+'sorting':{p:[['Compare','look at two neighbours'],['Swap','only if the left one is bigger'],['Round','one trip from left to right'],['Stop','when a whole round has no swaps']],
+ e:'5, 2, 8: compare 5 and 2, swap, now 2, 5, 8. Compare 5 and 8, leave them. Next round has no swaps, so it is finished.',w:'Stopping after one round. The biggest number is in place, but the others may not be.'},
+'symbols':{p:[['Oval','Start and End'],['Parallelogram','input or output'],['Rectangle','do something, such as a calculation'],['Diamond','a question with yes and no'],['Arrow','what comes next']],
+ e:'Withdraw cash: Start (oval), enter the amount (parallelogram), enough money? (diamond), take it from the balance (rectangle), give cash (parallelogram), End (oval).',w:'A diamond with only one arrow out. A question needs two ways out: Yes and No.'},
+'flow-even':{p:[['%','what is left after sharing'],['==','are these two the same?'],['n % 2 == 0','is nothing left when I share by 2?'],['Yes','the number is even'],['No','the number is odd']],
+ e:'12 % 2: 12 shared by 2 is 6 each, 0 left, so even. 7 % 2: 3 each, 1 left, so odd.',w:'Reading % as “percent”. In code it means remainder.'},
+'pseudo':{p:[['Sequence','do this, then this, then this'],['Selection','IF: choose one path'],['Iteration','FOR or WHILE: repeat'],['INPUT / OUTPUT','something goes in or comes out'],['FOR','repeat for each item in a list'],['WHILE','repeat as long as something is true']],
+ e:'FOR each student: IF mark >= 50 THEN OUTPUT "Pass" ELSE OUTPUT "Fail" END IF. END FOR. This has a loop with a choice inside it.',w:'Forgetting END IF or END FOR. The reader cannot see where the inside stops.'},
+'salary':{p:[['base','the salary before anything is added'],['bonus','for years: 5 or more gets 10%, 3 or 4 gets 5%'],['extra','for rating: 4 or more gets 15%, 3 gets 10%'],['total','base + bonus + extra'],['tax','taken from the total']],
+ e:'Base 40,000, 5 years, rating 4. Bonus 4,000. Extra 6,000. Total 50,000. It is not more than 50,000, so tax is 10%, which is 5,000. Final: 45,000.',w:'Thinking the computer checks every ELSE IF. It stops at the first true one and skips the rest.'},
+'variables':{p:[['let','make a box that can change'],['age','the name on the box'],['=','put the right side into the left side'],['20','what is inside'],['age = age + 1','take what is in age, add 1, put it back']],
+ e:'let coins = 3; coins = coins + 2; Now coins is 5. You write let only the first time.',w:'Writing let again on the second line. The box already exists, so the computer gives an error.'},
+'types':{p:[['25','number: you can do maths with it'],['"25"','string: it is only words'],['true','boolean: a yes or no answer'],['let empty;','undefined: nothing put in yet'],['null','empty on purpose']],
+ e:'5 + 5 is 10. "5" + "5" is "55", because two strings are joined, not added.',w:'Writing "true" with quotes. That is a word, not a yes or no value.'},
+'scope':{p:[['{ }','the walls of a room'],['let inside { }','a box that stays in that room'],['let outside { }','a box in the yard. Everyone can see it'],['no let','use the box that already exists']],
+ e:'let x = 1; if (true) { let x = 9; } Now x outside is still 1. The 9 was in a different box, and that box is gone.',w:'Writing let inside when you wanted to change the outside box.'},
+'operators':{p:[['%','remainder: 10 % 3 is 1'],['**','power: 2 ** 3 is 2 × 2 × 2 = 8'],['=','put in the box'],['==','same value?'],['===','same value and same kind?'],['c++','add 1 to c']],
+ e:'To enter a club you need a ticket AND an ID: hasTicket && hasID. To pay you can use cash OR MoMo: hasCash || hasMoMo.',w:'Writing one = in an if. One = puts a value in. Use === to ask a question.'},
+'if-else':{p:[['if ( )','the question goes in these'],['{ }','what to do when it is true'],['else if','the next question, only if the first was false'],['else','everything that is left. It has no question'],['? :','the short way: question ? yes : no']],
+ e:'Mark 85: is it 80 or more? Yes, so “A”, and it stops. Mark 65: 80 or more? No. 50 or more? Yes, so “Pass”.',w:'Asking >= 50 before >= 80. Then 85 gives “Pass”, because the first true answer wins. Put the biggest number first.'},
+'calculator':{p:[['switch (sign)','look at what is in sign'],['case "+":','if it is "+", start here'],['return','give the answer and leave'],['break','leave the switch. Needed if there is no return'],['default','nothing matched']],
+ e:'It is like a remote control. Press 1 for GTV, press 2 for TV3. Any other button: no signal.',w:'Writing ; after case "-" in place of : or forgetting the quote marks around the sign.'},
+'church':{p:[['[ ]','a list'],['{ name: "Kofi", … }','one person, with labels'],['for (const p of people)','take each person. Call that person p'],['p.age','the age of that person'],['&&','both must be true'],['sum = sum + p.age','add this age to the money box']],
+ e:'Small steps help. First change only false and press Run. Two lines turn to Yes. Then write the count check and Run again.',w:'Putting the count check inside the loop. It must come after the loop ends, just before return sum / count.'},
+'trace':{p:[['yellow line','the line that just ran'],['yellow box','the value that just changed'],['Go back','undo one line and look again']],
+ e:'Get a pen and paper. Write sum and count. Before each press, write your guess. This is how programmers find bugs.',w:'Pressing Next very fast. The learning is in the guess.'}
+};
+
+/* ---------- DEMOS that play like a video: [code, what to say, what the screen shows] ---------- */
+const D={
+'first-program':['Show your town on the screen',[
+ ['','We want the computer to show the word Accra.'],['console.log','First, write console.log. It means “show this”.'],['console.log()','Open and close the round brackets.'],['console.log("Accra")','Put the word inside, with quote marks on both sides.'],['console.log("Accra");','End with ; and press Run.'],['console.log("Accra");','The screen shows the word without the quote marks.','Accra']]],
+'cart':['Fix a broken machine like yours',[
+ ['function area(length, width) {\n  return 0;\n}\n\nconsole.log(area(5, 4));','This machine should find the area of a room. 5 times 4 is 20.'],
+ ['function area(length, width) {\n  return 0;\n}\n\nconsole.log(area(5, 4));','But we press Run and it says 0. Why? Look at line 2.','0'],
+ ['function area(length, width) {\n  return ;\n}\n\nconsole.log(area(5, 4));','Line 2 always sends out 0. So delete the 0. Keep return and the ;'],
+ ['function area(length, width) {\n  return length;\n}\n\nconsole.log(area(5, 4));','Write the first name from line 1: length.'],
+ ['function area(length, width) {\n  return length * ;\n}\n\nconsole.log(area(5, 4));','Now a star. It means times.'],
+ ['function area(length, width) {\n  return length * width;\n}\n\nconsole.log(area(5, 4));','Then the second name: width.'],
+ ['function area(length, width) {\n  return length * width;\n}\n\nconsole.log(area(5, 4));','Run it. 5 went into length, 4 went into width, and 20 came out.','20'],
+ ['function area(length, width) {\n  return length * width;\n}\n\nconsole.log(area(10, 3));','Test it again with other numbers. We change only the last line. It still works.','30'],
+ ['function area(length, width) {\n  return length * width;\n}\n\nconsole.log(area(10, 3));','Your turn. Your names are price and quantity. Do the same on line 2.','30']]],
+'pseudo':['Turn a plan into code',[
+ ['// IF age >= 18 THEN\n//   OUTPUT "Adult"\n// ELSE\n//   OUTPUT "Minor"\n// END IF','This is the plan. Now we change it into JavaScript, one line at a time.'],
+ ['let age = 20;\n','INPUT age becomes a box called age.'],['let age = 20;\nif (age >= 18) {\n}','IF … THEN becomes if, with the question in ( ) and then { }.'],
+ ['let age = 20;\nif (age >= 18) {\n  console.log("Adult");\n}','OUTPUT becomes console.log.'],['let age = 20;\nif (age >= 18) {\n  console.log("Adult");\n} else {\n  console.log("Minor");\n}','ELSE becomes else. END IF becomes the last }.'],
+ ['let age = 20;\nif (age >= 18) {\n  console.log("Adult");\n} else {\n  console.log("Minor");\n}','Run it. 20 is 18 or more, so it shows Adult.','Adult']]],
+'variables':['Make a number go up',[
+ ['let coins = 3;','Make a box called coins. Put 3 in it.'],['let coins = 3;\ncoins','We get 2 more coins. Write the name of the box. No let this time.'],['let coins = 3;\ncoins = coins','Then = and the name again. The right side means “what is in the box now”, so 3.'],['let coins = 3;\ncoins = coins + 2;','Add 2. The right side is 3 + 2, which is 5. That 5 goes back into the box.'],['let coins = 3;\ncoins = coins + 2;\nconsole.log(coins);','Show what is in the box.'],['let coins = 3;\ncoins = coins + 2;\nconsole.log(coins);','It shows 5. Your turn: do it with lessons, and add 1.','5']]],
+'types':['Words or a real yes?',[
+ ['let shopOpen = "false";','Somebody wrote false with quote marks.'],['let shopOpen = "false";\nconsole.log(typeof shopOpen);','Ask the computer what kind it is, with typeof.'],['let shopOpen = "false";\nconsole.log(typeof shopOpen);','It says string. That means words. We wanted a boolean.','string'],['let shopOpen = false;\nconsole.log(typeof shopOpen);','Take away both quote marks.'],['let shopOpen = false;\nconsole.log(typeof shopOpen);','Now it says boolean. Do the same for isPassed.','boolean']]],
+'scope':['One box or two?',[
+ ['let light = "off";','Make a box called light. It holds off.'],['let light = "off";\n{\n  let light = "on";\n}','Inside the { } we write let again. This makes a second box with the same name.'],['let light = "off";\n{\n  let light = "on";\n}\nconsole.log(light);','Outside, we ask for light. Which box do we see?'],['let light = "off";\n{\n  let light = "on";\n}\nconsole.log(light);','We see the outside box. It is still off. The inside box is gone.','off'],['let light = "off";\n{\n  light = "on";\n}\nconsole.log(light);','Delete the word let on the inside. Now there is only one box.'],['let light = "off";\n{\n  light = "on";\n}\nconsole.log(light);','It shows on. One small word made the difference.','on']]],
+'if-else':['Add a middle choice',[
+ ['function water(temp) {\n  if (temp >= 100) {\n    return "steam";\n  } else {\n    return "ice";\n  }\n}\nconsole.log(water(25));','This says if water is steam or ice. But at 25 degrees, water is not ice.'],['function water(temp) {\n  if (temp >= 100) {\n    return "steam";\n  } else {\n    return "ice";\n  }\n}\nconsole.log(water(25));','It says ice, because there are only two choices.','ice'],
+ ['function water(temp) {\n  if (temp >= 100) {\n    return "steam";\n  } else if (temp > 0) {\n  } else {\n    return "ice";\n  }\n}\nconsole.log(water(25));','Go between the two parts. Write else if, with the new question.'],
+ ['function water(temp) {\n  if (temp >= 100) {\n    return "steam";\n  } else if (temp > 0) {\n    return "liquid";\n  } else {\n    return "ice";\n  }\n}\nconsole.log(water(25));','Write the answer for this path.'],
+ ['function water(temp) {\n  if (temp >= 100) {\n    return "steam";\n  } else if (temp > 0) {\n    return "liquid";\n  } else {\n    return "ice";\n  }\n}\nconsole.log(water(25));','Now it says liquid. Your turn: add the Pass path in the same place.','liquid']]],
+'calculator':['Add a case to a switch',[
+ ['function light(colour) {\n  switch (colour) {\n    case "red":\n      return "Stop";\n    default:\n      return "Unknown";\n  }\n}\nconsole.log(light("green"));','A traffic light machine. It knows red only.'],['function light(colour) {\n  switch (colour) {\n    case "red":\n      return "Stop";\n    default:\n      return "Unknown";\n  }\n}\nconsole.log(light("green"));','We ask about green. It says Unknown.','Unknown'],
+ ['function light(colour) {\n  switch (colour) {\n    case "red":\n      return "Stop";\n    case "green":\n    default:\n      return "Unknown";\n  }\n}\nconsole.log(light("green"));','Above default, add a new case. Use quote marks, and end the line with :'],
+ ['function light(colour) {\n  switch (colour) {\n    case "red":\n      return "Stop";\n    case "green":\n      return "Go";\n    default:\n      return "Unknown";\n  }\n}\nconsole.log(light("green"));','Under it, write what to return.'],
+ ['function light(colour) {\n  switch (colour) {\n    case "red":\n      return "Stop";\n    case "green":\n      return "Go";\n    default:\n      return "Unknown";\n  }\n}\nconsole.log(light("green"));','Now it says Go. Your turn: add "-", then Run. Then "*", then Run. Then "/".','Go']]],
+'church':['A smaller program with the same idea',[
+ ['const items = [\n  { colour: "red",  price: 10 },\n  { colour: "blue", price: 99 },\n  { colour: "red",  price: 2 }\n];','We have 3 items. We want to add the prices of items that are red AND cost 5 or more.'],
+ ['const items = [\n  { colour: "red",  price: 10 },\n  { colour: "blue", price: 99 },\n  { colour: "red",  price: 2 }\n];\nlet sum = 0;','Start the sum at 0.'],
+ ['const items = [\n  { colour: "red",  price: 10 },\n  { colour: "blue", price: 99 },\n  { colour: "red",  price: 2 }\n];\nlet sum = 0;\nfor (const i of items) {\n}','Take each item, one by one. Call it i.'],
+ ['const items = [\n  { colour: "red",  price: 10 },\n  { colour: "blue", price: 99 },\n  { colour: "red",  price: 2 }\n];\nlet sum = 0;\nfor (const i of items) {\n  if (i.colour === "red") {\n  }\n}','First half of the question: is the colour red? Use three = signs.'],
+ ['const items = [\n  { colour: "red",  price: 10 },\n  { colour: "blue", price: 99 },\n  { colour: "red",  price: 2 }\n];\nlet sum = 0;\nfor (const i of items) {\n  if (i.colour === "red" && i.price >= 5) {\n  }\n}','Then && and the second half: is the price 5 or more? Both must be true.'],
+ ['const items = [\n  { colour: "red",  price: 10 },\n  { colour: "blue", price: 99 },\n  { colour: "red",  price: 2 }\n];\nlet sum = 0;\nfor (const i of items) {\n  if (i.colour === "red" && i.price >= 5) {\n    sum = sum + i.price;\n  }\n}\nconsole.log(sum);','If both are true, add the price. After the loop, show the sum.'],
+ ['const items = [\n  { colour: "red",  price: 10 },\n  { colour: "blue", price: 99 },\n  { colour: "red",  price: 2 }\n];\nlet sum = 0;\nfor (const i of items) {\n  if (i.colour === "red" && i.price >= 5) {\n    sum = sum + i.price;\n  }\n}\nconsole.log(sum);','It shows 10. Blue was skipped, and 2 was too small. Your question is: gender is man AND age is 18 or more.','10']]]
+};
+
+/* ---------- QUIZ QUESTIONS: [lesson, question, right answer, [wrong answers], why] ---------- */
+const Q=[
+[1,'What is programming?','Giving a computer instructions',['Fixing a broken screen','Typing very fast','Buying software'],'A program is a list of instructions the computer follows.'],
+[1,'Who led the work on COBOL, the business language?','Grace Hopper',['Ada Lovelace','John McCarthy','Brendan Eich'],'Grace Hopper led COBOL. McCarthy led Lisp.'],
+[1,'What was Fortran mainly made for?','Scientific computing',['Websites','Phone games','Drawing pictures'],'John Backus led Fortran for science.'],
+[1,'You study loops and variables first, not one special language. Which way is this?','Learning by concept',['Learning by language','Learning by history','Learning by copying'],'Concepts work in every language.'],
+[1,'What appeared in the 1990s and made JavaScript and PHP useful?','The World Wide Web',['The Jacquard machine','The Analytical Engine','COBOL'],'They were made with web applications in mind.'],
+[2,'A problem is a gap between what?','What you have now and what you want',['Two computers','A teacher and a student','Input and a keyboard'],'Close the gap and you solve the problem.'],
+[2,'What is the first step in solving a problem?','Identify the problem',['Choose a solution','Implement the solution','Generate alternatives'],'You cannot fix what you do not understand.'],
+[2,'You list 20 ideas and judge none of them yet. What is this called?','Brainstorming',['Inference','Evaluation','Testing'],'First make ideas. Judge them later.'],
+[2,'Which thinking checks if an idea will really work?','Critical thinking',['Creative thinking','Reverse thinking','Fast thinking'],'Critical thinking tests ideas. Creative thinking makes them.'],
+[2,'What is the last of the 7 steps?','Review and reflect',['Implement the solution','Gather information','Evaluate the options'],'At the end, ask: did it work, and what did I learn?'],
+[3,'What is the right order?','Define, plan, code, test, document',['Code, plan, define, test, document','Plan, code, define, document, test','Define, code, plan, document, test'],'Know the problem, plan it, then code it.'],
+[3,'Flowcharts and pseudocode belong to which step?','Planning the solution',['Testing the program','Documenting the program','Defining the problem'],'They are plans you make before coding.'],
+[3,'You test one small function alone. What is this called?','Unit testing',['Integration testing','System design','Documenting'],'A unit is one small part.'],
+[3,'You test the cart program with a price of 0. What kind of test is this?','An edge case',['A comment','A flowchart','A user manual'],'Edge cases are strange or extreme values.'],
+[3,'Why do we write comments in code?','To explain the code to people',['To make the code run faster','To fix mistakes automatically','To hide the code'],'The computer skips comments. People read them.'],
+[4,'What does “finite” mean for an algorithm?','It must stop',['It must be long','It must use numbers','It must be in English'],'An algorithm that never ends gives no answer.'],
+[4,'Binary search works only if the list is…','sorted',['short','full of words','made of even numbers'],'You can throw away half only when the list is in order.'],
+[4,'Which algorithm compares neighbours and swaps them?','Bubble sort',['Quick sort','Linear search','Binary search'],'Big values move along one swap at a time.'],
+[4,'In quick sort, what is the pivot?','The item you split the others around',['The first swap','The last answer','The number of items'],'Smaller items go before it, bigger ones after it.'],
+[4,'sum is 120 and count is 3. What is the average?','40',['360','123','117'],'Divide sum by count: 120 ÷ 3 = 40.'],
+[5,'Which shape is used for a yes or no question?','Diamond',['Oval','Rectangle','Parallelogram'],'A diamond is a decision with two ways out.'],
+[5,'Which shape shows input or output?','Parallelogram',['Diamond','Oval','Rectangle'],'Reading and printing use this leaning box.'],
+[5,'Which shape shows Start and End?','Oval',['Rectangle','Diamond','Arrow'],'Ovals open and close the chart.'],
+[5,'What is 9 % 2?','1',['0','4','4.5'],'2 goes into 9 four times, and 1 is left. So 9 is odd.'],
+[5,'Which one is a good flowchart rule?','Use one Start and one End',['Use a new shape each time','Write long sentences','Let the arrows cross everywhere'],'Simple charts are easy to follow.'],
+[6,'Can a computer run pseudocode?','No, it is a plan for people',['Yes, always','Yes, but only in Python','Yes, but slowly'],'You must first change it into a real language.'],
+[6,'FOR each student … END FOR. What is this?','Iteration',['Selection','Sequence','Output'],'Iteration means repeating.'],
+[6,'IF … THEN … ELSE … END IF. What is this?','Selection',['Iteration','Sequence','Input'],'It selects one path.'],
+[6,'Total salary is exactly 50000. The rule says IF total > 50000 THEN tax = 20. Is the tax 20?','No, 50000 is not more than 50000',['Yes, because it is equal','Yes, because it is a big number'],'> means more than. To include 50000 you need >=.'],
+[6,'What is a weak point of pseudocode?','There is no one standard way to write it',['It only works in JavaScript','It needs the internet','It cannot show steps'],'Two people can write it in different ways.'],
+[7,'A value will never be replaced. Which word do you use?','const',['let','var','if'],'const is a locked box.'],
+[7,'What kind of data is "25", with the quotes?','String',['Number','Boolean','Null'],'Quotes make it words.'],
+[7,'What does 5 === "5" give?','false',['true','5','an error'],'=== also checks the kind. One is a number, one is a string.'],
+[7,'let age = 17; What does age >= 18 ? "Adult" : "Minor" give?','"Minor"',['"Adult"','true','17'],'17 is not 18 or more, so it takes the part after the colon.'],
+[7,'Which part of a website is JavaScript?','The behaviour, what it does',['The structure, the bones','The colours, the clothes','The internet cable'],'HTML is structure, CSS is style, JavaScript is behaviour.'],
+[7,'let c = 5; c = c + 2; What is in c?','7',['5','2','52'],'Take 5, add 2, and put 7 back in the box.'],
+[7,'Which sign means AND?','&&',['||','!','=='],'With &&, both sides must be true.']
+];
+
+/* ---------- PROGRAMS TO WATCH: go() gives one step for each line that runs ---------- */
+const T=[
+{n:'Church program',src:`const people = [\n  { name: "Kofi",  gender: "man",   age: 40 },\n  { name: "Ama",   gender: "woman", age: 35 },\n  { name: "Yao",   gender: "man",   age: 30 },\n  { name: "Kwame", gender: "man",   age: 12 },\n  { name: "Kojo",  gender: "man",   age: 50 }\n];\nlet sum = 0;\nlet count = 0;\n\nfor (const p of people) {\n  if (p.gender === "man" && p.age >= 18) {\n    sum = sum + p.age;\n    count = count + 1;\n  }\n}\n\nconsole.log(sum / count);`,
+ *go(){const P=[['Kofi','man',40],['Ama','woman',35],['Yao','man',30],['Kwame','man',12],['Kojo','man',50]];let sum,count,p;
+  const v=()=>({person:p?`${p[0]}, ${p[2]}`:undefined,sum,count});
+  yield[1,v(),'The list of 5 people is ready.'];sum=0;yield[8,v(),'A box called sum is made. It holds 0.'];count=0;yield[9,v(),'A box called count is made. It holds 0.'];
+  for(p of P){yield[11,v(),`The loop takes ${p[0]}.`];const m=p[1]==='man',a=p[2]>=18;
+   yield[12,v(),m&&a?`${p[0]} is a man, and ${p[2]} is 18 or more. True, so go inside.`:!m?`${p[0]} is not a man. False, so skip the inside.`:`${p[0]} is a man, but ${p[2]} is less than 18. False, so skip the inside.`];
+   if(m&&a){const o=sum;sum+=p[2];yield[13,v(),`${o} + ${p[2]} = ${sum}. Put ${sum} in sum.`];count++;yield[14,v(),`One more man. count is now ${count}.`]}}
+  p=null;yield[11,v(),'Nobody is left, so the loop ends.'];yield[18,v(),`${sum} ÷ ${count} = ${sum/count}. Show it on the screen.`,String(sum/count)]}},
+{n:'Make a choice',src:`let mark = 65;\nlet result;\n\nif (mark >= 80) {\n  result = "A";\n} else if (mark >= 50) {\n  result = "Pass";\n} else {\n  result = "Fail";\n}\n\nconsole.log(result);`,
+ *go(){yield[1,{mark:65},'mark holds 65.'];yield[2,{mark:65,result:'undefined'},'result is made, but nothing is in it yet. That is undefined.'];yield[4,{mark:65,result:'undefined'},'Is 65 >= 80? No. Go to the next question.'];yield[6,{mark:65,result:'undefined'},'Is 65 >= 50? Yes. Go inside.'];yield[7,{mark:65,result:'"Pass"'},'Put "Pass" in result. The else part is skipped.'];yield[12,{mark:65,result:'"Pass"'},'Show result on the screen.','Pass']}},
+{n:'Swap two boxes',src:`let a = 5;\nlet b = 2;\n\n// a helper box, so we do not lose 5\nlet temp = a;\na = b;\nb = temp;\n\nconsole.log(a, b);`,
+ *go(){yield[1,{a:5},'a holds 5.'];yield[2,{a:5,b:2},'b holds 2.'];yield[5,{a:5,b:2,temp:5},'Copy a into temp. Now 5 is safe.'];yield[6,{a:2,b:2,temp:5},'Copy b into a. Now a is 2.'];yield[7,{a:2,b:5,temp:5},'Copy temp into b. Now b is 5.'];yield[9,{a:2,b:5,temp:5},'They swapped. Bubble sort does this many times.','2 5']}}
+];
+
+/* ---------- drawing the slides ---------- */
+const K={
+"first-program": "The computer does what you wrote, not what you meant.",
+"history": "Each new need made a new kind of language.",
+"problem-steps": "Understand first. Fix later.",
+"two-thinkings": "First make ideas. Then check them.",
+"five-steps": "Define, plan, code, test, document.",
+"machine": "In at ( ). Out at return.",
+"cart": "Use the names price and quantity, not fixed numbers.",
+"algorithm": "Clear steps, right order, and it must stop.",
+"walk": "Average is sum ÷ count.",
+"search": "Binary is faster, but the list must be sorted.",
+"sorting": "No swaps in a whole round means finished.",
+"symbols": "Question? Use a diamond.",
+"flow-even": "0 left is even. 1 left is odd.",
+"pseudo": "Pseudocode is for people, not computers.",
+"salary": "The first true answer wins.",
+"variables": "Use const first. Use let if it must change.",
+"types": "Quotes make it words.",
+"scope": "let makes a new box. No let uses the old box.",
+"operators": "AND needs both. OR needs one.",
+"if-else": "Ask the biggest number first.",
+"calculator": "One case for each choice.",
+"church": "Loop, check, add. Then divide.",
+"trace": "Follow it by hand and you will understand it."
+};
+const E={
+"problem-steps": "Problems can be technical (the Wi-Fi is down), logical (a puzzle) or real-world (long queues at a clinic).",
+"algorithm": "A good algorithm has 5 things: input, output, preciseness (clear), finiteness (it stops) and effectiveness (each step can be done).",
+"sorting": "Quick sort is another way. Pick one number, the pivot. Put smaller ones before it and bigger ones after it, then do the same to each side. It is usually faster on long lists.",
+"symbols": "Printing on the screen is output, so it uses a parallelogram, not a rectangle.",
+"variables": "On a website, HTML is the bones, CSS is the clothes and JavaScript is the muscles and brain.",
+"if-else": "The short way, called ternary: age >= 18 ? \"Adult\" : \"Minor\"",
+"calculator": "10 divided by 0 has no answer, so return the words \"Cannot divide by 0\".",
+"church": "Loops come in the next lesson, so the for line is already written."
+};
+const note=id=>{const n=N[id];return n?`<p class="keep">Remember: ${esc(K[id])}</p>${D[id]?'<details class="watch"><summary>Watch a demo</summary><div class="demo"></div></details>':''}<details><summary>More help</summary><div class="note">${E[id]?`<p class="ex">${esc(E[id])}</p>`:''}<h3>Piece by piece</h3><dl>${n.p.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><h3>Example</h3><p>${esc(n.e)}</p><h3>Common mistake</h3><p>${esc(n.w)}</p></div></details>`:''};
+const deck=$('#deck'), has=s=>s.code||s.order||s.pick||s.fn;
+deck.innerHTML=S.map(s=>`<section class="slide" id="s-${s.id}">`+(has(s)?`<div class="two"><div><p class="from">${s.l<8?`Lesson ${s.l}: ${names[s.l]}`:'All 7 lessons'}</p><h2>${s.h}</h2>${s.t}<button class="jump main">Go to the practice</button>${note(s.id)}</div><div class="panel"></div></div>`:'')+`</section>`).join('');
+$('#s-start').innerHTML=`<h1>Learn programming by doing it</h1><p>7 free lessons in simple words. Tap a box to begin. It turns yellow when you finish.</p><ol class="flow" id="map"></ol><p id="score"></p><div id="inst"></div>`;
+$('#s-coming').innerHTML=`<h2>Well done. What comes next?</h2><p>Next lesson: loops and functions. You already used both. The church program has a loop, and the calculator is a function.</p><h3>Answer these out loud</h3><ul><li>Why do we plan before we code?</li><li>Why do we test with 0 and with an empty list?</li><li>What is the difference between <code>==</code> and <code>===</code>?</li><li>When do you use <code>const</code>, and when <code>let</code>?</li></ul><p><a href="/">More from Selorm</a></p>`;
+
+const finish=id=>{done.add(id);save('ppsDone',[...done]);score()};
+const say=(p,t,ok)=>{const m=$('.msg',p);m.textContent=t;m.className='msg '+(ok===true?'good':ok===false?'wrong':'')};
+function score(){
+  $('#map').innerHTML='<li><button class="oval" data-go="first-program">Start</button></li>'+names.slice(1,9).map((n,i)=>{const a=S.filter(s=>s.l===i+1&&has(s)),d=a.filter(s=>done.has(s.id)).length;return `<li><button data-go="${a[0].id}" class="${d===a.length?'full':''}">${n}<small>${d} of ${a.length} done</small></button></li>`}).join('')+'<li><button class="oval" data-go="coming">End</button></li>';
+  const all=S.filter(has);$('#score').textContent=`You finished ${all.filter(s=>done.has(s.id)).length} of ${all.length} practices.`;
+}
+const shuffle=a=>{a=[...a];do for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}while(a.every((v,i)=>v===i));return a};
+
+function order(s,p){
+  const it=s.order.items,mix=shuffle(it.map((_,i)=>i));let k=0;
+  const draw=()=>{p.innerHTML=`<p class="task">${s.order.task}</p><ol class="done">${it.slice(0,k).map(x=>`<li>${x}</li>`).join('')}</ol><div class="pool">${mix.filter(i=>i>=k).map(i=>`<button data-i="${i}">${it[i]}</button>`).join('')}</div><p class="msg" aria-live="polite"></p>`;
+    if(k===it.length){p.insertAdjacentHTML('beforeend','<div class="row"><button class="quiet" data-again>Do it again</button></div>');say(p,'Correct. That is the right order.',true);finish(s.id)}};
+  p.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('again'in b.dataset){order(s,p);return}
+    if(+b.dataset.i===k){k++;draw();if(k<it.length){say(p,'Yes. What comes next?',true);$('.pool button',p).focus({preventScroll:true})}}else say(p,'Not yet. Something else comes first.',false)};
+  draw();
+}
+function pick(s,p){
+  let k=0,miss=0;const it=s.pick.items;
+  const draw=()=>{const [q,,,o]=it[k];p.innerHTML=`<p>${s.pick.task} (${k+1} of ${it.length})</p><p class="task">${esc(q)}</p><div class="row">${(o||s.pick.opts).map((x,i)=>`<button data-i="${i}">${x}</button>`).join('')}</div><p class="msg" aria-live="polite"></p><div class="row"></div>`};
+  p.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if('next'in b.dataset){k++;draw();$('.row button',p).focus({preventScroll:true});return}
+    if('again'in b.dataset){pick(s,p);return}
+    if(+b.dataset.i===it[k][1]){p.querySelectorAll('[data-i]').forEach(x=>{x.disabled=x!==b});const last=k===it.length-1;
+      say(p,'Correct. '+it[k][2]+(last?(miss?` You finished with ${miss} wrong ${miss>1?'tries':'try'}.`:' You got them all first time.'):''),true);
+      p.lastElementChild.innerHTML=last?'<button class="quiet" data-again>Do it again</button>':'<button class="main" data-next>Next question</button>';if(last)finish(s.id)}
+    else if(!$('[data-next],[data-again]',p)){miss++;b.disabled=true;say(p,'Not that one. Try another.',false)}};
+  draw();
+}
+
+/* Code runs in a separate worker, so a mistake or an endless loop cannot break the page. */
+function run(code,tests,cb){
+  const pre='const __out=[];const console={log:(...a)=>{const s=a.map(x=>typeof x==="object"&&x!==null?JSON.stringify(x):String(x)).join(" ");if(__out.push(s)<200)postMessage({o:s})}};(function(){\n';
+  const post='\n;'+tests.map(([t],i)=>`{let r=false;try{r=!!(${t})}catch(e){}postMessage({t:${i},r})}`).join('')+'postMessage({end:1})})();';
+  const url=URL.createObjectURL(new Blob([pre+code+post],{type:'text/javascript'})),w=new Worker(url),out=[],res=[];
+  let over=false;const stop=err=>{if(over)return;over=true;clearTimeout(tm);w.terminate();URL.revokeObjectURL(url);cb(out,res,err)};
+  const tm=setTimeout(()=>stop('Your code never stopped, so I stopped it. Remember: an algorithm must finish.'),2500);
+  w.onmessage=({data:d})=>{if('o'in d)out.push(d.o);else if('t'in d)res[d.t]=d.r;else stop()};
+  w.onerror=e=>{e.preventDefault();const n=Math.min(e.lineno-1,code.split('\n').length);stop((n>0?`Look near line ${n}. `:'')+'The computer says: '+(e.message||'there is a mistake').replace(/^Uncaught /,''))};
+}
+function code(s,p){
+  const c=s.code,rows=src=>Math.min(20,Math.max(5,src.split('\n').length+1));
+  p.innerHTML=`<p class="task">${c.task}</p><textarea id="c-${s.id}" aria-label="Your code" spellcheck="false" autocapitalize="off" autocomplete="off" rows="${rows(c.src)}"></textarea><div class="row"><button class="main" data-a="run">Run</button><button class="quiet" data-a="hint">Hint</button><button class="quiet" data-a="ans">Show answer</button><button class="quiet" data-a="reset">Start over</button></div><pre class="out" aria-live="polite"><i>What the computer says will show here.</i></pre><ul class="checks"></ul><p class="msg" aria-live="polite"></p>`;
+  let before=null;const ta=$('textarea',p);ta.value=drafts[s.id]??c.src;
+  const keep=()=>{if(before!==null)return;drafts[s.id]=ta.value;save('ppsCode',drafts)};ta.oninput=keep;
+  const go=()=>{const src=ta.value;run(src,c.tests,(out,res,err)=>{
+    $('.out',p).textContent=out.join('\n')+(err?(out.length?'\n':'')+err:'')||'(nothing was shown)';
+    $('.checks',p).innerHTML=c.tests.map((t,i)=>`<li class="${res[i]?'good':'wrong'}">${res[i]?'Yes':'Not yet'}: ${esc(t[1])}</li>`).join('');
+    const ok=!err&&c.tests.every((_,i)=>res[i]);say(p,ok?'It works. Well done.':err?'There is a mistake in the code. Fix it and run again.':'Close. Fix the “Not yet” lines and run again.',ok);if(ok){if(before===null)finish(s.id);else say(p,'The answer works. Now press “Back to my code” and type it yourself.',true)}})};
+  ta.onkeydown=e=>{if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();go()}};
+  p.onclick=e=>{const b=e.target.closest('button'),a=b?.dataset.a;if(!a)return;
+    if(a==='run')go();if(a==='hint')say(p,'Hint: '+c.hint);
+    if(a==='ans'){if(before===null){before=ta.value;ta.value=c.ans;b.textContent='Back to my code';say(p,'Read it slowly. Then go back and type it yourself.')}else{ta.value=before;before=null;b.textContent='Show answer';say(p,'')}}
+    if(a==='reset'){before=null;$('[data-a=ans]',p).textContent='Show answer';ta.value=c.src;keep();say(p,'')}};
+}
+
+function demo(s,box){
+  const [title,fr]=D[s.id],calm=matchMedia('(prefers-reduced-motion:reduce)').matches;let k=0,on=false,tm,slow=false;
+  box.innerHTML=`<h3>Demo: ${title}</h3><pre></pre><div class="out2"></div><p class="cap"></p><progress max="${fr.length}" value="1" aria-label="Demo progress"></progress><div class="row"><button class="main" data-d="play">Play</button><button data-d="back">Back</button><button data-d="fwd">Forward</button><button data-d="slow" aria-pressed="false">Slower</button></div>`;
+  const pre=$('pre',box),put=(c,at)=>{pre.innerHTML=at<0?esc(c)||' ':esc(c.slice(0,at))+'<u></u>'+esc(c.slice(at))};
+  // keep the box as tall as its longest code, so nothing jumps
+  pre.style.minHeight=`calc(${Math.max(...fr.map(f=>f[0].split('\n').length))}*1.5em + 28px)`;
+  const words=()=>{$('.cap',box).textContent=fr[k][1];$('progress',box).value=k+1};
+  const out=()=>{const o=fr[k][2];$('.out2',box).textContent=o===undefined?'':'Screen: '+o};
+  const still=()=>{clearTimeout(tm);words();out();put(fr[k][0],-1)};
+  const btn=()=>{$('[data-d=play]',box).textContent=on?'Pause':k===fr.length-1?'Play again':'Play'};
+  const stop=()=>{on=false;clearTimeout(tm);still();btn()};
+  const wait=(f,ms)=>{tm=setTimeout(()=>{if(S[cur].id!==s.id)stop();else f()},ms*(slow?1.9:1))};
+  const hold=()=>{out();put(fr[k][0],-1);wait(()=>{if(k<fr.length-1){k++;act()}else stop()},Math.max(2400,fr[k][1].split(' ').length*330))};
+  const act=()=>{words();$('.out2',box).textContent='';const a=k?fr[k-1][0]:'',b=fr[k][0];
+    if(calm||a===b||!k){hold();return}
+    let i=0;while(i<a.length&&i<b.length&&a[i]===b[i])i++;let j=0;while(j<a.length-i&&j<b.length-i&&a[a.length-1-j]===b[b.length-1-j])j++;
+    const end=b.slice(b.length-j);let del=a.slice(i,a.length-j);const add=b.slice(i,b.length-j);let n=0;if(del.length>20)del='';
+    const tick=()=>{if(del){del=del.slice(0,-1);put(b.slice(0,i)+del+end,i+del.length);wait(tick,90)}else if(n<add.length){n++;put(b.slice(0,i+n)+end,i+n);wait(tick,add[n-1]===' '?25:60)}else hold()};
+    wait(tick,900)};
+  box.onclick=e=>{const d=e.target.closest('button')?.dataset.d;if(!d)return;
+    if(d==='play'){if(on)stop();else{if(k===fr.length-1)k=0;on=true;btn();act()}}
+    if(d==='back'||d==='fwd'){on=false;k=Math.max(0,Math.min(fr.length-1,k+(d==='fwd'?1:-1)));still();btn()}
+    if(d==='slow'){slow=!slow;e.target.setAttribute('aria-pressed',slow);e.target.textContent=slow?'Normal speed':'Slower'}};
+  still();
+  const det=box.closest('details');det.ontoggle=()=>{if(det.open){if(!on)$('[data-d=play]',box).click()}else if(on)stop()};
+}
+
+const F={
+machine(s,p){
+  p.innerHTML=`<p class="task">Challenge: make the machine give exactly 100.</p><div class="three"><label for="mp">price goes in<input id="mp" type="number" min="0" value="20" inputmode="decimal"></label><label for="mq">quantity goes in<input id="mq" type="number" min="0" value="3" inputmode="numeric"></label></div><pre class="mach"></pre><div class="big"><div>comes out<span></span></div></div><p class="msg" aria-live="polite"></p>`;
+  const draw=()=>{const a=+$('#mp').value||0,b=+$('#mq').value||0,t=a*b;
+    $('.mach',p).innerHTML=`<i>You write:</i>\ncalculateTotal(<span class="lit">${a}</span>, <span class="lit">${b}</span>)\n\n<i>Inside the machine:</i>\nprice    is <span class="lit">${a}</span>\nquantity is <span class="lit">${b}</span>\nreturn <span class="lit">${a}</span> * <span class="lit">${b}</span>;`;
+    $('.big span',p).textContent=t;if(t===100){say(p,`Yes. ${a} × ${b} is 100. You just used a function.`,true);finish(s.id)}else say(p,t<100?'Less than 100. Make a number bigger.':'More than 100. Make a number smaller.')};
+  p.oninput=draw;draw();
+},
+trace(s,p,which=0){
+  const t=T[which],steps=[...t.go()],lines=t.src.split('\n');let k=-1;
+  p.innerHTML=`<div class="row" style="margin-top:0">${T.map((x,i)=>`<button data-t="${i}" aria-pressed="${i===which}" class="${i===which?'':'quiet'}">${x.n}</button>`).join('')}</div><div class="vars"></div><p class="say" aria-live="polite"></p><div class="row"><button class="main" data-k="1">Next line</button><button class="quiet" data-k="-1">Go back</button><button class="quiet" data-k="0">Start again</button></div><pre class="tr">${lines.map(x=>`<span>${esc(x)||' '}</span>`).join('')}</pre><pre class="out"></pre>`;
+  const draw=()=>{const c=steps[k],was=steps[k-1]?.[1]||{};
+    p.querySelectorAll('.tr span').forEach((x,i)=>x.classList.toggle('run',!!c&&i===c[0]-1));
+    $('.say',p).textContent=c?`Step ${k+1} of ${steps.length}. ${c[2]}`:'Nothing has run yet. Press Next line.';
+    $('.vars',p).innerHTML=Object.entries(c?.[1]||{}).filter(e=>e[1]!==undefined).map(([n,v])=>`<div class="${was[n]!==v?'new':''}">${n}<span>${esc(v)}</span></div>`).join('')||'<p>No boxes yet.</p>';
+    const o=steps.slice(0,k+1).map(x=>x[3]).filter(Boolean);$('.out',p).innerHTML=o.length?esc(o.join('\n')):'<i>The screen is empty.</i>';
+    $('[data-k="1"]',p).disabled=k===steps.length-1;$('[data-k="-1"]',p).disabled=k<0;
+    if(which===0&&k===steps.length-1)finish(s.id)};
+  p.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.t){F.trace(s,p,+b.dataset.t);return}const d=+b.dataset.k;k=d?Math.max(-1,Math.min(steps.length-1,k+d)):-1;draw()};
+  draw();
+},
+quiz(s,p){
+  const any=a=>a[Math.random()*a.length|0],stat=load('ppsQuiz',{});let set,k,right,miss;
+  const show=()=>{const r=names.slice(1,8).map((n,i)=>[n,...(stat[i+1]||[0,0])]);$('#qstat').innerHTML=r.some(x=>x[2])?`<h3>All your quizzes so far</h3>${r.map(([n,a,b])=>`<div class="bar"><span>${n}</span><i><em style="width:${b?a/b*100:0}%"></em></i><span>${b?`${a} of ${b}`:'none yet'}</span></div>`).join('')}`:''};
+  const start=()=>{ // one from each lesson, then 3 more from anywhere
+    set=[1,2,3,4,5,6,7].map(l=>any(Q.filter(q=>q[0]===l)));while(set.length<10){const q=any(Q);if(!set.includes(q))set.push(q)}
+    set=shuffle(set);k=0;right=0;miss=[];ask()};
+  const ask=()=>{const q=set[k],o=shuffle([q[2],...q[3]]);p.innerHTML=`<p>Question ${k+1} of 10. Right so far: ${right}</p><p class="task">${esc(q[1])}</p><div class="pool">${o.map(x=>`<button data-o="${esc(x)}">${esc(x)}</button>`).join('')}</div><p class="msg" aria-live="polite"></p><div class="row"></div>`};
+  const end=()=>{const w=[...new Set(miss.map(q=>q[0]))].sort();
+    p.innerHTML=`<p class="task">You got</p><div class="big"><div><span>${right} of 10</span></div></div><p>${right===10?'Everything right. Take another mix to be sure.':right>7?'Very good. Only a little to read again.':right>4?'Good start. Read the lessons below, then try again.':'That is okay. This shows you where to study.'}</p>${w.length?`<h3>Read these again</h3><div class="row">${w.map(l=>`<button data-go="${S.find(x=>x.l===l).id}">Lesson ${l}: ${names[l]}</button>`).join('')}</div><h3>What you missed</h3><ul>${miss.map(q=>`<li>${esc(q[1])}<br><strong>${esc(q[2])}</strong></li>`).join('')}</ul>`:''}<div class="row"><button class="main" data-new>New quiz</button></div>`;finish(s.id)};
+  p.onclick=e=>{const b=e.target.closest('button');if(!b)return;
+    if('new'in b.dataset)start();else if('nx'in b.dataset){++k<10?ask():end();p.closest('.slide').scrollTop=0}
+    else if('o'in b.dataset){const q=set[k],ok=b.dataset.o===q[2],t=stat[q[0]]||=[0,0];t[1]++;if(ok){right++;t[0]++}else miss.push(q);save('ppsQuiz',stat);show();
+      p.querySelectorAll('[data-o]').forEach(x=>{x.disabled=true;if(x.dataset.o===q[2])x.classList.add('yes');else if(x===b)x.classList.add('no')});
+      say(p,(ok?'Correct. ':`Not this time. The answer is: ${q[2]}. `)+q[4],ok);
+      p.lastElementChild.innerHTML=`<button class="main" data-nx>${k<9?'Next question':'See my result'}</button>`;$('[data-nx]',p).focus()}};
+  p.innerHTML='<p class="task">Ready? Do not look at the slides.</p><div class="row"><button class="main" data-new>Start the quiz</button></div>';show();
+},
+walk(s,p){
+  const P=[['Kofi','man',40],['Ama','woman',35],['Yao','man',30],['Kwame','man',12],['Kojo','man',50]];let k=0,sum=0,count=0,text='sum and count start at 0. Press Next person.';
+  const draw=()=>{p.innerHTML=`<table><thead><tr><th>Name</th><th>Gender</th><th>Age</th></tr></thead><tbody>${P.map((r,i)=>`<tr class="${i===k-1&&k<6?'now':''}"><td>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td></tr>`).join('')}</tbody></table><div class="big"><div>sum<span>${sum}</span></div><div>count<span>${count}</span></div>${k>5?`<div>average<span>${sum/count}</span></div>`:''}</div><p aria-live="polite">${text}</p><div class="row"><button class="main" data-n>${k<5?'Next person':k===5?'Find the average':'Start again'}</button></div>`};
+  p.onclick=e=>{if(!e.target.closest('[data-n]'))return;
+    if(k>5){F.walk(s,p);return}
+    if(k<5){const [n,g,a]=P[k];if(g==='man'&&a>=18){sum+=a;count++;text=`${n} is a man and ${a} is 18 or more. Add ${a} to sum and 1 to count.`}else text=g!=='man'?`${n} is a woman. Skip her.`:`${n} is a man, but ${a} is less than 18. Skip him.`}
+    else{text=`Count is not 0, so divide: ${sum} ÷ ${count} = ${sum/count}. The average age is ${sum/count}.`;finish(s.id)}
+    k++;draw();$('[data-n]',p).focus({preventScroll:true})};draw();
+},
+search(s,p){
+  p.innerHTML=`<p class="task">Pick a secret number from 1 to 100. See how many looks each way needs.</p><label for="sn">Secret number<input id="sn" type="number" min="1" max="100" value="73" inputmode="numeric"></label><button class="main">Search for it</button><div id="sr" aria-live="polite"></div><p class="msg"></p>`;
+  $('button',p).onclick=()=>{const n=+$('#sn').value;if(!Number.isInteger(n)||n<1||n>100){say(p,'Use a whole number from 1 to 100.',false);return}
+    let lo=1,hi=100,g=[];for(;;){const m=(lo+hi)>>1;g.push(m);if(m===n)break;m<n?lo=m+1:hi=m-1}
+    $('#sr').innerHTML=`<div class="big"><div>One by one<span>${n}</span>look${n>1?'s':''}</div><div>Cut in half<span>${g.length}</span>look${g.length>1?'s':''}</div></div><p>Cut in half tried: ${g.join(', ')}</p>`;
+    say(p,n<g.length?'Here one by one was faster, because the number is near the start.':n===g.length?'A tie this time. Try a bigger number.':'Cutting in half was faster. Now try 1, and then 100.',true);finish(s.id)};
+},
+sorting(s,p){
+  let a=[5,2,8,1,4],i=0,sw=false,text='Compare the two yellow bars.',end=false,look=true;
+  const draw=()=>{p.innerHTML=`<p class="task">Do bubble sort yourself. Should the yellow bars swap?</p><div class="bars" role="img" aria-label="Numbers now: ${a.join(', ')}">${a.map((v,j)=>`<div class="${!end&&(j===i||j===i+1)?'cmp':''}" style="height:${v*11+12}%">${v}</div>`).join('')}</div><div class="row">${end?'<button class="quiet" data-r>Start again</button>':'<button data-s="1">Swap</button><button data-s="0">Leave them</button>'}</div><p class="msg" aria-live="polite"></p>`;say(p,text,look)};
+  p.onclick=e=>{const b=e.target.closest('button');if(!b)return;if('r'in b.dataset){F.sorting(s,p);return}
+    const need=a[i]>a[i+1];if(need!==(b.dataset.s==='1')){say(p,need?`${a[i]} is bigger than ${a[i+1]}, so they must swap.`:`${a[i]} is smaller than ${a[i+1]}, so they are fine.`,false);return}
+    text=need?`Yes. ${a[i]} is bigger, so it moves right.`:'Yes. They are already in order.';
+    if(need){[a[i],a[i+1]]=[a[i+1],a[i]];sw=true}
+    if(++i>a.length-2){if(!sw){end=true;text='A whole round with no swaps. The list is sorted.';finish(s.id)}else{text+=' New round, from the left.';i=0;sw=false}}
+    draw();$('button',p).focus({preventScroll:true})};draw();
+},
+even(s,p){
+  p.innerHTML=`<label for="en">Type a whole number<input id="en" type="number" value="7" step="1"></label><button class="main">Send it through</button><p class="msg" aria-live="polite"></p>
+<svg viewBox="0 0 400 440" role="img" aria-label="Flowchart: Start, input number, is number % 2 equal to 0. Yes leads to output Even, no leads to output Odd, then End.">
+<g class="w a"><path d="M200 42V70M200 112V138"/></g><g class="w y"><path d="M110 200H80V268M80 312V400H150"/></g><g class="w o"><path d="M290 200H320V268M320 312V400H250"/></g>
+<g data-n="a"><ellipse class="n" cx="200" cy="24" rx="52" ry="19"/><text x="200" y="29">Start</text></g>
+<g data-n="a"><path class="n" d="M130 70H290L270 112H110Z"/><text x="200" y="96">Input number</text></g>
+<g data-n="a"><path class="n" d="M200 138L290 200L200 262L110 200Z"/><text x="200" y="205">n % 2 == 0 ?</text></g>
+<g data-n="y"><path class="n" d="M30 268H150L132 312H12Z"/><text x="80" y="295">Output Even</text></g>
+<g data-n="o"><path class="n" d="M268 268H388L370 312H250Z"/><text x="320" y="295">Output Odd</text></g>
+<g data-n="a"><ellipse class="n" cx="200" cy="400" rx="52" ry="19"/><text x="200" y="405">End</text></g>
+<text x="92" y="188">Yes</text><text x="310" y="188">No</text></svg>`;
+  const seen=new Set();
+  $('button',p).onclick=()=>{const v=$('#en').value,n=+v;if(v===''||!Number.isInteger(n)){say(p,'Use a whole number, like 7 or 12.',false);return}
+    const k=n%2===0?'y':'o';p.querySelectorAll('svg [data-n]').forEach(g=>g.classList.toggle('on',g.dataset.n==='a'||g.dataset.n===k));
+    p.querySelectorAll('.w').forEach(g=>g.classList.toggle('on',g.classList.contains('a')||g.classList.contains(k)));
+    seen.add(k);if(seen.size>1)finish(s.id);
+    say(p,`${n} % 2 leaves ${Math.abs(n%2)}, so ${n} is ${k==='y'?'even':'odd'}.`+(seen.size<2?` Now try an ${k==='y'?'odd':'even'} number.`:''),true)};
+},
+salary(s,p){
+  p.innerHTML=`<p class="task">Challenge: make the final salary exactly 45,000.</p><div class="three">${[['b','Base salary',30000],['y','Years worked',2],['r','Rating (1 to 5)',3]].map(([i,l,v])=>`<label for="sl-${i}">${l}<input id="sl-${i}" type="number" min="0" value="${v}" inputmode="numeric"></label>`).join('')}</div><table id="st"></table><p class="msg" aria-live="polite"></p><div class="row"><button class="quiet">Hint</button></div>`;
+  const f=n=>n.toLocaleString('en',{maximumFractionDigits:2});
+  const draw=()=>{const [b,y,r]=['b','y','r'].map(i=>Math.max(0,+$('#sl-'+i).value||0));
+    const bp=y>=5?10:y>=3?5:0,pp=r>=4?15:r>=3?10:0,sb=b*bp/100,pb=b*pp/100,t=b+sb+pb,tx=t>50000?20:t>30000?10:5,fin=t-t*tx/100;
+    const L=[['IF years >= 5 THEN bonus = 10%',bp===10],['ELSE IF years >= 3 THEN bonus = 5%',bp===5],['ELSE bonus = 0%',bp===0],[''],['IF rating >= 4 THEN extra = 15%',pp===15],['ELSE IF rating >= 3 THEN extra = 10%',pp===10],['ELSE extra = 0%',pp===0],[''],['total = base + bonus + extra',1],[''],['IF total > 50000 THEN tax = 20%',tx===20],['ELSE IF total > 30000 THEN tax = 10%',tx===10],['ELSE tax = 5%',tx===5]];
+    $('#sal').innerHTML=L.map(([x,on])=>on?`<span class="lit">${esc(x)}</span>`:`<i>${esc(x)}</i>`).join('\n');
+    $('#st').innerHTML=[['Base salary',f(b)],['Bonus for years',f(sb)],['Bonus for rating',f(pb)],['Total',f(t)],[`Tax (${tx}%)`,f(t*tx/100)],['<b>Final salary</b>','<b>'+f(fin)+'</b>']].map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('');
+    if(Math.abs(fin-45000)<.005){say(p,'You did it. Final salary is 45,000.',true);finish(s.id)}else say(p,fin<45000?'Too low. Go higher.':'Too high. Go lower.')};
+  p.oninput=draw;$('button',p).onclick=()=>say(p,'Hint: try 5 years and a rating of 4. Then change only the base salary.');draw();
+}};
+S.forEach(s=>{const p=$('#s-'+s.id+' .panel');if(!p)return;s.code?code(s,p):s.order?order(s,p):s.pick?pick(s,p):F[s.fn](s,p)});
+S.forEach(s=>{const x=$('#s-'+s.id);const d=$('.demo',x);if(d)demo(s,d);const j=$('.jump',x);if(j)j.onclick=()=>$('.panel',x).scrollIntoView({block:'start'})});
+score();
+
+/* ---------- moving between slides ---------- */
+let cur=0;
+$('#nav').innerHTML=names.map((n,i)=>`<button data-go="${S.find(s=>s.l===i).id}">${i>0&&i<8?i+'. ':''}${n}</button>`).join('');
+const mark=()=>{const l=S[cur].l;[...$('#nav').children].forEach((b,i)=>{b.setAttribute('aria-current',i===l);if(i===l){const n=$('#nav');n.scrollLeft=b.offsetLeft-n.clientWidth/2+b.offsetWidth/2}});
+  $('#where').textContent=`Slide ${cur+1} of ${S.length}`;$('#prev').disabled=!cur;$('#next').disabled=cur===S.length-1;
+  [...deck.children].forEach((x,i)=>x.inert=i!==cur);
+  try{history.replaceState(null,'','#'+S[cur].id)}catch{}};
+const go=(i,smooth=true)=>{cur=Math.max(0,Math.min(S.length-1,i));deck.scrollTo({left:cur*deck.clientWidth,behavior:smooth&&!matchMedia('(prefers-reduced-motion:reduce)').matches?'smooth':'instant'});mark()};
+const fromHash=()=>S.findIndex(s=>s.id===location.hash.slice(1));
+let st;deck.addEventListener('scroll',()=>{clearTimeout(st);st=setTimeout(()=>{const i=Math.round(deck.scrollLeft/deck.clientWidth);if(i!==cur){cur=i;mark()}},120)});
+$('#prev').onclick=()=>go(cur-1);$('#next').onclick=()=>go(cur+1);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(S.findIndex(s=>s.id===b.dataset.go),false)});
+document.addEventListener('keydown',e=>{if(e.target.matches('input,textarea')||e.ctrlKey||e.metaKey||e.altKey)return;if(e.key==='ArrowRight')go(cur+1);if(e.key==='ArrowLeft')go(cur-1)});
+addEventListener('hashchange',()=>{const i=fromHash();if(i>=0&&i!==cur)go(i,false)});
+let ww=innerWidth;addEventListener('resize',()=>{if(innerWidth!==ww){ww=innerWidth;go(cur,false)}});
+go(Math.max(0,fromHash()),false);
+
+
+/* install as an app (Chrome and Edge show the button) and work offline after the first visit */
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();$('#inst').innerHTML='<button class="main">Install as an app</button>';$('#inst button').onclick=async()=>{e.prompt();await e.userChoice;$('#inst').innerHTML=''}});
+addEventListener('appinstalled',()=>{$('#inst').innerHTML=''});
+if('serviceWorker' in navigator)navigator.serviceWorker.register('/sw.js').catch(()=>{});
+}</script></body></html>
