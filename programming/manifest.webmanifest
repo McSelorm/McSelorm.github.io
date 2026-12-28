@@ -6,8 +6,8 @@
   "start_url": "/programming/",
   "scope": "/programming/",
   "display": "standalone",
-  "background_color": "#17649a",
-  "theme_color": "#0e4870",
+  "background_color": "#0a101d",
+  "theme_color": "#070b15",
   "lang": "en",
   "categories": [
     "education"
