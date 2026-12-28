@@ -17,14 +17,14 @@ input{font:inherit;background:var(--panel2);color:var(--ink);border:1.5px solid 
 .bar{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(16px,4vw);border-bottom:1px solid var(--line);background:linear-gradient(120deg,#0b1020,#141b33);flex-wrap:wrap}
 .bar .ttl{font-weight:800;font-size:17px}.bar .ttl span{color:var(--green);font-family:var(--mono);font-size:12px;display:block;font-weight:400}
 .chip{display:flex;gap:14px;align-items:center;flex-wrap:wrap;font-size:14px}.chip .r{font-weight:800;color:var(--gold)}.chip .p{font-family:var(--mono);color:var(--green);font-weight:700}.chip .f{font-family:var(--mono);color:var(--amber)}
-.view{flex:1;overflow-y:auto;padding:clamp(18px,4vw,36px) max(16px,calc((100vw - 1000px)/2))}
+.view{flex:1;overflow-y:auto;padding:clamp(18px,4vw,36px) max(16px,calc((100vw - 1200px)/2))}
 .kick{font-family:var(--mono);color:var(--green);font-size:13px;letter-spacing:.04em}
 .mapwrap{margin-top:16px;border:1px solid var(--line);border-radius:16px;overflow:hidden;background:#0a1226;position:relative}
 svg.map{display:block;width:100%;height:auto}
 #avatar{position:absolute;width:38px;height:38px;transform:translate(-50%,-50%);transition:left .6s ease,top .6s ease;pointer-events:none;z-index:2;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5))}
 .zone{cursor:pointer}.zone text{font-weight:800;font-family:"Inter",sans-serif}
-.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:18px}
-.room{text-align:left;display:flex;flex-direction:column;gap:8px;border-radius:14px;padding:16px;border:1.5px solid var(--line);background:var(--panel)}.room.got{border-color:var(--green)}
+.rooms{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:18px;margin-top:22px}
+.room{text-align:left;display:flex;flex-direction:column;gap:10px;border-radius:14px;padding:22px;font-size:16px;border:1.5px solid var(--line);background:var(--panel)}.room.got{border-color:var(--green)}
 .tp{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .tag{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:20px;font-weight:700;background:#132a44;color:var(--blue)}.tag.flag{background:#2a2410;color:var(--amber)}.tag.quiz{background:#142a1e;color:var(--green)}
 .badge{font-family:var(--mono);font-size:11px;padding:3px 8px;border-radius:20px;font-weight:700}.b-easy{background:#14301f;color:var(--green)}.b-med{background:#312814;color:var(--amber)}.b-hard{background:#331620;color:var(--red)}
@@ -68,6 +68,18 @@ ul{margin:10px 0;padding-left:20px;color:var(--dim)}li{margin:6px 0}
 .scr,.cph{font-family:var(--mono);font-size:20px;letter-spacing:3px}
 .netm{position:relative;height:150px}.netm .rt{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:34px;border-radius:7px;background:var(--blue)}.netm .dv{position:absolute;width:18px;height:18px;border-radius:50%;background:var(--green);box-shadow:0 0 0 1px var(--panel2);animation:plon 2.2s infinite}
 @media(prefers-reduced-motion:reduce){.demo *{animation:none!important}.abar i{width:100%}}
+.ov{position:fixed;inset:0;z-index:60;background:#030610ee;display:flex;align-items:center;justify-content:center;padding:16px}
+.ov .box{background:var(--panel);border:1px solid var(--line);border-radius:16px;max-width:600px;width:100%;padding:22px;box-shadow:0 24px 70px #000}
+.ov .cap2{font-family:var(--mono);color:var(--cyan);font-size:12px;letter-spacing:.5px}
+.ov h3{font-size:21px;margin:8px 0 12px}
+.ov .stage2{min-height:160px;background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:18px;display:flex;flex-direction:column;justify-content:center}
+.ov .steps{display:flex;gap:6px;margin:14px 0}
+.ov .steps i{flex:1;height:5px;border-radius:3px;background:var(--line);transition:background .3s}.ov .steps i.on{background:var(--green)}
+.ov .fakein{font-family:var(--mono);background:#07101e;border:1px solid var(--line);border-radius:8px;padding:12px;color:var(--green);min-height:44px;font-size:16px}
+.ov .cap-ok{color:var(--green);font-weight:800;font-size:20px}
+.ov .row2{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.ov button{font:inherit;font-weight:700;padding:10px 15px;border-radius:9px;border:1px solid var(--line);background:var(--panel2);color:var(--ink);cursor:pointer}
+.ov button.go{background:var(--green);color:#042012;border:0}
 </style></head><body>
 <div class="app">
 <header class="bar"><div class="ttl">Cyber CTF world<span>travel &middot; capture flags &middot; rank up</span></div><div class="chip" id="chip"></div></header>
@@ -146,7 +158,7 @@ const map=()=>{S.view='map';save();chip();const nr=nextRank(S.points);const pct=
   ${building('net',70,30)}${building('code',520,30)}${building('lab',295,185)}${building('hack',70,330)}${building('def',520,330)}
  </svg><img id="avatar" alt="" src="${SPRITE}"></div>
  <div style="margin-top:16px"><div class="pbar"><i style="width:${pct}%"></i></div><p style="margin-top:6px;font-size:14px">${nr?S.points+'/'+nr[0]+' points to '+nr[1]:'Top rank \u2014 Cyber Guardian!'}</p></div>
- <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button data-lb="1">\uD83C\uDFC6 Leaderboard</button><button data-notes="1">\uD83D\uDCDD Notes</button>${S.name?'<button data-savelb="1">Save my score</button>':''}${allGot()?'<button class="go" data-cert="1">Certificate \u2192</button>':''}</div>`;
+ <div style="margin-top:16px;display:flex;gap:10px;flex-wrap:wrap"><button class="go" data-demo="1" style="background:var(--green);color:#042012;border:0;font-weight:800">▶ Watch demo</button><button data-lb="1">\uD83C\uDFC6 Leaderboard</button><button data-notes="1">\uD83D\uDCDD Notes</button>${S.name?'<button data-savelb="1">Save my score</button>':''}${allGot()?'<button class="go" data-cert="1">Certificate \u2192</button>':''}</div>`;
  const av=$('avatar');const pos=ZPOS[S.avz||'home'];av.style.left=pos[0]+'%';av.style.top=pos[1]+'%';
  const nmEl=$('nm');if(nmEl)nmEl.addEventListener('input',e=>{S.name=e.target.value;save();chip()});
 };
@@ -244,9 +256,31 @@ const cert=()=>{S.view='cert';save();addLB();$('view').scrollTop=0;
  const nm=(S.name||'').trim()||'(type your name on the map)';const d=new Date();const MN=['January','February','March','April','May','June','July','August','September','October','November','December'];
  $('view').innerHTML=`<button data-map="1">\u2190 World map</button><div class="cert" style="margin-top:14px"><p style="letter-spacing:.2em;color:#8a8470;font-weight:700;font-size:13px">CYBER CTF WORLD</p><div class="seal">ALL FLAGS<br>CAPTURED</div><h2>Certificate of Completion</h2><p style="margin-top:10px">This certifies that</p><div class="nm">${esc(nm)}</div><p>captured all ${ROOMS.length} flags across Networking, Programming, Hacking and Defence \u2014 including Caesar cipher, base64 decoding and reading attack logs \u2014 earned <b>${S.points} points</b>, and reached the rank of <b>${esc(rankOf(S.points))}</b>.</p><div class="sig"><div>${d.getDate()} ${MN[d.getMonth()]} ${d.getFullYear()}<br>Date</div><div>Selorm IT Help<br>Instructor</div></div></div><p style="text-align:center;margin-top:14px">To keep it, take a screenshot of the certificate above.</p>`;
 };
+let demoSeq;
+function typeFlag(el,txt){let i=0;const t=()=>{if(i<=txt.length){el.textContent=txt.slice(0,i++)+'▌';setTimeout(t,70);}else{el.textContent=txt;}};t();}
+function playDemo(){
+ if(document.querySelector('.ov'))return;
+ const ov=document.createElement('div');ov.className='ov';
+ ov.innerHTML='<div class="box"><div class="cap2">SELF-PLAYING DEMO · watch how to capture a flag</div><div class="steps"><i></i><i></i><i></i><i></i><i></i></div><h3 id="dh"></h3><div class="stage2" id="dstage"></div><div class="row2"><button id="dskip">Skip</button><button class="go" id="dclose" style="display:none">Got it — let me try</button></div></div>';
+ document.body.appendChild(ov);
+ const steps=ov.querySelectorAll('.steps i');const setStep=n=>steps.forEach((x,i)=>x.classList.toggle('on',i<=n));
+ const dh=ov.querySelector('#dh'),ds=ov.querySelector('#dstage');
+ const frames=[
+  ()=>{setStep(0);dh.textContent='1 · Walk to a place on the map';ds.innerHTML='<p style="color:var(--dim)">Your hacker travels to <b style="color:var(--ink)">Networking City</b> — one of five zones to explore.</p>';},
+  ()=>{setStep(1);dh.textContent='2 · Open a room';ds.innerHTML='<p style="color:var(--dim)">You enter <b style="color:var(--ink)">Port Detective</b> <span style="color:var(--green)">(Easy · +10)</span>.</p>';},
+  ()=>{setStep(2);dh.textContent='3 · Read the note, watch the demo';ds.innerHTML='<p style="color:var(--dim);margin-bottom:10px">Ports are the doors on a computer. Watch them open:</p>'+(DEMOS.ports||'');},
+  ()=>{setStep(3);dh.textContent='4 · Type the flag';ds.innerHTML='<p style="color:var(--dim);margin-bottom:8px">The answer is hidden in the note. Type it in:</p><div class="fakein" id="dtype"></div>';const el=ds.querySelector('#dtype');if(el)typeFlag(el,'FLAG{PORTS_ARE_DOORS}');},
+  ()=>{setStep(4);dh.textContent='5 · Flag captured!';ds.innerHTML='<p class="cap-ok">✓ Flag captured! +10 points</p><p style="color:var(--dim);margin-top:10px">Capture more flags to rank up. Now it is your turn — pick a place on the map.</p>';const c=ov.querySelector('#dclose');if(c)c.style.display='inline-block';}
+ ];
+ let fi=0;const run=()=>{frames[fi]();fi++;if(fi<frames.length)demoSeq=setTimeout(run,fi===4?3200:2900);};run();
+ const stop=()=>{clearTimeout(demoSeq);ov.remove();};
+ const sk=ov.querySelector('#dskip');if(sk)sk.onclick=stop;const cl=ov.querySelector('#dclose');if(cl)cl.onclick=stop;
+ ov.addEventListener('click',e=>{if(e.target===ov)stop();});
+}
 // ---------- ROUTER ----------
 $('view').addEventListener('click',e=>{const t=e.target;
  const cp=t.closest('[data-copy]');if(cp){const code=cp.closest('.cmd')?.querySelector('code')?.textContent;if(code)navigator.clipboard?.writeText(code).then(()=>{const o=cp.textContent;cp.textContent='Copied';setTimeout(()=>cp.textContent=o,1000)}).catch(()=>{});return}
+ const dm=t.closest('[data-demo]');if(dm){playDemo();return}
  const r=t.closest('[data-room]');if(r)return room(r.dataset.room);
  const z=t.closest('[data-zone]');if(z){const id=z.dataset.zone;if(S.view==='map'){walkTo(id,()=>zone(id))}else zone(id);return}
  const m=t.closest('[data-map]');if(m)return map();

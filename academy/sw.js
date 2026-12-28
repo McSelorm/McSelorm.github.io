@@ -1,4 +1,4 @@
-const C='academy-v18';
+const C='academy-v19';
 const A=['./','index.html','handbook.html','cyber-ctf-world.html',
   'cyber-lab-3d.html',
   'cyber-range.html',
