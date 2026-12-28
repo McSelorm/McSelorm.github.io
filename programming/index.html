@@ -70,12 +70,12 @@ progress{appearance:none;display:block;width:100%;height:5px;border:0;border-rad
 .tr{font-size:14px;padding:10px 8px}.tr span{display:block;padding:0 6px;border-radius:3px;min-width:max-content}.tr .run{background:var(--red);color:#fff}.say{min-height:52px;margin:0}
 .vars{display:flex;flex-wrap:wrap;gap:8px;min-height:78px;margin-bottom:12px}.vars div{border:1px solid #64748f;border-radius:6px;padding:6px 14px;min-width:84px;color:var(--dim)}.vars .new{background:var(--red);border-color:var(--red);color:#fff}.vars span{display:block;font:500 20px/1.4 "IBM Plex Mono",Consolas,monospace;color:#fff}
 .bar{display:grid;grid-template-columns:9.5em minmax(0,1fr) 5em;gap:10px;align-items:center;font-size:15px;margin:5px 0}.bar i{height:8px;background:var(--soft);border-radius:4px;overflow:hidden}.bar em{display:block;height:100%;background:var(--red)}
-.flow{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:28px 0;padding:0;list-style:none}.flow li{margin:0}
-.flow button{width:100%;height:100%;min-height:128px;background:var(--card);border-radius:10px;padding:18px;text-align:left;font-size:19px;font-weight:600;line-height:1.3;display:flex;flex-direction:column;justify-content:space-between;gap:14px}
-.flow small{display:block;width:100%;font-weight:400;font-size:14.5px;color:var(--dim)}.flow small i{display:block;height:4px;background:var(--soft);border-radius:2px;margin-top:8px;overflow:hidden}.flow small em{display:block;height:100%;background:var(--red)}.flow .full small{color:var(--ok)}
-@media(max-width:900px){.flow{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:820px){.two{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:480px){.three{grid-template-columns:minmax(0,1fr)}footer button{padding:8px 12px}.flow button{min-height:110px;padding:14px;font-size:17px}}
+.home{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.45fr);gap:clamp(24px,5vw,72px);align-items:start}.lead .main{margin:10px 0 24px;min-height:48px;padding:10px 22px;text-align:left}.total{height:4px;background:var(--soft);border-radius:2px;overflow:hidden;margin-bottom:10px}.total em{display:block;height:100%;background:var(--red)}#score{color:var(--dim)}
+.toc{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}.toc li{margin:0;border-bottom:1px solid var(--line)}
+.toc button{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:4px 12px;align-items:center;width:100%;background:none;border:0;border-radius:0;padding:13px 8px;text-align:left}.toc button:hover{background:var(--card)}
+.toc .no{color:var(--redtext);font-size:20px;font-weight:600}.toc .ti{font-size:18px;font-weight:600}.toc small{display:block;font-size:15px;font-weight:400;color:var(--dim)}.toc .st{color:var(--dim);font-size:15px;font-weight:400}.toc .full .st{color:var(--ok)}
+@media(max-width:820px){.two,.home{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.three{grid-template-columns:minmax(0,1fr)}footer button{padding:8px 12px}.toc button{padding:12px 0}.toc .st{font-size:14px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style></head><body>
 <nav id="nav" aria-label="Lessons"></nav>
@@ -492,14 +492,17 @@ const W={"first-program": ["Show two lines", "console.log(\"My name is Ama\");\n
 const note=id=>{const n=N[id];return n?`<div class="ex3${X[id][0]?' mono':''}"><h3>Examples</h3><dl>${X[id][1].map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl></div><div class="work"><h3>Let us do one together: ${esc(W[id][0])}</h3>${W[id][1]?`<pre>${esc(W[id][1])}</pre>`:''}${W[id][2].map(x=>`<p>${esc(x)}</p>`).join('')}</div><p class="slip"><b>Common mistake:</b> ${esc(n.w)}</p><p class="keep">Remember: ${esc(K[id])}</p>${D[id]?'<details class="watch"><summary>Watch a demo</summary><div class="demo"></div></details>':''}<details><summary>More help</summary><div class="note">${E[id]?`<p class="ex">${esc(E[id])}</p>`:''}<h3>Piece by piece</h3><dl>${n.p.map(([a,b])=>`<dt>${esc(a)}</dt><dd>${esc(b)}</dd>`).join('')}</dl><h3>One more example</h3><p>${esc(n.e)}</p></div></details>`:''};
 const deck=$('#deck'), has=s=>s.code||s.order||s.pick||s.fn;
 deck.innerHTML=S.map(s=>`<section class="slide" id="s-${s.id}">`+(has(s)?`<div class="two"><div><p class="from">${s.l<8?`Lesson ${s.l}: ${names[s.l]}`:'All 7 lessons'}</p><h2>${s.h}</h2>${s.t}${note(s.id)}</div><div class="panel"></div></div>`:'')+`</section>`).join('');
-$('#s-start').innerHTML=`<h1>Learn programming by doing it</h1><p>7 free lessons in simple words, with examples and live practice. Choose one to begin.</p><ol class="flow" id="map"></ol><p id="score"></p><div id="inst"></div>`;
+$('#s-start').innerHTML=`<div class="home"><div class="lead"><h1>Learn programming by doing it</h1><p>7 free lessons in simple words, with examples and live practice. Choose one to begin.</p><button class="main" id="cont"></button><div class="total"><em></em></div><p id="score"></p><div id="inst" aria-live="polite"></div></div><ol class="toc" id="map"></ol></div>`;
 $('#s-coming').innerHTML=`<h2>Well done. What comes next?</h2><p>Next lesson: loops and functions. You already used both. The church program has a loop, and the calculator is a function.</p><h3>Answer these out loud</h3><ul><li>Why do we plan before we code?</li><li>Why do we test with 0 and with an empty list?</li><li>What is the difference between <code>==</code> and <code>===</code>?</li><li>When do you use <code>const</code>, and when <code>let</code>?</li></ul><p><a href="/">More from Selorm</a></p>`;
 
+const about=['Tell a computer what to do','From a problem to a good idea','Define, plan, code, test, document','Clear steps, searching and sorting','Draw the steps as a picture','Write the plan in simple words','Write and run real code','10 mixed questions from all lessons'];
 const finish=id=>{done.add(id);save('ppsDone',[...done]);score()};
 const say=(p,t,ok)=>{const m=$('.msg',p);m.textContent=t;m.className='msg '+(ok===true?'good':ok===false?'wrong':'')};
 function score(){
-$('#map').innerHTML=names.slice(1,9).map((n,i)=>{const a=S.filter(s=>s.l===i+1&&has(s)),d=a.filter(s=>done.has(s.id)).length,f=d===a.length;return `<li><button data-go="${a[0].id}" class="${f?'full':''}"><span>${i<7?i+1+'. ':''}${n}</span><small>${f?'Done':`${d} of ${a.length} done`}<i><em style="width:${d/a.length*100}%"></em></i></small></button></li>`}).join('');
-  const all=S.filter(has);$('#score').textContent=`You finished ${all.filter(s=>done.has(s.id)).length} of ${all.length} practices.`;
+  $('#map').innerHTML=names.slice(1,9).map((n,i)=>{const a=S.filter(s=>s.l===i+1&&has(s)),d=a.filter(s=>done.has(s.id)).length,f=d===a.length;return `<li><button data-go="${a[0].id}" class="${f?'full':''}"><span class="no">${i<7?i+1:''}</span><span class="ti">${n}<small>${about[i]}</small></span><span class="st">${f?'Done':d?`${d} of ${a.length}`:'Not started'}</span></button></li>`}).join('');
+  const all=S.filter(has),d=all.filter(s=>done.has(s.id)).length,nx=all.find(s=>!done.has(s.id)),c=$('#cont');
+  c.textContent=!d?'Start lesson 1':nx?`Continue: ${nx.h}`:'Take the quiz again';c.dataset.go=nx?nx.id:'quiz';
+  $('.total em').style.width=d/all.length*100+'%';$('#score').textContent=`${d} of ${all.length} practices finished`;
 }
 const shuffle=a=>{a=[...a];do for(let i=a.length;i>1;){const j=Math.random()*i--|0;[a[i],a[j]]=[a[j],a[i]]}while(a.every((v,i)=>v===i));return a};
 
