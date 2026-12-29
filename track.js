@@ -1,4 +1,4 @@
-// Grow With Selorm: simple, private visit counter.
+// simple, private visit counter.
 // Saves: which page, phone or computer, where the visitor came from, and a random visitor code.
 // It does NOT save names, IP addresses or anything typed into forms.
 (function(){

@@ -1,7 +1,7 @@
-// Grow With Selorm service worker: lets the app open fast and show a friendly page when offline.
+// Service worker: lets the app open fast and show a friendly page when offline.
 // It only stores the website's own pages and pictures. It never stores logins, IDs or database data.
-const CACHE = 'gws-v1';
-const CORE = ['/', '/planner/', '/about/', '/privacy/', '/terms/', '/offline.html', '/icons/icon-192.png', '/manifest.webmanifest'];
+const CACHE = 'selorm-v2';
+const CORE = ['/', '/Portfolio-For-selorm/', '/planner/', '/about/', '/privacy/', '/terms/', '/offline.html', '/icons/icon-192.png', '/manifest.webmanifest'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).then(() => self.skipWaiting()));
